@@ -4,6 +4,10 @@
 Create repository, agree product specification, choose code/data licensing and confirm technology/deployment constraints. Review Fin Studio UI and deployment for reuse.
 
 ## M1 — First vertical slice
+Status: M1.0 (Fin Studio architecture review) and M1.1 (application foundation: factory,
+health/version endpoints, isolated CAD worker, STEP export verification, automated tests) are
+complete. The vertical slice below remains open.
+
 Implement one fully threaded hex-head family (DIN 933 or ISO 4017, explicit edition). Obtain permitted verified data for a small size/length subset. Build resolver, CadQuery geometry, STEP export and basic visual UI. Verify import into SolidWorks and automated geometric tests.
 
 ## M2 — Core screws and bolts

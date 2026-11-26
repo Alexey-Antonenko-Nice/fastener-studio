@@ -1,0 +1,6 @@
+# Repository-wide line-ending policy.
+#
+# Text files are stored and checked out with LF on every platform, so Windows
+# and Linux produce identical diffs and the previous core.autocrlf warnings
+# disappear. Files are already LF in the index, so this changes no content.
+* text=auto eol=lf

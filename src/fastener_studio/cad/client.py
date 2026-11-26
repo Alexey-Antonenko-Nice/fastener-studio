@@ -1,8 +1,10 @@
 """Bounded client for the isolated CAD worker subprocess.
 
-One worker process per request. The parent never imports CadQuery, never passes a
-client-supplied path to the worker, and always reaps the process tree, including
-on timeout. Temporary job directories are created and removed by the client.
+One worker process per request, one request at a time per free slot. The parent
+never imports CadQuery, never passes a client-supplied path to the worker, and
+always reaps the process tree, including on timeout. Temporary job directories
+are created and removed by the client, and the concurrency slot is released on
+every exit path, including spawn failure.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from typing import Any, Callable, Sequence
 from ..config import Settings
 from ..domain.errors import ApiError
 from . import protocol
+from .concurrency import WorkerGate, get_process_gate
 
 logger = logging.getLogger(__name__)
 
@@ -71,12 +74,20 @@ class WorkerClient:
         *,
         python_executable: str | os.PathLike[str] | None = None,
         command: Sequence[str] | Callable[[Path], Sequence[str]] | None = None,
+        gate: WorkerGate | None = None,
     ) -> None:
         self._settings = settings
         self._python = str(python_executable or sys.executable)
         self._command = command
+        self._gate = gate or get_process_gate(settings.max_concurrent_workers)
         #: Last process started by this client; exposed for diagnostics and tests.
         self.last_process: subprocess.Popen[bytes] | None = None
+
+    @property
+    def gate(self) -> WorkerGate:
+        """The concurrency gate shared by every CAD operation in this process."""
+
+        return self._gate
 
     def ping(self, *, timeout: float | None = None) -> dict[str, Any]:
         return self.run("ping", timeout=timeout)
@@ -98,12 +109,16 @@ class WorkerClient:
         except protocol.WorkerRequestError as exc:
             raise WorkerProtocolError(str(exc)) from exc
 
-        job_root = str(self._settings.job_root) if self._settings.job_root else None
-        job_dir = Path(tempfile.mkdtemp(prefix="fastener-studio-job-", dir=job_root))
-        try:
-            return self._run_in_job(op, payload, job_dir, effective_timeout)
-        finally:
-            shutil.rmtree(job_dir, ignore_errors=True)
+        # The slot is taken before any directory or process is created, so a
+        # saturated request cannot produce a worker, and it is released after
+        # the job directory has been removed.
+        with self._gate.slot():
+            job_root = str(self._settings.job_root) if self._settings.job_root else None
+            job_dir = Path(tempfile.mkdtemp(prefix="fastener-studio-job-", dir=job_root))
+            try:
+                return self._run_in_job(op, payload, job_dir, effective_timeout)
+            finally:
+                shutil.rmtree(job_dir, ignore_errors=True)
 
     # -- internals ---------------------------------------------------------
 

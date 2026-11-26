@@ -16,7 +16,12 @@ SRC = PROJECT_ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+TESTS_DIR = Path(__file__).resolve().parent
+if str(TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(TESTS_DIR))
+
 from fastener_studio.app import create_app  # noqa: E402
+from fastener_studio.cad.concurrency import reset_process_gate  # noqa: E402
 from fastener_studio.config import Settings  # noqa: E402
 
 PING_RESULT = {
@@ -48,6 +53,19 @@ class StubWorker:
         if self.error is not None:
             raise self.error
         return dict(self.result)
+
+
+@pytest.fixture(autouse=True)
+def isolated_worker_gate():
+    """Give every test a fresh process-wide worker gate.
+
+    A test that leaks a slot cannot poison later tests; each test is also
+    responsible for terminating the processes it starts.
+    """
+
+    reset_process_gate()
+    yield
+    reset_process_gate()
 
 
 @pytest.fixture

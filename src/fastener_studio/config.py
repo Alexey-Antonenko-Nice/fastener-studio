@@ -18,6 +18,10 @@ DEFAULT_PORT = 8771
 DEFAULT_WORKER_TIMEOUT_SECONDS = 120.0
 DEFAULT_PROBE_TIMEOUT_SECONDS = 60.0
 DEFAULT_MAX_REQUEST_BYTES = 8192
+# One CAD worker at a time per application process. The ceiling keeps a typo in
+# FS_MAX_CONCURRENT_WORKERS from launching an unbounded number of OCC processes.
+DEFAULT_MAX_CONCURRENT_WORKERS = 1
+MAX_CONCURRENT_WORKERS = 8
 ENVIRONMENTS = ("development", "test")
 
 
@@ -76,6 +80,7 @@ class Settings:
     worker_timeout_seconds: float = DEFAULT_WORKER_TIMEOUT_SECONDS
     worker_probe_timeout_seconds: float = DEFAULT_PROBE_TIMEOUT_SECONDS
     max_request_bytes: int = DEFAULT_MAX_REQUEST_BYTES
+    max_concurrent_workers: int = DEFAULT_MAX_CONCURRENT_WORKERS
     frontend_dir: Path = PROJECT_ROOT / "frontend"
     job_root: Path | None = None
 
@@ -94,6 +99,15 @@ class Settings:
             raise ConfigurationError("FS_WORKER_PROBE_TIMEOUT must be greater than zero.")
         if self.max_request_bytes < 1024:
             raise ConfigurationError("FS_MAX_REQUEST_BYTES must be at least 1024.")
+        if isinstance(self.max_concurrent_workers, bool) or not isinstance(
+            self.max_concurrent_workers, int
+        ):
+            raise ConfigurationError("FS_MAX_CONCURRENT_WORKERS must be an integer.")
+        if not 1 <= self.max_concurrent_workers <= MAX_CONCURRENT_WORKERS:
+            raise ConfigurationError(
+                "FS_MAX_CONCURRENT_WORKERS must be between "
+                f"1 and {MAX_CONCURRENT_WORKERS}, got {self.max_concurrent_workers}."
+            )
         if not self.frontend_dir.is_dir():
             raise ConfigurationError(f"Frontend directory not found: {self.frontend_dir}.")
         if self.job_root is not None and not self.job_root.exists():
@@ -112,6 +126,9 @@ class Settings:
                 "FS_WORKER_PROBE_TIMEOUT", DEFAULT_PROBE_TIMEOUT_SECONDS
             ),
             max_request_bytes=_env_int("FS_MAX_REQUEST_BYTES", DEFAULT_MAX_REQUEST_BYTES),
+            max_concurrent_workers=_env_int(
+                "FS_MAX_CONCURRENT_WORKERS", DEFAULT_MAX_CONCURRENT_WORKERS
+            ),
             job_root=Path(job_root) if job_root else None,
         )
 

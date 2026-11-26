@@ -30,6 +30,7 @@ class ApiError(Exception):
         status: int | None = None,
         fields: list[str] | None = None,
         details: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.message = message
@@ -39,6 +40,8 @@ class ApiError(Exception):
             self.status = status
         self.fields = list(fields) if fields else []
         self.details = dict(details) if details else {}
+        #: Extra response headers (for example ``Retry-After``); never serialised into the body.
+        self.headers = dict(headers) if headers else {}
 
     def to_payload(self) -> dict[str, Any]:
         body: dict[str, Any] = {"code": self.code, "message": self.message}

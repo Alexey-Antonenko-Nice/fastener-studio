@@ -95,7 +95,10 @@ def create_app(settings: Settings | None = None, worker_client: WorkerClient | N
 def _register_error_handlers(app: Flask) -> None:
     @app.errorhandler(ApiError)
     def handle_api_error(exc: ApiError) -> tuple[Response, int]:
-        return jsonify(error_payload(exc)), exc.status
+        response = jsonify(error_payload(exc))
+        if exc.headers:
+            response.headers.update(exc.headers)
+        return response, exc.status
 
     @app.errorhandler(HTTPException)
     def handle_http_error(exc: HTTPException) -> tuple[Response, int]:

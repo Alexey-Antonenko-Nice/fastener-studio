@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only token: this workflow builds and tests, it never deploys or writes.
+permissions:
+  contents: read
+
+# Superseded runs on the same ref are cancelled; a run is bounded below.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · Python 3.13.7
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv 0.12.4
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.12.4"
+
+      - name: Install Python 3.13.7
+        run: uv python install 3.13.7
+
+      - name: Verify uv.lock is current
+        run: uv lock --check
+
+      # OCP wheels link against the system OpenGL loader; the Ubuntu runner is
+      # headless. This is provisioning, not a test exclusion.
+      - name: Install headless OpenGL runtime library (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1
+
+      - name: Install dependencies from the frozen lockfile
+        run: uv sync --frozen --group dev
+
+      - name: Infrastructure tests (no CadQuery)
+        run: uv run --frozen pytest -m "not cad" --basetemp .pytest-tmp
+
+      - name: Full test suite including CadQuery
+        run: uv run --frozen pytest --basetemp .pytest-tmp

@@ -8,6 +8,7 @@ from flask import Response, current_app, jsonify, request
 
 from .. import API_VERSION, __version__
 from ..cad.client import WorkerClient, WorkerError
+from ..cad.concurrency import WorkerSaturated
 from ..cad.protocol import PROTOCOL_VERSION
 from ..config import Settings
 from ..domain.errors import ApiError
@@ -56,6 +57,10 @@ def health_cad() -> tuple[Response, int]:
     settings = _settings()
     try:
         runtime = _worker().ping(timeout=settings.worker_probe_timeout_seconds)
+    except WorkerSaturated:
+        # Saturation is a refusal, not a degraded CAD stack: return the standard
+        # 503 error envelope with Retry-After instead of a health body.
+        raise
     except WorkerError as exc:
         return (
             jsonify(

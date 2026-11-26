@@ -1,0 +1,21 @@
+# Roadmap
+
+## M0 — Project foundation
+Create repository, agree product specification, choose code/data licensing and confirm technology/deployment constraints. Review Fin Studio UI and deployment for reuse.
+
+## M1 — First vertical slice
+Implement one fully threaded hex-head family (DIN 933 or ISO 4017, explicit edition). Obtain permitted verified data for a small size/length subset. Build resolver, CadQuery geometry, STEP export and basic visual UI. Verify import into SolidWorks and automated geometric tests.
+
+## M2 — Core screws and bolts
+Add DIN 931, DIN 912 and DIN 7991 plus verified ISO counterparts. Add partial threading, length conventions, drive filtering and dimensional alternatives. Expand preview and download workflow.
+
+## M3 — Core nuts, washers and set screws
+Add DIN 934, 439, 125, 9021, 913–916; expand to the remaining original families DIN 963 and 965. Validate each dataset and geometry before exposure.
+
+## M4 — Extended catalogue
+Add remaining candidate fasteners incrementally, including fine pitch, low heads, flanges and drive variants. Evaluate optional detailed threads and additional export formats separately.
+
+## M5 — Public release on mrbrico.pro
+Deployment, browser usability, responsive UI, resource limits, error handling, CI, release documentation and data/license review. No release with unverified dimensional records.
+
+Milestone scope and ordering are proposals, not implementation commitments. Each milestone requires tests and review before moving to the next.

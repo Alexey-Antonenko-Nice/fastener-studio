@@ -7,8 +7,8 @@ Fastener Studio is the second parametric CAD project intended for mrbrico.pro, f
 1. Select component family and visual geometry.
 2. Select compatible drive (where applicable).
 3. Select nominal metric diameter, pitch and length where applicable.
-4. Select full/partial threading if supported; derive standard thread length automatically.
-5. Resolve matching standards; show explicit alternatives if dimensions differ.
+4. Select full/partial threading if supported. Partial thread length comes from verified standard-specific data, never from a formula.
+5. Resolve matching standards. ISO is preferred by default when several datasets qualify; an explicitly requested standard is matched exactly and never substituted.
 6. View a rotatable model, key dimensions and exact designation.
 7. Download STEP with a deterministic filename; optional detailed thread mode.
 
@@ -17,19 +17,63 @@ Only verified valid combinations are offered. Invalid or ambiguous requests must
 ## Component families
 | Family | User-facing selections |
 |---|---|
-| Bolts and screws | Head, drive, diameter, pitch, nominal length, thread coverage |
-| Set screws | Point (flat/cone/dog/cup), drive, diameter, pitch, length |
-| Nuts | Shape/type, diameter, pitch |
-| Washers | Type/form, nominal mating fastener diameter |
+| Headed fasteners (bolts and screws) | Head geometry, drive, diameter, pitch, nominal length, thread coverage, optional standard preference |
+| Set screws | Point (flat/cone/dog/cup), drive, diameter, pitch, nominal length, optional standard preference |
+| Nuts | Nut geometry, diameter, pitch, optional standard preference |
+| Washers | Washer geometry, associated fastener diameter, optional standard form, optional standard preference |
 
 Later: pins, retaining rings and other standard mechanical components.
 
-Head types: hexagonal, flanged hexagonal, cylindrical socket, low cylindrical, cheese, countersunk, raised countersunk, pan, button and flanged button. Drives: external hex, internal hex, slot, Phillips (H), Pozidriv (Z), internal hexalobular. Cheese and cylindrical socket heads are distinct geometry families. Drive options depend on standards and size.
+Head types: hexagonal, flanged hexagonal, cylindrical socket, low cylindrical, cheese, countersunk, raised countersunk, pan, button and flanged button. Drives: external hex, internal hex, slot, Phillips (H), Pozidriv (Z), internal hexalobular. Cheese and cylindrical socket heads are distinct geometry families. Drive options depend on standards and size. A head/drive pair that is not physically possible is rejected before any dataset is consulted.
+
+## Classification and dimensional model (M1.2)
+
+- **Stable identifiers** (lower snake case) are the contract: `headed_fastener`, `set_screw`, `nut`,
+  `washer`; `hex`, `cylindrical`, `cheese`, `low_cylindrical`, `countersunk`,
+  `raised_countersunk`, `flanged_hex`, `button`, `flanged_button`, `pan`; `external_hex`,
+  `internal_hex`, `slotted`, `phillips`, `pozidriv`, `hexalobular`; `flat`, `cone`, `dog`, `cup`;
+  nut and washer geometry identifiers as listed in the dataset schema. UI labels and localization
+  are separate from these identifiers.
+- **Standard identity is separate from classification.** System, number, part, edition and form
+  identify the standard; the dataset carries its own id, schema version and revision.
+- **Dimensions are data, composed per variant and length.** A size carries common dimensions,
+  optional per-variant overrides and optional per-length overrides. The resolved set is computed for
+  the exact selected variant, and a drive or point dimension can never leak into another variant.
+  A missing required dimension is an error, never a default.
+- **CAD modelling is explicit.** The CAD value is an explicit `cad` value, else a valid `nominal`
+  value, else a documented limit policy (`midpoint`, `minimum`, `maximum`) declared by the dataset
+  or the dimension. If none applies, resolution fails; no global assumption is made about limits.
+- **Product grade and thread tolerance are data.** An optional product grade (dataset or per size)
+  and an optional thread tolerance class are carried through resolution; no strength, fit or
+  tolerance calculation is performed.
+- **Threads.** Pitch is an explicit number; multiple fine pitches per diameter are normal. Thread
+  coverage (`full`/`partial`) is separate from thread representation (simplified/detailed CAD), and
+  representation never changes standard identity.
+- **Lengths.** Nominal length may be measured from the head bearing face, include the head, be an
+  overall length, or follow another standard-defined convention. The dataset declares the
+  convention; the resolved definition records it and only derives an overall length when the rule
+  is unambiguous.
+- **Units and matching.** Lengths are integer micrometres internally, angles integer millidegrees.
+  Diameter, pitch and length are matched by exact integer equality.
+- **Provenance.** A dataset records source, edition, verification status/date/verifier and
+  publication permission. Verification and redistribution permission are separate; only a dataset
+  that is verified, permitted **and** not synthetic is production-supported. These metadata are
+  declarations, not proof of authenticity or permission.
+
+The schema and validation rules are documented in [DATASET_SCHEMA.md](DATASET_SCHEMA.md).
+
+## Planned first dataset
+
+The first production dataset is **ISO 4017:2022** — fully threaded hexagon head screws with coarse
+metric thread (edition confirmed at <https://www.iso.org/standard/72585.html>; it supersedes
+ISO 4017:2014). Partial threading is not an ISO 4017 configuration: ISO 4014 is partially threaded
+coarse, ISO 8676 fully threaded fine and ISO 8765 partially threaded fine. These remain separate
+datasets; no dimensional tables are implemented yet.
 
 ## Geometry and output
 - Millimetres; Z axis along component axis. Define insertion origin and positive direction per family before implementation.
-- Nominal length uses the applicable standard's measurement convention, not necessarily overall length.
-- Default lightweight thread representation; explicitly disclose that it is simplified. Detailed helical threads are optional and deferred until validated.
+- Nominal length uses the applicable standard's measurement convention, not necessarily overall length. The resolved definition states the convention rather than assuming one.
+- Default lightweight thread representation; explicitly disclose that it is simplified. Detailed helical threads are optional and deferred until validated. Thread representation is a generation option and must not alter the standard identity.
 - STEP geometry is independent of SolidWorks Toolbox and original CAD files.
 - Filename example: DIN-933-M8x30.step; include pitch for fine threads and identifiers for dimensional variants or detailed geometry.
 - No automatic inference of strength class, material, load rating or fit from geometry.

@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.1",
+  "dataset_id": "synth-headed-9010",
+  "dataset_revision": "2026-11-27.1",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9010",
+    "part": null,
+    "edition": "2020",
+    "form": null
+  },
+  "category": "headed_fastener",
+  "units": "mm",
+  "variants": [
+    {
+      "head": "cylindrical",
+      "drive": "internal_hex"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "5.0",
+      "pitch": "0.8",
+      "dimensions": {
+        "head_diameter": {
+          "nominal": "8.5"
+        },
+        "head_height": {
+          "nominal": "5.0"
+        },
+        "drive_recess_across_flats": {
+          "nominal": "4.0"
+        },
+        "drive_recess_depth": {
+          "nominal": "2.5"
+        }
+      },
+      "lengths": [
+        {
+          "length": "16",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "6.0",
+      "pitch": "1.0",
+      "dimensions": {
+        "head_diameter": {
+          "nominal": "10.0"
+        },
+        "head_height": {
+          "nominal": "6.0"
+        },
+        "drive_recess_across_flats": {
+          "nominal": "5.0"
+        },
+        "drive_recess_depth": {
+          "nominal": "3.0"
+        }
+      },
+      "lengths": [
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-fixture",
+      "description": "Artificial values generated for automated tests. Not engineering data and not traceable to any published standard.",
+      "location": "tests/fixtures/datasets"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "notes": "Synthetic test fixture. Never publish as product data."
+    },
+    "notes": [
+      "All dimensions are invented for test coverage."
+    ]
+  },
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6g"
+  },
+  "rules": {
+    "length_reference": "from_bearing_face",
+    "thread_coverage": [
+      "full"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  }
+}

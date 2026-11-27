@@ -5,11 +5,20 @@ Create repository, agree product specification, choose code/data licensing and c
 
 ## M1 — First vertical slice
 Status: M1.0 (Fin Studio architecture review), M1.1 (application foundation: factory,
-health/version endpoints, isolated CAD worker, STEP export verification, automated tests) and
+health/version endpoints, isolated CAD worker, STEP export verification, automated tests),
 M1.1.1 (CI on Windows and Linux, bounded CAD concurrency, process-tree termination and cleanup
-regression tests) are complete. The vertical slice below remains open.
+regression tests), M1.2 (component classification, versioned dataset schema and validation,
+numeric representation, standard identity and pure standard resolution over synthetic fixtures)
+and M1.2.1 (variant/length dimension composition, explicit CAD modelling policy, full standard
+preference identity, unambiguous unit serialization and strengthened production eligibility)
+are complete. The vertical slice below remains open.
 
 Implement one fully threaded hex-head family (DIN 933 or ISO 4017, explicit edition). Obtain permitted verified data for a small size/length subset. Build resolver, CadQuery geometry, STEP export and basic visual UI. Verify import into SolidWorks and automated geometric tests.
+
+**M1.3 (next):** the first real dataset — **ISO 4017:2022**, fully threaded coarse hexagon head
+screws (it supersedes the 2014 edition), a small verified size/length subset with publication
+permission — plus the first CadQuery hex-head builder that consumes the resolved definition.
+No schema redesign should be required; see the decisions list in the M1.2.1 report.
 
 ## M2 — Core screws and bolts
 Add DIN 931, DIN 912 and DIN 7991 plus verified ISO counterparts. Add partial threading, length conventions, drive filtering and dimensional alternatives. Expand preview and download workflow.

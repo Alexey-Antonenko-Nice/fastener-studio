@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.1",
+  "dataset_id": "synth-headed-9001",
+  "dataset_revision": "2026-11-27.1",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9001",
+    "part": null,
+    "edition": "2019",
+    "form": null
+  },
+  "category": "headed_fastener",
+  "units": "mm",
+  "variants": [
+    {
+      "head": "hex",
+      "drive": "external_hex"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "6.0",
+      "pitch": "1.0",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "10.0",
+          "min": "9.78",
+          "max": "10.0"
+        },
+        "head_height": {
+          "nominal": "4.0",
+          "max": "4.0"
+        },
+        "transition_radius": {
+          "nominal": "0.25"
+        }
+      },
+      "lengths": [
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "12"
+        },
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "15",
+          "dimensions": {
+            "thread_runout": {
+              "nominal": "2.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "6.0",
+      "pitch": "0.75",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "10.0",
+          "min": "9.78",
+          "max": "10.0"
+        },
+        "head_height": {
+          "nominal": "4.0",
+          "max": "4.0"
+        },
+        "transition_radius": {
+          "nominal": "0.25"
+        }
+      },
+      "lengths": [
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "12"
+        }
+      ]
+    },
+    {
+      "diameter": "8.0",
+      "pitch": "1.25",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "13.0",
+          "min": "12.73",
+          "max": "13.0"
+        },
+        "head_height": {
+          "nominal": "5.3",
+          "max": "5.3"
+        },
+        "transition_radius": {
+          "nominal": "0.4"
+        },
+        "thread_pitch_diameter": {
+          "nominal": "7.2"
+        },
+        "thread_minor_diameter": {
+          "nominal": "6.8"
+        }
+      },
+      "lengths": [
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "16"
+        },
+        {
+          "length": "40",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "22"
+        }
+      ]
+    },
+    {
+      "diameter": "8.0",
+      "pitch": "1.0",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "13.0",
+          "min": "12.73",
+          "max": "13.0"
+        },
+        "head_height": {
+          "nominal": "5.3",
+          "max": "5.3"
+        },
+        "transition_radius": {
+          "nominal": "0.4"
+        }
+      },
+      "lengths": [
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "8.0",
+      "pitch": "0.75",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "13.0",
+          "min": "12.73",
+          "max": "13.0"
+        },
+        "head_height": {
+          "nominal": "5.3",
+          "max": "5.3"
+        },
+        "transition_radius": {
+          "nominal": "0.4"
+        }
+      },
+      "lengths": [
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-fixture",
+      "description": "Artificial values generated for automated tests. Not engineering data and not traceable to any published standard.",
+      "location": "tests/fixtures/datasets"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "notes": "Synthetic test fixture. Never publish as product data."
+    },
+    "notes": [
+      "All dimensions are invented for test coverage."
+    ]
+  },
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6g"
+  },
+  "rules": {
+    "length_reference": "from_bearing_face",
+    "thread_coverage": [
+      "full",
+      "partial"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  },
+  "product_grade": "A"
+}

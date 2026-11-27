@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.1",
+  "dataset_id": "synth-set-screw-9020",
+  "dataset_revision": "2026-11-27.1",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9020",
+    "part": null,
+    "edition": "2018",
+    "form": null
+  },
+  "category": "set_screw",
+  "units": "mm",
+  "variants": [
+    {
+      "point": "flat",
+      "drive": "internal_hex"
+    },
+    {
+      "point": "cone",
+      "drive": "internal_hex"
+    },
+    {
+      "point": "dog",
+      "drive": "slotted"
+    },
+    {
+      "point": "cup",
+      "drive": "internal_hex"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "4.0",
+      "pitch": "0.7",
+      "dimensions": {},
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_angle_deg": {
+              "nominal": "90.0"
+            },
+            "point_diameter": {
+              "nominal": "1.8"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.0"
+            },
+            "point_length": {
+              "nominal": "1.0"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "1.6"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "6",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "8",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "10",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "5.0",
+      "pitch": "0.8",
+      "dimensions": {},
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_angle_deg": {
+              "nominal": "90.0"
+            },
+            "point_diameter": {
+              "nominal": "2.2"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.5"
+            },
+            "point_length": {
+              "nominal": "1.25"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.0"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "8",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "10",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-fixture",
+      "description": "Artificial values generated for automated tests. Not engineering data and not traceable to any published standard.",
+      "location": "tests/fixtures/datasets"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "notes": "Synthetic test fixture. Never publish as product data."
+    },
+    "notes": [
+      "All dimensions are invented for test coverage."
+    ]
+  },
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6g"
+  },
+  "rules": {
+    "length_reference": "overall",
+    "thread_coverage": [
+      "full"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  }
+}

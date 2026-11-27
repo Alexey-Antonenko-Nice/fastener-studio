@@ -1,0 +1,394 @@
+# Dimensional dataset schema (version 1.1)
+
+A dataset is one JSON file describing **one standard edition** and **one component
+category**. It contains explicit numbers only: no formulas, no expressions, no
+executable code. The authoritative validator is
+[`src/fastener_studio/domain/dataset.py`](../src/fastener_studio/domain/dataset.py);
+this document explains the format and the modelling policy behind it.
+
+Schema 1.1 supersedes 1.0. Version 1.0 was never used for production data and is
+**not accepted** by the loader; there is no migration path to maintain.
+
+Production datasets live in `data/datasets/`. The directory is empty and must stay
+empty until verified, publication-permitted data exists. Synthetic fixtures live
+in `tests/fixtures/datasets/` and are never loaded by the application loader.
+
+## Numeric representation
+
+| Quantity | In JSON | In memory and in the resolved model |
+|---|---|---|
+| Length | millimetres, as a string (`"8.0"`, `"1.25"`) or number | integer micrometres (`value_um`, 1 mm = 1000 µm) |
+| Angle | degrees in a `*_deg` field (`"90.0"`) | integer millidegrees (`value_mdeg`) |
+
+- At most three decimal places; anything finer is rejected instead of rounded.
+- `8`, `8.0` and `8.00` parse to the same value, so diameters, pitches and lengths
+  match by exact integer equality — no epsilon comparison.
+- Non-finite numbers (`NaN`, `Infinity`), booleans and invalid strings are rejected.
+- Canonical display strings add at least one decimal place (`8000` µm → `"8.0"`).
+- The resolved model never exposes a bare `value` with a separate `unit`: lengths
+  use `value_um`/`value_mm`, angles use `value_mdeg`/`value_deg`.
+
+## Top-level object
+
+| Field | Required | Notes |
+|---|---|---|
+| `schema_version` | yes | must be `"1.1"`; other versions are refused |
+| `dataset_id` | yes | lower-case ASCII, 3–64 chars, unique across the catalogue |
+| `dataset_revision` | yes | revision of this dataset (`"2026-11-27.1"`) |
+| `standard` | yes | standard identity, see below |
+| `category` | yes | `headed_fastener`, `set_screw`, `nut`, `washer` |
+| `units` | yes | must be `"mm"` |
+| `thread` | except washers | `{series, direction, tolerance_class?}`; metric and right-hand only |
+| `product_grade` | no | short grade identifier (`"A"`, `"B"`); may be overridden per size |
+| `variants` | yes | classification combinations the dataset declares |
+| `sizes` | yes | non-empty array of size records |
+| `rules` | headed and set screws | length/thread rules |
+| `modelling` | no | dataset-wide limit policy, see below |
+| `provenance` | yes | source, verification and publication metadata |
+
+Unknown fields anywhere are rejected.
+
+### Standard identity
+
+```json
+"standard": {"system": "ISO", "number": "4017", "part": null, "edition": "2022", "form": null}
+```
+
+`system` is one of `ISO`, `DIN`, `EN`, `ANSI`, `JIS`, `SYNTH`; `number` is digits
+with an optional part suffix (`7380-1`); `edition` is mandatory. The parser adds
+`dataset_id`, `schema_version` and `dataset_revision`.
+
+A standard identity never contains fastener classification. A DIN and an ISO
+dataset with the same head and diameter are separate records and are not assumed
+to be dimensionally identical.
+
+### Variants
+
+Variants declare the exact classification combinations the dataset implements.
+
+```json
+"variants": [
+  {"head": "cylindrical", "drive": "internal_hex"},
+  {"head": "cylindrical", "drive": "hexalobular"}
+]
+```
+
+| Category | Variant fields |
+|---|---|
+| `headed_fastener` | `head`, `drive` |
+| `set_screw` | `point`, `drive` (slotted, internal hex, hexalobular) |
+| `nut` | `geometry` |
+| `washer` | `geometry`, optional `form` |
+
+A head/drive pair that is physically impossible is rejected. The variant identity
+is the tuple of its fields; it is the key used by overrides and by resolution.
+
+## Size records
+
+```json
+{
+  "diameter": "8.0",
+  "pitch": "1.25",
+  "grade": "A",
+  "variants": [{"head": "hex", "drive": "external_hex"}],
+  "dimensions": { "...": "common dimensions" },
+  "variant_dimensions": [
+    {"variant": {"head": "cylindrical", "drive": "internal_hex"},
+     "dimensions": {"drive_recess_across_flats": {"nominal": "5.0"}}}
+  ],
+  "lengths": [
+    {"length": "20", "thread_coverage": ["full"],
+     "dimensions": {"thread_runout": {"nominal": "1.5"}}},
+    {"length": "25", "thread_coverage": ["full", "partial"], "threaded_length": "12",
+     "variants": [{"head": "cylindrical", "drive": "internal_hex"}]}
+  ]
+}
+```
+
+- `(diameter, pitch)` is unique within a dataset; washers have no pitch.
+- `variants` (optional) restricts which variants the size is available for.
+- `variant_dimensions` (optional) overrides dimensions for one exact variant.
+- `lengths` exist only for headed fasteners and set screws. Each entry lists its
+  coverages; `partial` requires an explicit `threaded_length` shorter than the
+  nominal length. `variants` (optional) restricts a length to specific variants;
+  `dimensions` (optional) overrides dimensions for that length.
+- `grade` (optional) overrides the dataset `product_grade` for this size.
+
+### Dimension composition
+
+For a resolved (size, variant, length) the effective dimension set is:
+
+1. the size's common `dimensions`;
+2. overlaid with the matching `variant_dimensions` entry;
+3. overlaid with the matching length entry's `dimensions`.
+
+Rules, enforced at load time:
+
+- Common dimensions must be valid for **every** variant the size applies to. A
+  drive-specific recess dimension must therefore live in `variant_dimensions`,
+  not in the common set.
+- A variant override must reference a variant declared by the dataset and
+  available for that size.
+- The same key may not be overridden at both variant and length level for the
+  same variant: that is an ambiguous override and is rejected.
+- Required dimensions are checked per variant — both without a length override
+  and for each length/variant combination.
+- Overrides never leak into another variant: a drive or point dimension defined
+  for one variant is absent from the resolved set of every other variant.
+
+## Dimensions
+
+Every dimension is an object with one or more of:
+
+| Key | Meaning |
+|---|---|
+| `nominal` | the standard's nominal value |
+| `min` / `max` | the standard's limits |
+| `cad` | an explicit CAD modelling value |
+| `cad_policy` | a limit policy for this dimension: `midpoint`, `minimum` or `maximum` |
+
+`cad_policy` is only allowed when neither `cad` nor `nominal` is present, and
+`midpoint` requires both limits. `min` must not exceed `max`; `nominal` and `cad`
+must lie inside the limits.
+
+Field sets are category- and variant-specific; unknown or inapplicable fields are
+rejected.
+
+| Category | Allowed dimensions | Required per variant |
+|---|---|---|
+| headed | `head_height`, `transition_radius`, `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `width_across_flats` for hex heads; `head_diameter` for other heads; `countersink_angle_deg` for countersunk heads; drive recess keys: `drive_recess_across_flats` + `drive_recess_depth` (internal hex, hexalobular), `drive_recess_width` + `drive_recess_depth` (slotted), `drive_recess_diameter` + `drive_recess_depth` (Phillips, Pozidriv) | `head_height`; `width_across_flats` or `head_diameter`; `countersink_angle_deg` for countersunk |
+| set screw | `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `point_angle_deg` + `point_diameter` (cone); `point_diameter` + `point_length` (dog); `point_diameter` (cup); nothing for flat | none |
+| nut | `width_across_flats`, `nut_height`, `thread_pitch_diameter`, `thread_minor_diameter`; `flange_diameter` + `flange_thickness` (flanged); `locking_insert_height` (nylon insert) | `width_across_flats`, `nut_height`; flange diameter or locking height as applicable |
+| washer | `hole_diameter`, `external_diameter`, `thickness`; `tooth_height` (toothed); `cone_height` (conical spring) | hole, external, thickness; tooth/cone height as applicable |
+
+Washer invariants: `hole_diameter < external_diameter` and
+`hole_diameter > associated fastener diameter` (the size key). Washers carry no
+pitch and no thread object.
+
+### CAD modelling policy
+
+The resolved CAD value is chosen deterministically:
+
+1. an explicit `cad` value, validated against the limits;
+2. otherwise a `nominal` value, validated against the limits;
+3. otherwise a documented limit policy — the dimension's `cad_policy`, else the
+   dataset's `modelling.limit_policy`:
+   - `midpoint`: `(min + max) // 2` (floor to the nearest µm);
+   - `minimum` or `maximum`: the corresponding limit;
+4. otherwise resolution fails with `missing_modelling_decision`.
+
+There is no global assumption that minimum, maximum or midpoint is appropriate.
+Every policy-generated value records `source: "policy"` and the policy name in
+`modelling`; `cad` and `nominal` record those sources instead.
+
+## Rules
+
+```json
+"rules": {
+  "length_reference": "from_bearing_face",
+  "thread_coverage": ["full", "partial"],
+  "partial_thread_length_source": "dataset",
+  "length_availability_source": "dataset"
+}
+```
+
+| Key | Allowed values | Meaning |
+|---|---|---|
+| `length_reference` | `from_bearing_face`, `including_head`, `overall`, `standard_defined` | measurement convention |
+| `thread_coverage` | `full`, `partial` | must equal the union of coverages declared in `lengths` |
+| `partial_thread_length_source` | `dataset` only | partial thread lengths must be explicit data |
+| `length_availability_source` | `dataset` only | no global length formula |
+
+Nuts and washers have no `rules` object. Rule values are identifiers, never
+expressions.
+
+## Provenance and publication
+
+```json
+"provenance": {
+  "source": {"id": "synthetic-fixture", "description": "Artificial values.", "location": "tests/fixtures/datasets"},
+  "verification": {"status": "synthetic"},
+  "publication": {"reuse_status": "internal_only", "notes": "Never publish."},
+  "notes": ["All values are invented."]
+}
+```
+
+- `verification.status`: `synthetic`, `unverified` or `verified`. A `verified` entry
+  must record an ISO `date` and a `verifier`; other statuses must not.
+- `publication.reuse_status`: `internal_only`, `restricted` or `permitted`.
+- A dataset is **production-supported** only when it is both `verified` and
+  `permitted` **and** its identity is not synthetic (`system != "SYNTH"`).
+- These fields are declarations by the dataset author. Software validation proves
+  structural consistency, not the authenticity of a source or the legality of
+  redistribution. External evidence must be retained separately.
+
+## Synthetic examples
+
+### Headed fastener with variant and length overrides
+
+```json
+{
+  "schema_version": "1.1",
+  "dataset_id": "synth-headed-9050",
+  "dataset_revision": "2026-11-27.1",
+  "standard": {"system": "SYNTH", "number": "9050", "part": null, "edition": "2022", "form": null},
+  "category": "headed_fastener",
+  "units": "mm",
+  "thread": {"series": "metric", "direction": "right", "tolerance_class": "6g"},
+  "product_grade": "A",
+  "modelling": {"limit_policy": "midpoint"},
+  "variants": [
+    {"head": "cylindrical", "drive": "internal_hex"},
+    {"head": "cylindrical", "drive": "hexalobular"}
+  ],
+  "sizes": [
+    {
+      "diameter": "6.0",
+      "pitch": "1.0",
+      "dimensions": {
+        "head_height": {"nominal": "6.0"},
+        "head_diameter": {"nominal": "10.0"},
+        "transition_radius": {"nominal": "0.3"}
+      },
+      "variant_dimensions": [
+        {"variant": {"head": "cylindrical", "drive": "internal_hex"},
+         "dimensions": {"drive_recess_across_flats": {"nominal": "5.0"}, "drive_recess_depth": {"nominal": "3.0"}}},
+        {"variant": {"head": "cylindrical", "drive": "hexalobular"},
+         "dimensions": {"drive_recess_across_flats": {"nominal": "6.0"}, "drive_recess_depth": {"nominal": "3.5"}}}
+      ],
+      "lengths": [
+        {"length": "20", "thread_coverage": ["full"], "dimensions": {"thread_runout": {"nominal": "1.5"}}},
+        {"length": "25", "thread_coverage": ["full", "partial"], "threaded_length": "12",
+         "variants": [{"head": "cylindrical", "drive": "internal_hex"}]},
+        {"length": "30", "thread_coverage": ["full"],
+         "variants": [{"head": "cylindrical", "drive": "hexalobular"}]}
+      ]
+    },
+    {
+      "diameter": "8.0",
+      "pitch": "1.25",
+      "variants": [{"head": "cylindrical", "drive": "internal_hex"}],
+      "dimensions": {"head_height": {"min": "5.0", "max": "5.6"}, "head_diameter": {"nominal": "13.0"}},
+      "lengths": [{"length": "30", "thread_coverage": ["full"]},
+                  {"length": "35", "thread_coverage": ["full", "partial"], "threaded_length": "20"}]
+    }
+  ],
+  "rules": {"length_reference": "from_bearing_face", "thread_coverage": ["full", "partial"],
+            "partial_thread_length_source": "dataset", "length_availability_source": "dataset"},
+  "provenance": {"source": {"id": "synthetic-fixture", "description": "Artificial values."},
+                 "verification": {"status": "synthetic"},
+                 "publication": {"reuse_status": "internal_only"}}
+}
+```
+
+### Set screw with point-specific dimensions
+
+```json
+{
+  "schema_version": "1.1",
+  "dataset_id": "synth-set-screw-9020",
+  "dataset_revision": "2026-11-27.1",
+  "standard": {"system": "SYNTH", "number": "9020", "part": null, "edition": "2018", "form": null},
+  "category": "set_screw",
+  "units": "mm",
+  "thread": {"series": "metric", "direction": "right", "tolerance_class": "6g"},
+  "variants": [
+    {"point": "flat", "drive": "internal_hex"},
+    {"point": "cone", "drive": "internal_hex"},
+    {"point": "dog", "drive": "slotted"},
+    {"point": "cup", "drive": "internal_hex"}
+  ],
+  "sizes": [
+    {"diameter": "5.0", "pitch": "0.8", "dimensions": {},
+     "variant_dimensions": [
+       {"variant": {"point": "cone", "drive": "internal_hex"},
+        "dimensions": {"point_angle_deg": {"nominal": "90.0"}, "point_diameter": {"nominal": "2.2"}}},
+       {"variant": {"point": "dog", "drive": "slotted"},
+        "dimensions": {"point_diameter": {"nominal": "2.5"}, "point_length": {"nominal": "1.25"}}},
+       {"variant": {"point": "cup", "drive": "internal_hex"},
+        "dimensions": {"point_diameter": {"nominal": "2.0"}}}
+     ],
+     "lengths": [{"length": "8", "thread_coverage": ["full"]},
+                 {"length": "10", "thread_coverage": ["full"]}]}
+  ],
+  "rules": {"length_reference": "overall", "thread_coverage": ["full"],
+            "partial_thread_length_source": "dataset", "length_availability_source": "dataset"},
+  "provenance": {"source": {"id": "synthetic-fixture", "description": "Artificial values."},
+                 "verification": {"status": "synthetic"},
+                 "publication": {"reuse_status": "internal_only"}}
+}
+```
+
+### Nut
+
+```json
+{
+  "schema_version": "1.1",
+  "dataset_id": "synth-nut-9032",
+  "dataset_revision": "2026-11-27.1",
+  "standard": {"system": "SYNTH", "number": "9032", "part": null, "edition": "2021", "form": null},
+  "category": "nut",
+  "units": "mm",
+  "thread": {"series": "metric", "direction": "right", "tolerance_class": "6H"},
+  "variants": [{"geometry": "flanged"}],
+  "sizes": [
+    {"diameter": "8.0", "pitch": "1.25",
+     "dimensions": {
+       "width_across_flats": {"nominal": "13.0"},
+       "nut_height": {"nominal": "8.0"},
+       "flange_diameter": {"nominal": "17.0", "max": "17.0"},
+       "flange_thickness": {"nominal": "1.6"}}}
+  ],
+  "provenance": {"source": {"id": "synthetic-fixture", "description": "Artificial values."},
+                 "verification": {"status": "synthetic"},
+                 "publication": {"reuse_status": "internal_only"}}
+}
+```
+
+### Washer
+
+```json
+{
+  "schema_version": "1.1",
+  "dataset_id": "synth-washer-9040",
+  "dataset_revision": "2026-11-27.1",
+  "standard": {"system": "SYNTH", "number": "9040", "part": null, "edition": "2019", "form": null},
+  "category": "washer",
+  "units": "mm",
+  "variants": [{"geometry": "flat", "form": "A"}],
+  "sizes": [
+    {"diameter": "8.0",
+     "dimensions": {
+       "hole_diameter": {"nominal": "8.4", "min": "8.4", "max": "8.62"},
+       "external_diameter": {"nominal": "16.0", "max": "16.0"},
+       "thickness": {"nominal": "1.6", "min": "1.4", "max": "1.8"}}}
+  ],
+  "provenance": {"source": {"id": "synthetic-fixture", "description": "Artificial values."},
+                 "verification": {"status": "synthetic"},
+                 "publication": {"reuse_status": "internal_only"}}
+}
+```
+
+## Validation summary
+
+The loader refuses, with the dataset id and the exact field path:
+
+- malformed JSON, unsupported schema versions, unknown fields, wrong units;
+- invalid standard identity, product grade or thread tolerance class;
+- contradictory/non-finite dimensions, more than three decimal places, invalid
+  `cad_policy` usage;
+- invalid sizes/pitches, pitch ≥ diameter, duplicate sizes;
+- physically impossible head/drive or point/drive combinations;
+- duplicate variants, variant references not declared by the dataset;
+- common dimensions not applicable to every variant, inapplicable overrides;
+- missing required dimensions for any variant or length/variant combination;
+- ambiguous overrides defined at both variant and length level;
+- duplicate lengths, partial coverage without `threaded_length`, thread length
+  not shorter than the length, coverage lists that disagree with `rules`;
+- washer hole/external/associated-diameter inconsistencies;
+- missing/invalid provenance, verification claims without date and verifier;
+- duplicate `dataset_id` across a catalogue;
+- synthetic datasets in a production catalogue (`load_catalogue(..., production=True)`).
+
+It never evaluates expressions, imports code from data or repairs a value
+silently.

@@ -5,10 +5,10 @@ Web UI → configuration resolver → validated dimensional dataset → geometry
 
 The resolver is the sole authority for supported combinations. The geometry engine receives an explicit resolved specification, not arbitrary user input. Preview and STEP must share that specification and geometry revision.
 
-## Implementation status (M1.1)
+## Implementation status (M1.1 / M1.1.1 / M1.2)
 
-The foundation is implemented and tested; the resolver, dataset and geometry builders are not.
-Verified decisions:
+The application foundation and the domain layer are implemented and tested; fastener CAD geometry
+is not. Verified decisions:
 
 - Python 3.13.7, CadQuery 2.8.0, OCP 7.9.3.1.1, Flask 3.1.3, waitress 3.0.2, locked in `uv.lock`
   (see [ADR-0001](adr/0001-dependency-reproducibility-and-artifact-versioning.md)).
@@ -33,27 +33,89 @@ Verified decisions:
 - `.github/workflows/ci.yml` runs the infrastructure and full CadQuery suites on Windows and Linux
   with a frozen lockfile.
 
+**M1.2 domain foundation (implemented):**
+
+- Four component categories (headed fasteners, set screws, nuts, washers) with stable identifiers
+  and a conservative head/drive compatibility matrix.
+- Versioned JSON dataset schema 1.1 with strict validation, category-specific typed dimensions,
+  common/variant/length dimension composition, explicit nominal/min/max/CAD values and modelling
+  policies, rule identifiers and provenance/publication metadata ([DATASET_SCHEMA.md](DATASET_SCHEMA.md)).
+- Integer micrometre/millidegree representation; exact diameter, pitch and length matching.
+- Pure resolver with deterministic ISO-first default preference, exact explicit standard matching,
+  distinct invalid-combination and missing-dataset errors, and a typed resolved definition.
+- Production eligibility gate: verified **and** publication-permitted only.
+- Ten synthetic fixtures under `tests/fixtures/datasets/`; `data/datasets/` remains empty and no
+  fastener resolution endpoint is exposed yet.
+
 ## Repository layout
 ```text
 src/fastener_studio/    # importable package (independent of Fin Studio)
   app.py                # create_app(settings, worker_client)
   config.py             # FS_* environment settings
   api/                  # blueprints: health, version, diagnostics
-  domain/errors.py      # structured error contract
-  cad/                  # protocol.py, client.py, worker.py
+  domain/               # classification, standards, dataset, catalogue, resolver, resolved
+  cad/                  # protocol.py, client.py, worker.py, concurrency.py
   geometry/             # measure.py, diagnostic.py (diagnostic solid only)
   export/step.py        # STEP export, re-import, equivalence
 frontend/               # static page served by the application
-tests/                  # pytest: infrastructure (fast) + cad-marked (kernel)
+tests/                  # pytest: infrastructure, domain and cad-marked suites
+  fixtures/datasets/    # synthetic datasets (never production data)
 scripts/                # setup.ps1, run.ps1, test.ps1
-data/                   # planned: versioned, permitted dimensional records
-docs/                   # specifications, decisions, ADRs
-deploy/                 # planned: nginx + systemd unit (no deployment in M1.1)
+data/                   # datasets/ (empty in M1.2) + catalogue/ (planning catalogue)
+docs/                   # specifications, schema, decisions, ADRs
+deploy/                 # planned: nginx + systemd unit (no deployment yet)
 ```
 
 
-## Data model
-Standard identity (organization, number, edition, form); geometry family; drive/recess form; nominal diameter and pitch; allowed lengths; thread coverage rules; head/shank/point/recess dimensions; units; dimensional convention (nominal/min/max); provenance and verification status. Do not assume DIN and ISO geometries are interchangeable. Use separate records or explicitly proven equivalent geometry.
+## Domain model and resolution (M1.2)
+
+The domain pipeline is strictly one-directional and contains no CAD dependency:
+
+```text
+user selection      domain/classification.py   stable ids, compatibility, selection objects
+      ↓
+classification      domain/classification.py   head/drive/point/nut/washer geometry + attributes
+      ↓
+standard identity   domain/standards.py        system, number, part, edition, form, dataset id
+      ↓
+dimensional dataset domain/dataset.py          validated JSON data, nominal/min/max/CAD values
+      ↓
+standard resolution domain/resolver.py         candidate filtering, preference, validation
+      ↓
+resolved definition domain/resolved.py         typed values + provenance + eligibility
+```
+
+- **Selection** (`HeadedSelection`, `SetScrewSelection`, `NutSelection`, `WasherSelection`)
+  describes what the user asked for; it is independent of the resolved geometry model.
+- **Classification** uses stable identifiers (`hex`, `external_hex`, `cup`, `split_spring`, …).
+  `HEAD_DRIVE_COMPATIBILITY` is a conservative guard rail; datasets still declare their own pairs.
+- **Standard identity** never contains classification. A DIN and an ISO dataset with the same
+  family are separate records. A user preference may name system, number, part, edition,
+  form and dataset id; incomplete preferences are accepted only when exactly one dataset
+  matches, otherwise the request is ambiguous (editions/forms are never guessed or sorted
+  into a "current" choice).
+- **Datasets** are validated on load ([DATASET_SCHEMA.md](DATASET_SCHEMA.md)); they contain no
+  executable expressions. Dimensions carry nominal/min/max/CAD values and compose from common
+  size dimensions, per-variant overrides and per-length overrides, validated against the exact
+  selected variant.
+- **Resolution** is pure: it filters datasets by classification, applies the explicit preference
+  or the ISO-first default, validates the size/pitch/length/coverage combination for the exact
+  variant, resolves dimensions through the declared modelling policy, and returns a
+  `ResolvedFastener` recording the variant, standard, dataset revision, dimension sources and
+  policies, thread tolerance, product grade, length reference, provenance and production
+  eligibility. It never changes the user's diameter, pitch or length, never invents a dimension
+  and never falls back from an explicitly requested ineligible dataset.
+- **Numerics**: integer micrometres (lengths) and millidegrees (angles). JSON accepts millimetres
+  with at most three decimals; more precision is rejected, not rounded. The resolved model emits
+  `value_um`/`value_mm` and `value_mdeg`/`value_deg`, never a bare value with a unit.
+- **Production eligibility** requires `verification.status == "verified"` **and**
+  `publication.reuse_status == "permitted"` **and** a non-synthetic identity (`SYNTH` is barred
+  structurally, whatever the metadata says). The production loader rejects synthetic datasets;
+  `require_production=True` refuses ineligible datasets without substituting another standard.
+  These metadata are declarations, not proof of source authenticity or redistribution rights.
+
+No HTTP endpoint exposes resolution yet. When one is added, it must call the resolver and must not
+read datasets directly.
 
 ## Geometry
 Modular head, recess, shank, thread, nut, washer and set-screw point builders where reusable. Keep standard-specific exceptions explicit. Avoid fragile Boolean operations and unnecessary detail. Validate topology, expected solid count, key dimensions and STEP round-trip. Multi-material nut geometry may require separately documented representation.

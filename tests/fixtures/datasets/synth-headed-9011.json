@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.1",
+  "dataset_id": "synth-headed-9011",
+  "dataset_revision": "2026-11-27.1",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9011",
+    "part": null,
+    "edition": "2021",
+    "form": null
+  },
+  "category": "headed_fastener",
+  "units": "mm",
+  "variants": [
+    {
+      "head": "countersunk",
+      "drive": "phillips"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "6.0",
+      "pitch": "1.0",
+      "dimensions": {
+        "head_diameter": {
+          "nominal": "12.0",
+          "max": "12.0"
+        },
+        "head_height": {
+          "nominal": "3.0",
+          "max": "3.0"
+        },
+        "countersink_angle_deg": {
+          "nominal": "90.0"
+        },
+        "drive_recess_diameter": {
+          "nominal": "3.5"
+        },
+        "drive_recess_depth": {
+          "nominal": "2.2"
+        }
+      },
+      "lengths": [
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-fixture",
+      "description": "Artificial values generated for automated tests. Not engineering data and not traceable to any published standard.",
+      "location": "tests/fixtures/datasets"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "notes": "Synthetic test fixture. Never publish as product data."
+    },
+    "notes": [
+      "All dimensions are invented for test coverage."
+    ]
+  },
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6g"
+  },
+  "rules": {
+    "length_reference": "including_head",
+    "thread_coverage": [
+      "full"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  }
+}

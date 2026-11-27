@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.1",
+  "dataset_id": "synth-nut-9032",
+  "dataset_revision": "2026-11-27.1",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9032",
+    "part": null,
+    "edition": "2021",
+    "form": null
+  },
+  "category": "nut",
+  "units": "mm",
+  "variants": [
+    {
+      "geometry": "flanged"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "8.0",
+      "pitch": "1.25",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "13.0"
+        },
+        "nut_height": {
+          "nominal": "8.0"
+        },
+        "flange_diameter": {
+          "nominal": "17.0",
+          "max": "17.0"
+        },
+        "flange_thickness": {
+          "nominal": "1.6"
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-fixture",
+      "description": "Artificial values generated for automated tests. Not engineering data and not traceable to any published standard.",
+      "location": "tests/fixtures/datasets"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "notes": "Synthetic test fixture. Never publish as product data."
+    },
+    "notes": [
+      "All dimensions are invented for test coverage."
+    ]
+  },
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6H"
+  }
+}

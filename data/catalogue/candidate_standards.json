@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "kind": "candidate_standard_catalogue",
+  "status": "planning",
+  "dimensional_data": false,
+  "verified": false,
+  "note": "Planned coverage only. Contains no dimensional values. No entry is verified, production-supported or suitable for export. Editions are recorded only where an official reference was consulted; every other edition is left null and must be confirmed. ISO and DIN counterparts are candidate mappings that require independent dimensional verification before use.",
+  "planned_first_dataset": {
+    "system": "ISO",
+    "number": "4017",
+    "edition": "2022",
+    "thread_coverage": "full",
+    "pitch_series": "coarse",
+    "reference": "https://www.iso.org/standard/72585.html",
+    "note": "ISO 4017:2022 supersedes ISO 4017:2014. Fully threaded hexagon head screws with coarse metric thread. No partial-thread ISO 4017 configurations are planned."
+  },
+  "families": [
+    {
+      "category": "headed_fastener",
+      "name": "Hexagon head screws",
+      "candidates": [
+        {
+          "system": "ISO",
+          "number": "4017",
+          "edition": "2022",
+          "thread_coverage": "full",
+          "pitch_series": "coarse",
+          "status": "planned_first_dataset",
+          "reference": "https://www.iso.org/standard/72585.html"
+        },
+        {
+          "system": "ISO",
+          "number": "4014",
+          "edition": null,
+          "thread_coverage": "partial",
+          "pitch_series": "coarse",
+          "status": "candidate",
+          "note": "Edition not confirmed in this milestone."
+        },
+        {
+          "system": "ISO",
+          "number": "8676",
+          "edition": null,
+          "thread_coverage": "full",
+          "pitch_series": "fine",
+          "status": "candidate",
+          "note": "Edition not confirmed in this milestone."
+        },
+        {
+          "system": "ISO",
+          "number": "8765",
+          "edition": null,
+          "thread_coverage": "partial",
+          "pitch_series": "fine",
+          "status": "candidate",
+          "note": "Edition not confirmed in this milestone."
+        },
+        {"system": "DIN", "number": "931", "edition": null, "thread_coverage": "partial", "pitch_series": "coarse", "status": "candidate"},
+        {"system": "DIN", "number": "933", "edition": null, "thread_coverage": "full", "pitch_series": "coarse", "status": "candidate"},
+        {"system": "DIN", "number": "960", "edition": null, "thread_coverage": "partial", "pitch_series": "fine", "status": "candidate"},
+        {"system": "DIN", "number": "961", "edition": null, "thread_coverage": "full", "pitch_series": "fine", "status": "candidate"},
+        {"system": "DIN", "number": "6921", "edition": null, "thread_coverage": "partial", "pitch_series": "fine", "status": "candidate"}
+      ],
+      "iso_counterparts": [
+        {"system": "ISO", "number": "4017", "maps_to": "DIN 933", "thread_coverage": "full", "pitch_series": "coarse", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "4014", "maps_to": "DIN 931", "thread_coverage": "partial", "pitch_series": "coarse", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "8676", "maps_to": "DIN 960", "thread_coverage": "full", "pitch_series": "fine", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "8765", "maps_to": "DIN 961", "thread_coverage": "partial", "pitch_series": "fine", "status": "candidate_mapping_requires_verification"}
+      ]
+    },
+    {
+      "category": "headed_fastener",
+      "name": "Socket head screws",
+      "candidates": [
+        {"system": "DIN", "number": "912", "edition": null, "thread_coverage": "partial", "status": "candidate"},
+        {"system": "DIN", "number": "7984", "edition": null, "thread_coverage": "partial", "status": "candidate"},
+        {"system": "DIN", "number": "7991", "edition": null, "thread_coverage": "partial", "status": "candidate"}
+      ],
+      "iso_counterparts": [
+        {"system": "ISO", "number": "4762", "maps_to": "DIN 912", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "10642", "maps_to": "DIN 7991", "status": "candidate_mapping_requires_verification"}
+      ]
+    },
+    {
+      "category": "headed_fastener",
+      "name": "Button head screws",
+      "candidates": [
+        {"system": "ISO", "number": "7380-1", "edition": null, "status": "candidate"},
+        {"system": "ISO", "number": "7380-2", "edition": null, "status": "candidate"}
+      ],
+      "iso_counterparts": []
+    },
+    {
+      "category": "headed_fastener",
+      "name": "Slotted and cross-recessed screws",
+      "candidates": [
+        {"system": "DIN", "number": "84", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "963", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "964", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "965", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "966", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "7985", "edition": null, "status": "candidate"}
+      ],
+      "iso_counterparts": [
+        {"system": "ISO", "number": "1207", "maps_to": "DIN 84", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "2009", "maps_to": "DIN 963", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "2010", "maps_to": "DIN 964", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "7045", "maps_to": "DIN 965", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "7046", "maps_to": "DIN 966 (series)", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "7047", "maps_to": "DIN 7985", "status": "candidate_mapping_requires_verification"}
+      ]
+    },
+    {
+      "category": "headed_fastener",
+      "name": "Hexalobular socket screws",
+      "candidates": [
+        {"system": "ISO", "number": "14579", "edition": null, "status": "candidate"},
+        {"system": "ISO", "number": "14580", "edition": null, "status": "candidate"},
+        {"system": "ISO", "number": "14581", "edition": null, "status": "candidate"},
+        {"system": "ISO", "number": "14582", "edition": null, "status": "candidate"},
+        {"system": "ISO", "number": "14583", "edition": null, "status": "candidate"},
+        {"system": "ISO", "number": "14584", "edition": null, "status": "candidate"}
+      ],
+      "iso_counterparts": []
+    },
+    {
+      "category": "set_screw",
+      "name": "Set screws",
+      "candidates": [
+        {"system": "DIN", "number": "913", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "914", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "915", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "916", "edition": null, "status": "candidate"}
+      ],
+      "iso_counterparts": [
+        {"system": "ISO", "number": "4026", "maps_to": "DIN 913", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "4027", "maps_to": "DIN 914", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "4028", "maps_to": "DIN 915", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "4029", "maps_to": "DIN 916", "status": "candidate_mapping_requires_verification"}
+      ]
+    },
+    {
+      "category": "nut",
+      "name": "Nuts",
+      "candidates": [
+        {"system": "DIN", "number": "934", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "439", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "985", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "6923", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "1587", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "6334", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "315", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "929", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "980", "edition": null, "status": "candidate"}
+      ],
+      "iso_counterparts": [
+        {"system": "ISO", "number": "4032", "maps_to": "DIN 934", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "4035", "maps_to": "DIN 439", "status": "candidate_mapping_requires_verification"}
+      ]
+    },
+    {
+      "category": "washer",
+      "name": "Washers",
+      "candidates": [
+        {"system": "DIN", "number": "125", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "9021", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "433", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "127", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "6796", "edition": null, "status": "candidate"},
+        {"system": "DIN", "number": "6797", "edition": null, "status": "candidate"}
+      ],
+      "iso_counterparts": [
+        {"system": "ISO", "number": "7089", "maps_to": "DIN 125", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "7090", "maps_to": "DIN 125 (large form)", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "7093-1", "maps_to": "DIN 127", "status": "candidate_mapping_requires_verification"},
+        {"system": "ISO", "number": "7092", "maps_to": "DIN 137", "status": "candidate_mapping_requires_verification"}
+      ]
+    }
+  ]
+}

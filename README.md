@@ -10,7 +10,27 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.1.1 — CI and CAD worker hardening: implemented.** CAD worker execution is bounded by a per-process concurrency gate with a structured saturation response, worker timeouts terminate the whole process tree on Windows and Linux, and `.github/workflows/ci.yml` runs the suite on both operating systems.
 
-Deliberately **not** implemented yet: DIN/ISO dimensional datasets, standard resolution, real fastener geometry, thread geometry, the configurator UI, the 3D viewer, caching, user registration and public deployment.
+**M1.2 / M1.2.1 — classification, dataset schema (1.1) and standard resolution: implemented.** Four component categories with stable identifiers, a versioned JSON dataset schema with variant- and length-specific dimensions, strict validation and provenance, exact integer-micrometre numerics, an explicit CAD modelling policy, and a pure resolver (ISO preferred by default; explicit editions, forms and datasets never substituted) exercised against synthetic fixtures.
+
+Deliberately **not** implemented yet: real DIN/ISO dimensional datasets, fastener CAD geometry, thread geometry, the configurator UI, the 3D viewer, caching, user registration and public deployment.
+
+## Domain foundation
+
+| Layer | Module | Responsibility |
+|---|---|---|
+| User selection | `domain/classification.py` | Headed, set-screw, nut and washer requests in canonical micrometres |
+| Classification | `domain/classification.py` | Stable identifiers and head/drive compatibility |
+| Standard identity | `domain/standards.py` | System, number, part, edition, form, dataset id/revision |
+| Datasets | `domain/dataset.py`, `domain/catalogue.py` | Versioned JSON schema, strict validation, deterministic loading |
+| Resolution | `domain/resolver.py` | Candidate filtering, ISO-first preference, exact combination checks |
+| Resolved definition | `domain/resolved.py` | Typed dimensions, thread/length semantics, provenance, eligibility |
+
+No layer in `domain/` imports CadQuery, OCP or Flask, and resolution never starts a CAD worker. The
+schema is documented in [docs/DATASET_SCHEMA.md](docs/DATASET_SCHEMA.md); production datasets live
+in `data/datasets/`, which is intentionally empty until verified, publication-permitted data exists.
+Synthetic (`SYNTH`) fixtures can never become production-supported, even if their metadata is
+edited, and the production loader rejects them structurally. Resolved lengths are emitted as
+`value_um`/`value_mm` and angles as `value_mdeg`/`value_deg`.
 
 ## Requirements
 
@@ -117,14 +137,17 @@ Environment variables use the `FS_` prefix; all have development defaults.
 ## Repository layout
 
 ```text
-src/fastener_studio/   application, API, domain errors, CAD client/worker/gate,
-                       geometry (diagnostic only) and STEP export
+src/fastener_studio/   application, API, domain (classification, datasets, resolver),
+                       CAD client/worker/gate, geometry (diagnostic only) and STEP export
 frontend/              one static page: index.html, styles.css, app.js
-tests/                 infrastructure tests + CadQuery-marked geometry tests;
-                       tests/support/ holds worker and process-tree stand-ins
+tests/                 infrastructure, domain and CadQuery-marked tests;
+                       fixtures/datasets/ holds synthetic datasets;
+                       support/ holds worker, process-tree and domain helpers
+data/datasets/         production dimensional datasets — intentionally empty in M1.2
+data/catalogue/        candidate standard catalogue (planning only, no dimensions)
 scripts/               setup.ps1, run.ps1, test.ps1
 .github/workflows/     ci.yml — Windows and Linux matrix
-docs/                  specification, architecture, standards policy, roadmap, ADRs
+docs/                  specification, architecture, dataset schema, standards, roadmap, ADRs
 .gitattributes         LF line endings on every platform
 uv.lock                authoritative dependency lock — commit changes to it
 ```
@@ -133,9 +156,11 @@ uv.lock                authoritative dependency lock — commit changes to it
 
 - [Product specification](docs/PRODUCT_SPECIFICATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Dataset schema (version 1.0)](docs/DATASET_SCHEMA.md)
 - [Standards and data policy](docs/STANDARDS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [ADR-0001: dependency reproducibility and geometry artefact versioning](docs/adr/0001-dependency-reproducibility-and-artifact-versioning.md)
+- [ADR-0002: domain model, numeric representation and dataset-driven dimensions](docs/adr/0002-domain-model-and-dimension-representation.md)
 
 ## Licensing
 

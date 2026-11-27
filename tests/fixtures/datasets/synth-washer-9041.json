@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.1",
+  "dataset_id": "synth-washer-9041",
+  "dataset_revision": "2026-11-27.1",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9041",
+    "part": null,
+    "edition": "2020",
+    "form": null
+  },
+  "category": "washer",
+  "units": "mm",
+  "variants": [
+    {
+      "geometry": "split_spring"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "8.0",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "8.2"
+        },
+        "external_diameter": {
+          "nominal": "14.8"
+        },
+        "thickness": {
+          "nominal": "2.0"
+        }
+      }
+    },
+    {
+      "diameter": "10.0",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "10.2"
+        },
+        "external_diameter": {
+          "nominal": "18.0"
+        },
+        "thickness": {
+          "nominal": "2.5"
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-fixture",
+      "description": "Artificial values generated for automated tests. Not engineering data and not traceable to any published standard.",
+      "location": "tests/fixtures/datasets"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "notes": "Synthetic test fixture. Never publish as product data."
+    },
+    "notes": [
+      "All dimensions are invented for test coverage."
+    ]
+  }
+}

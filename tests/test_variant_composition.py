@@ -1,4 +1,4 @@
-"""Variant-specific and length-specific dimensions (schema 1.1)."""
+"""Variant-specific and length-specific dimensions (schema 1.2)."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "dataset_id": "synth-headed-9001",
   "dataset_revision": "2026-11-27.1",
   "standard": {
@@ -33,6 +33,9 @@
         },
         "transition_radius": {
           "nominal": "0.25"
+        },
+        "shank_diameter": {
+          "nominal": "6.0"
         }
       },
       "lengths": [
@@ -80,6 +83,9 @@
         },
         "transition_radius": {
           "nominal": "0.25"
+        },
+        "shank_diameter": {
+          "nominal": "6.0"
         }
       },
       "lengths": [
@@ -120,6 +126,9 @@
         },
         "thread_minor_diameter": {
           "nominal": "6.8"
+        },
+        "shank_diameter": {
+          "nominal": "8.0"
         }
       },
       "lengths": [

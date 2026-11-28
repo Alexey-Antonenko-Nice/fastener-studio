@@ -5,7 +5,7 @@ Web UI → configuration resolver → validated dimensional dataset → geometry
 
 The resolver is the sole authority for supported combinations. The geometry engine receives an explicit resolved specification, not arbitrary user input. Preview and STEP must share that specification and geometry revision.
 
-## Implementation status (M1.1 / M1.1.1 / M1.2)
+## Implementation status (M1.1 / M1.1.1 / M1.2 / M1.4.1)
 
 The application foundation and the domain layer are implemented and tested; fastener CAD geometry
 is not. Verified decisions:
@@ -37,14 +37,14 @@ is not. Verified decisions:
 
 - Four component categories (headed fasteners, set screws, nuts, washers) with stable identifiers
   and a conservative head/drive compatibility matrix.
-- Versioned JSON dataset schema 1.1 with strict validation, category-specific typed dimensions,
+- Versioned JSON dataset schema 1.2 with strict validation, category-specific typed dimensions,
   common/variant/length dimension composition, explicit nominal/min/max/CAD values and modelling
   policies, rule identifiers and provenance/publication metadata ([DATASET_SCHEMA.md](DATASET_SCHEMA.md)).
 - Integer micrometre/millidegree representation; exact diameter, pitch and length matching.
 - Pure resolver with deterministic ISO-first default preference, exact explicit standard matching,
   distinct invalid-combination and missing-dataset errors, and a typed resolved definition.
 - Production eligibility gate: verified **and** publication-permitted only.
-- Ten synthetic fixtures under `tests/fixtures/datasets/`; `data/datasets/` remains empty and no
+- Twelve synthetic fixtures under `tests/fixtures/datasets/`; `data/datasets/` remains empty and no
   fastener resolution endpoint is exposed yet.
 
 ## Repository layout
@@ -55,13 +55,13 @@ src/fastener_studio/    # importable package (independent of Fin Studio)
   api/                  # blueprints: health, version, diagnostics
   domain/               # classification, standards, dataset, catalogue, resolver, resolved
   cad/                  # protocol.py, client.py, worker.py, concurrency.py
-  geometry/             # measure.py, diagnostic.py (diagnostic solid only)
+  geometry/             # measure.py, diagnostic.py, hex_head.py, validation.py, options.py
   export/step.py        # STEP export, re-import, equivalence
 frontend/               # static page served by the application
 tests/                  # pytest: infrastructure, domain and cad-marked suites
   fixtures/datasets/    # synthetic datasets (never production data)
 scripts/                # setup.ps1, run.ps1, test.ps1
-data/                   # datasets/ (empty in M1.2) + catalogue/ (planning catalogue)
+data/                   # datasets/ (empty) + catalogue/ (planning catalogue)
 docs/                   # specifications, schema, decisions, ADRs
 deploy/                 # planned: nginx + systemd unit (no deployment yet)
 ```
@@ -117,8 +117,42 @@ resolved definition domain/resolved.py         typed values + provenance + eligi
 No HTTP endpoint exposes resolution yet. When one is added, it must call the resolver and must not
 read datasets directly.
 
-## Geometry
-Modular head, recess, shank, thread, nut, washer and set-screw point builders where reusable. Keep standard-specific exceptions explicit. Avoid fragile Boolean operations and unnecessary detail. Validate topology, expected solid count, key dimensions and STEP round-trip. Multi-material nut geometry may require separately documented representation.
+## Geometry (M1.4.1)
+
+**Implemented:** one independent, generic generator for external-hexagonal headed fasteners,
+`geometry/hex_head.py`. It consumes a typed `ResolvedFastener` and `GeometryOptions`; it never
+loads a dataset, resolves a standard, substitutes a dimension or applies a standard-specific
+formula. CadQuery is imported only in the geometry layer and below; the domain layer remains
+kernel-free (enforced by `tests/test_domain_isolation.py`).
+
+The coordinate system is fixed: Z is the fastener axis, the origin is the centre of the bearing
+face, the bearing plane is Z = 0, the head occupies 0 â‰¤ Z â‰¤ k and the body âˆ’L â‰¤ Z â‰¤ 0. The hexagon
+is oriented with two opposite wrenching flats parallel to the YZ plane, so the width across flats
+along X equals the resolved `width_across_flats`. The solid is never centred or translated away
+from the insertion origin.
+
+Only the `simplified` thread representation exists: a cylindrical envelope at the **nominal major
+diameter**. Visual and detailed representations are stable option identifiers but raise a
+structured error until implemented. Full and partial coverage are both supported; partial coverage
+uses the resolved unthreaded shank diameter and the dataset-provided threaded length (never a
+generic formula). The simplified solids may be identical when the shank diameter equals the thread
+diameter; coverage semantics are recorded in geometry metadata.
+
+Geometry features (hexagonal plan, top chamfer cone, optional circular bearing feature, under-head
+transition, end chamfer) are built from one explicit revolved profile intersected with a
+deterministic hexagonal prism, avoiding edge-selection-dependent fillets. Every input is a
+resolved value or an explicit option; no default chamfer angle is hidden. Reconciliation with the
+dataset schema is described in [GEOMETRY.md](GEOMETRY.md) and [DATASET_SCHEMA.md](DATASET_SCHEMA.md).
+
+Validation (`geometry/validation.py`) checks one valid solid, positive volume, the Z extents and
+overall length, width across flats and angular orientation, threaded/unthreaded envelope
+diameters, bearing feature, chamfer surfaces, transition and end chamfer within explicit
+tolerances, and STEP export/re-import equivalence. Synthetic definitions remain
+production-ineligible; no public geometry endpoint exists.
+
+**Planned:** visual and detailed thread representations, additional head families and recesses,
+nut/washer/set-screw builders, and production datasets only after verified permissioned data is
+available.
 
 ## Interface and operations
 
@@ -193,18 +227,18 @@ sizes and lengths at geometry level; invalid combinations; equivalent vs differi
 dimensions; coordinate origin; pitch and thread length; export/import and preview consistency.
 Run tests in CI before release.
 
-**Implemented (M1.1 / M1.1.1):**
+**Implemented (M1.1 / M1.1.1 / M1.4.1):**
 
 ```powershell
 .\scripts\test.ps1               # infrastructure tests, no CadQuery
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-94 tests: 84 infrastructure (fast) and 10 CadQuery-marked. Infrastructure tests cover the factory,
-error contract, health/version, worker protocol, worker client, concurrency gate/saturation and
-process-tree cleanup; the `cad` tests (`test_geometry`, `test_step`, `test_end_to_end`) build real
-geometry, export STEP, re-import it and assert geometric equivalence within the documented
-tolerances.
+383 tests: 315 infrastructure (fast) and 68 CadQuery-marked. Infrastructure tests cover the factory,
+error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
+process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
+resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export
+STEP, re-import it and assert geometric equivalence within the documented tolerances.
 
 CI (`.github/workflows/ci.yml`) runs both groups on `windows-latest` and `ubuntu-latest` with
 Python 3.13.7, a frozen `uv.lock` and `uv lock --check`. The workflow has not yet executed on

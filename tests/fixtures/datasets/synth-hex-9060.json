@@ -1,0 +1,280 @@
+{
+  "schema_version": "1.2",
+  "dataset_id": "synth-hex-9060",
+  "dataset_revision": "2026-11-27.1",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9060",
+    "part": null,
+    "edition": "2026",
+    "form": null
+  },
+  "category": "headed_fastener",
+  "units": "mm",
+  "variants": [
+    {
+      "head": "hex",
+      "drive": "external_hex"
+    }
+  ],
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6g"
+  },
+  "rules": {
+    "length_reference": "from_bearing_face",
+    "thread_coverage": [
+      "full",
+      "partial"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  },
+  "sizes": [
+    {
+      "diameter": "4.0",
+      "pitch": "0.7",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "7.0"
+        },
+        "head_height": {
+          "nominal": "2.8"
+        },
+        "transition_radius": {
+          "nominal": "0.15"
+        },
+        "shank_diameter": {
+          "nominal": "4.0"
+        }
+      },
+      "lengths": [
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "16",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "8"
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "10"
+        }
+      ]
+    },
+    {
+      "diameter": "5.0",
+      "pitch": "0.8",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "8.0"
+        },
+        "head_height": {
+          "nominal": "3.5"
+        },
+        "bearing_face_diameter": {
+          "nominal": "6.9"
+        },
+        "bearing_face_height": {
+          "nominal": "0.4"
+        },
+        "head_chamfer_angle_deg": {
+          "nominal": "30"
+        },
+        "transition_radius": {
+          "nominal": "0.2"
+        },
+        "transition_envelope_diameter": {
+          "nominal": "6.9"
+        },
+        "shank_diameter": {
+          "nominal": "5.0"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.6"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "lengths": [
+        {
+          "length": "16",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "10"
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "12"
+        }
+      ]
+    },
+    {
+      "diameter": "6.0",
+      "pitch": "1.0",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "10.0"
+        },
+        "head_height": {
+          "nominal": "4.0"
+        },
+        "bearing_face_diameter": {
+          "nominal": "8.7"
+        },
+        "bearing_face_height": {
+          "nominal": "0.5"
+        },
+        "head_chamfer_angle_deg": {
+          "nominal": "25"
+        },
+        "transition_radius": {
+          "nominal": "0.25"
+        },
+        "transition_envelope_diameter": {
+          "nominal": "8.7"
+        },
+        "shank_diameter": {
+          "nominal": "6.0"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.8"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "40"
+        }
+      },
+      "lengths": [
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "15"
+        },
+        {
+          "length": "40",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "18",
+          "dimensions": {
+            "head_chamfer_angle_deg": {
+              "nominal": "35"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "10.0",
+      "pitch": "1.5",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "16.0"
+        },
+        "head_height": {
+          "nominal": "6.4"
+        },
+        "bearing_face_diameter": {
+          "nominal": "14.6"
+        },
+        "bearing_face_height": {
+          "nominal": "0.6"
+        },
+        "head_chamfer_angle_deg": {
+          "nominal": "35"
+        },
+        "transition_radius": {
+          "nominal": "0.4"
+        },
+        "transition_envelope_diameter": {
+          "nominal": "14.6"
+        },
+        "shank_diameter": {
+          "nominal": "10.0"
+        },
+        "end_chamfer_length": {
+          "nominal": "1.0"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "lengths": [
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "50",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "26"
+        },
+        {
+          "length": "60",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "30"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-fixture",
+      "description": "Artificial values generated for automated tests. Not engineering data and not traceable to any published standard.",
+      "location": "tests/fixtures/datasets"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "notes": "Synthetic test fixture. Never publish as product data."
+    },
+    "notes": [
+      "All dimensions are invented for generator test coverage."
+    ]
+  },
+  "product_grade": "A"
+}

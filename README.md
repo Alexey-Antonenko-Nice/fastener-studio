@@ -10,9 +10,13 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.1.1 — CI and CAD worker hardening: implemented.** CAD worker execution is bounded by a per-process concurrency gate with a structured saturation response, worker timeouts terminate the whole process tree on Windows and Linux, and `.github/workflows/ci.yml` runs the suite on both operating systems.
 
-**M1.2 / M1.2.1 — classification, dataset schema (1.1) and standard resolution: implemented.** Four component categories with stable identifiers, a versioned JSON dataset schema with variant- and length-specific dimensions, strict validation and provenance, exact integer-micrometre numerics, an explicit CAD modelling policy, and a pure resolver (ISO preferred by default; explicit editions, forms and datasets never substituted) exercised against synthetic fixtures.
+**M1.2 / M1.2.1 — classification, dataset schema (1.2) and standard resolution: implemented.** Four component categories with stable identifiers, a versioned JSON dataset schema with variant- and length-specific dimensions, strict validation and provenance, exact integer-micrometre numerics, an explicit CAD modelling policy, and a pure resolver (ISO preferred by default; explicit editions, forms and datasets never substituted) exercised against synthetic fixtures.
 
-Deliberately **not** implemented yet: real DIN/ISO dimensional datasets, fastener CAD geometry, thread geometry, the configurator UI, the 3D viewer, caching, user registration and public deployment.
+**M1.3.1 — open-source fastener library investigation: completed.** cq_warehouse, FreeCAD Fasteners Workbench and BOSL2 were inspected for licences, dimensional provenance, ISO 4017 handling, geometry and thread algorithms, and coordinate conventions. No third-party code, data or runtime dependency was adopted.
+
+**M1.4.1 — first independent hexagonal generator: implemented.** `geometry/hex_head.py` builds a simplified external-hexagonal headed fastener from a typed `ResolvedFastener`, with explicit thread-representation options, reduced/equal/enlarged synthetic shanks, synthetic fixtures and geometry/STEP validation. Only the `simplified` thread representation exists; visual and detailed threads are refused, not silently substituted.
+
+Deliberately **not** implemented yet: real DIN/ISO dimensional datasets, visual or detailed thread geometry, geometry endpoints, the configurator UI, the 3D viewer, caching, user registration and public deployment.
 
 ## Domain foundation
 
@@ -138,7 +142,7 @@ Environment variables use the `FS_` prefix; all have development defaults.
 
 ```text
 src/fastener_studio/   application, API, domain (classification, datasets, resolver),
-                       CAD client/worker/gate, geometry (diagnostic only) and STEP export
+                       CAD client/worker/gate, geometry (diagnostic + hex-head generator) and STEP export
 frontend/              one static page: index.html, styles.css, app.js
 tests/                 infrastructure, domain and CadQuery-marked tests;
                        fixtures/datasets/ holds synthetic datasets;
@@ -156,11 +160,13 @@ uv.lock                authoritative dependency lock — commit changes to it
 
 - [Product specification](docs/PRODUCT_SPECIFICATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Dataset schema (version 1.0)](docs/DATASET_SCHEMA.md)
+- [Dataset schema (version 1.2)](docs/DATASET_SCHEMA.md)
 - [Standards and data policy](docs/STANDARDS.md)
+- [Geometry engine](docs/GEOMETRY.md)
 - [Roadmap](docs/ROADMAP.md)
 - [ADR-0001: dependency reproducibility and geometry artefact versioning](docs/adr/0001-dependency-reproducibility-and-artifact-versioning.md)
 - [ADR-0002: domain model, numeric representation and dataset-driven dimensions](docs/adr/0002-domain-model-and-dimension-representation.md)
+- [ADR-0003: geometry coordinate system, head orientation and thread representation](docs/adr/0003-geometry-coordinate-and-thread-representation.md)
 
 ## Licensing
 

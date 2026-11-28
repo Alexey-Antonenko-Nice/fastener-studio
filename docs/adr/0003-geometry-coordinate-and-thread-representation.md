@@ -1,0 +1,87 @@
+# ADR-0003 â€” Geometry coordinate system, head orientation and thread representation
+
+- **Status:** accepted (M1.4.1)
+- **Date:** 2026-11-28
+- **Context:** First independent generator for external-hexagonal headed fasteners
+
+## Context
+
+The first generator must produce a predictable insertion frame for a preview, a
+downstream assembly and a STEP consumer. It must also represent threads without
+pretending that a lightweight envelope is a fully formed thread, and without
+letting an option silently change standard identity or resolved dimensions.
+
+Three forces shaped the decision:
+
+1. **A single origin for every fastener family.** If each head type invents its
+   own origin, callers need per-family transforms and preview placement becomes
+   ambiguous.
+2. **Thread representation is a rendering/modelling choice.** It must not alter
+   the resolved standard, nominal size, pitch or coverage, and an unimplemented
+   representation must fail rather than degrade silently.
+3. **A hexagonal head has a measurable orientation.** Without a deterministic
+   rotation, the width across flats is not an axis-aligned measurement and tests
+   cannot assert it.
+
+## Decision
+
+### 1. Coordinate system
+
+- The fastener axis is **Z**.
+- The origin is the **centre of the bearing face**.
+- The bearing plane is **Z = 0**.
+- The head occupies **0 â‰¤ Z â‰¤ k** and the body **âˆ’L â‰¤ Z â‰¤ 0**, with length
+  measured from the bearing face.
+- All CAD dimensions are millimetres; canonical micrometres and millidegrees are
+  converted explicitly at the geometry boundary.
+- The finished solid is never centred on its bounding box and never translated
+  away from the insertion origin.
+
+### 2. Hexagonal orientation
+
+The hexagonal prism is generated with vertices every 60Â°, starting at 30Â°. Two
+opposite wrenching flats are therefore parallel to the **YZ plane**, and the
+across-flats width measured along X equals the resolved `width_across_flats`. The
+perpendicular bounding-box extent is the **ideal corner diameter**
+`e_ideal = 2s/âˆš3`, which is a derived geometric quantity and not a standard
+minimum across-corners value.
+
+### 3. Thread representation
+
+`ThreadRepresentation` is a generation option with stable identifiers:
+`simplified`, `visual`, `detailed`. Only `simplified` is implemented in M1.4.1;
+`visual` and `detailed` raise `UnsupportedThreadRepresentation`.
+
+The simplified external thread is a **cylindrical envelope at the nominal major
+diameter**, not the minor diameter, and it creates no helix. It preserves the
+nominal length and thread coverage in metadata; full and partial coverage can
+produce identical solids when the unthreaded shank diameter equals the nominal
+diameter, and that semantic difference is recorded rather than discarded. The
+shank may be reduced, equal or enlarged relative to the nominal thread diameter;
+the generic generator requires only positive diameter and geometric fit inside the
+bearing face/head width (and transition envelope when declared). A standard's
+equal-diameter rule, if any, belongs in its verified dataset, not in the generator.
+
+Thread representation is independent of standard identity, nominal size, pitch,
+coverage and dataset revision.
+
+### 4. Feature inputs are data, not formulas
+
+The head is constructed from a single rotational profile intersected with a
+deterministic hexagonal prism. Optional bearing face, head chamfer, under-head
+transition and end chamfer are explicit resolved dimensions. Derived values
+(`e_ideal`, chamfer depth, top-face diameter, tip diameter) are computed by the
+generator and never demanded as redundant inputs. A missing required dimension is
+an error; no standard-specific formula such as `d/10` is embedded.
+
+## Consequences
+
+- Callers get one insertion frame for every future family; countersunk heads will
+  need an explicit convention decision before implementation.
+- Geometry tests can assert axis-aligned across-flats and corner extents.
+- Simplified geometry is honest about being an envelope; visual/detailed threads
+  remain deferred and cannot be requested accidentally.
+- Synthetic definitions remain development-only: the production eligibility gate
+  is unchanged and no public geometry endpoint is introduced.
+- Schema 1.2 adds optional dimensions for these features; 1.1 is no longer
+  accepted because it was never used for production data.

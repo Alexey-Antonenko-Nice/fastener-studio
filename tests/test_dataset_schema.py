@@ -67,7 +67,7 @@ def test_valid_dataset_parses_and_records_identity() -> None:
     assert dataset.standard.designation == "SYNTH 9000:2020"
     assert dataset.standard.dataset_id == "synth-test-9000"
     assert dataset.standard.dataset_revision == "2026-11-27.1"
-    assert dataset.standard.schema_version == "1.1"
+    assert dataset.standard.schema_version == "1.2"
     assert dataset.category.value == "headed_fastener"
     assert dataset.diameters_um == (6000,)
     assert dataset.pitches_um(6000) == (1000,)
@@ -413,3 +413,213 @@ def test_error_identifies_dataset_and_field() -> None:
     error = assert_invalid(document, "units")
     assert error.dataset_id == "synth-test-9000"
     assert error.details["origin"] == "<memory>"
+
+# --------------------------------------------------------------------------- #
+# Schema 1.2: hexagonal generator dimensions
+# --------------------------------------------------------------------------- #
+
+
+def hex_dimension_document(**dimensions) -> dict:
+    document = dataset_dict()
+    document["sizes"][0]["dimensions"].update(dimensions)
+    return document
+
+
+def test_schema_1_2_accepts_hexagonal_generator_dimensions() -> None:
+    document = hex_dimension_document(
+        transition_radius={"nominal": "0.25"},
+        bearing_face_diameter={"nominal": "8.7"},
+        bearing_face_height={"nominal": "0.5"},
+        head_chamfer_angle_deg={"nominal": "30"},
+        shank_diameter={"nominal": "6.0"},
+        transition_envelope_diameter={"nominal": "8.7"},
+        end_chamfer_length={"nominal": "0.8"},
+        end_chamfer_angle_deg={"nominal": "40"},
+    )
+    dataset = parse(document)
+    size = dataset.size(6000, 1000)
+    assert size is not None
+    assert size.dimensions["head_chamfer_angle_deg"].nominal == 30000
+    assert size.dimensions["bearing_face_diameter"].nominal == 8700
+    assert size.dimensions["end_chamfer_angle_deg"].nominal == 40000
+
+
+def test_schema_1_1_is_no_longer_accepted() -> None:
+    document = dataset_dict()
+    document["schema_version"] = "1.1"
+    assert_invalid(document, "schema_version")
+
+
+def test_bearing_face_dimensions_must_be_declared_together() -> None:
+    assert_invalid(
+        hex_dimension_document(bearing_face_diameter={"nominal": "8.7"}),
+        "sizes[0].dimensions.bearing_face_diameter",
+    )
+    assert_invalid(
+        hex_dimension_document(bearing_face_height={"nominal": "0.5"}),
+        "sizes[0].dimensions.bearing_face_diameter",
+    )
+
+
+def test_bearing_face_must_be_circular_and_larger_than_the_body() -> None:
+    assert_invalid(
+        hex_dimension_document(
+            bearing_face_diameter={"nominal": "10.5"},
+            bearing_face_height={"nominal": "0.5"},
+        ),
+        "sizes[0].dimensions.bearing_face_diameter",
+    )
+    assert_invalid(
+        hex_dimension_document(
+            bearing_face_diameter={"nominal": "5.5"},
+            bearing_face_height={"nominal": "0.5"},
+        ),
+        "sizes[0].dimensions.bearing_face_diameter",
+    )
+    assert_invalid(
+        hex_dimension_document(
+            bearing_face_diameter={"nominal": "8.7"},
+            bearing_face_height={"nominal": "4.0"},
+        ),
+        "sizes[0].dimensions.bearing_face_height",
+    )
+
+
+def test_partial_threading_requires_an_explicit_shank_diameter() -> None:
+    document = dataset_dict()
+    document["sizes"][0]["dimensions"].pop("shank_diameter")
+    assert_invalid(document, "sizes[0].dimensions.shank_diameter")
+
+
+def test_enlarged_shank_diameter_is_a_valid_geometric_input() -> None:
+    document = hex_dimension_document(shank_diameter={"nominal": "7.0"})
+    dataset = parse(document)
+    size = dataset.size(6000, 1000)
+    assert size is not None
+    assert size.dimensions["shank_diameter"].nominal == 7000
+
+
+def test_shank_diameter_must_fit_inside_the_head_or_bearing_face() -> None:
+    assert_invalid(
+        hex_dimension_document(shank_diameter={"nominal": "11.0"}),
+        "sizes[0].dimensions.shank_diameter",
+    )
+    assert_invalid(
+        hex_dimension_document(
+            bearing_face_diameter={"nominal": "8.7"},
+            bearing_face_height={"nominal": "0.5"},
+            shank_diameter={"nominal": "9.0"},
+        ),
+        "sizes[0].dimensions.shank_diameter",
+    )
+
+
+def test_enlarged_shank_must_fit_the_transition_envelope() -> None:
+    assert_invalid(
+        hex_dimension_document(
+            shank_diameter={"nominal": "7.0"},
+            transition_radius={"nominal": "1.0"},
+            transition_envelope_diameter={"nominal": "8.0"},
+        ),
+        "sizes[0].dimensions.transition_radius",
+    )
+    assert_invalid(
+        hex_dimension_document(
+            shank_diameter={"nominal": "7.0"},
+            transition_radius={"nominal": "2.0"},
+        ),
+        "sizes[0].dimensions.transition_radius",
+    )
+
+
+def test_end_chamfer_must_fit_inside_the_nominal_threaded_region() -> None:
+    document = hex_dimension_document(
+        end_chamfer_length={"nominal": "16"},
+        end_chamfer_angle_deg={"nominal": "40"},
+    )
+    assert_invalid(document, "sizes[0].dimensions.end_chamfer_length")
+
+
+def test_transition_radius_must_leave_room_for_the_unthreaded_shank() -> None:
+    document = dataset_dict()
+    option = document["sizes"][0]["lengths"][1]
+    option["threaded_length"] = "29.9"
+    document["sizes"][0]["dimensions"]["transition_radius"] = {"nominal": "0.2"}
+    assert_invalid(document, "sizes[0].dimensions.transition_radius")
+
+
+def test_head_chamfer_must_fit_the_available_head_height() -> None:
+    assert_invalid(
+        hex_dimension_document(head_chamfer_angle_deg={"nominal": "80"}),
+        "sizes[0].dimensions.head_chamfer_angle_deg",
+    )
+    assert_invalid(
+        hex_dimension_document(
+            head_chamfer_angle_deg={"nominal": "30"},
+            bearing_face_diameter={"nominal": "8.7"},
+            bearing_face_height={"nominal": "3.9"},
+        ),
+        "sizes[0].dimensions.head_chamfer_angle_deg",
+    )
+
+
+def test_head_chamfer_angle_must_be_geometrically_meaningful() -> None:
+    assert_invalid(
+        hex_dimension_document(head_chamfer_angle_deg={"nominal": "0"}),
+        "sizes[0].dimensions.head_chamfer_angle_deg",
+    )
+
+
+def test_transition_envelope_requires_a_radius_and_must_bound_it() -> None:
+    assert_invalid(
+        hex_dimension_document(transition_envelope_diameter={"nominal": "8.0"}),
+        "sizes[0].dimensions.transition_envelope_diameter",
+    )
+    assert_invalid(
+        hex_dimension_document(
+            transition_radius={"nominal": "1.0"},
+            transition_envelope_diameter={"nominal": "6.5"},
+        ),
+        "sizes[0].dimensions.transition_radius",
+    )
+    assert_invalid(
+        hex_dimension_document(
+            transition_radius={"nominal": "0.25"},
+            transition_envelope_diameter={"nominal": "5.0"},
+        ),
+        "sizes[0].dimensions.transition_envelope_diameter",
+    )
+
+
+def test_end_chamfer_dimensions_must_be_declared_together_and_fit_length() -> None:
+    assert_invalid(
+        hex_dimension_document(end_chamfer_length={"nominal": "0.8"}),
+        "sizes[0].dimensions.end_chamfer_length",
+    )
+    assert_invalid(
+        hex_dimension_document(
+            end_chamfer_length={"nominal": "20"},
+            end_chamfer_angle_deg={"nominal": "40"},
+        ),
+        "sizes[0].dimensions.end_chamfer_length",
+    )
+    assert_invalid(
+        hex_dimension_document(
+            end_chamfer_length={"nominal": "3.0"},
+            end_chamfer_angle_deg={"nominal": "60"},
+        ),
+        "sizes[0].dimensions.end_chamfer_length",
+    )
+
+
+def test_hexagonal_generator_dimensions_are_not_accepted_on_other_heads() -> None:
+    document = dataset_dict()
+    document["variants"] = [{"head": "countersunk", "drive": "phillips"}]
+    size = document["sizes"][0]
+    size["dimensions"] = {
+        "head_diameter": {"nominal": "12.0"},
+        "head_height": {"nominal": "3.0"},
+        "countersink_angle_deg": {"nominal": "90"},
+        "head_chamfer_angle_deg": {"nominal": "30"},
+    }
+    assert_invalid(document, "sizes[0]")

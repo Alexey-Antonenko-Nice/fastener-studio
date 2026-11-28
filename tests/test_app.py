@@ -70,3 +70,9 @@ def test_api_security_headers(client) -> None:
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert response.headers["X-Frame-Options"] == "DENY"
     assert response.headers["Cache-Control"] == "no-store"
+
+def test_no_public_geometry_generation_endpoint(client) -> None:
+    rules = {rule.rule for rule in client.application.url_map.iter_rules()}
+    assert not any(
+        "geometry" in rule or "fastener" in rule for rule in rules
+    ), sorted(rules)

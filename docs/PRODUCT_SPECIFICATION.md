@@ -26,7 +26,7 @@ Later: pins, retaining rings and other standard mechanical components.
 
 Head types: hexagonal, flanged hexagonal, cylindrical socket, low cylindrical, cheese, countersunk, raised countersunk, pan, button and flanged button. Drives: external hex, internal hex, slot, Phillips (H), Pozidriv (Z), internal hexalobular. Cheese and cylindrical socket heads are distinct geometry families. Drive options depend on standards and size. A head/drive pair that is not physically possible is rejected before any dataset is consulted.
 
-## Classification and dimensional model (M1.2)
+## Classification and dimensional model (M1.2, schema 1.2)
 
 - **Stable identifiers** (lower snake case) are the contract: `headed_fastener`, `set_screw`, `nut`,
   `washer`; `hex`, `cylindrical`, `cheese`, `low_cylindrical`, `countersunk`,
@@ -71,12 +71,36 @@ coarse, ISO 8676 fully threaded fine and ISO 8765 partially threaded fine. These
 datasets; no dimensional tables are implemented yet.
 
 ## Geometry and output
-- Millimetres; Z axis along component axis. Define insertion origin and positive direction per family before implementation.
-- Nominal length uses the applicable standard's measurement convention, not necessarily overall length. The resolved definition states the convention rather than assuming one.
-- Default lightweight thread representation; explicitly disclose that it is simplified. Detailed helical threads are optional and deferred until validated. Thread representation is a generation option and must not alter the standard identity.
+- **Implemented for external-hexagonal headed fasteners (M1.4.1).** Millimetres; Z axis along the
+  component axis; origin at the centre of the bearing face; bearing plane Z = 0; head 0 â‰¤ Z â‰¤ k;
+  body âˆ’L â‰¤ Z â‰¤ 0. The hexagon is oriented with two opposite flats parallel to the YZ plane, so the
+  across-flats width is measured along X. The insertion origin is never re-centred after
+  construction.
+- Nominal length uses the applicable standard's measurement convention, not necessarily overall
+  length. The generator accepts only `from_bearing_face` and refuses other references rather than
+  guessing.
+- **Thread representation is a generation option independent of standard identity, size, pitch,
+  coverage and dataset.** Only `simplified` exists: a cylindrical envelope at the nominal major
+  diameter, never the minor diameter. `visual` and `detailed` are reserved identifiers and raise a
+  structured error; simplified geometry is never substituted silently. The envelope is not a
+  fully formed thread and is documented as such.
+- Full and partial coverage are both supported. Partial coverage uses the dataset's threaded length
+  and the resolved unthreaded shank diameter; no generic formula is applied, and a missing shank
+  diameter is an error rather than an invention. The shank may be reduced, equal or enlarged
+  relative to the nominal thread diameter, subject only to geometric fit inside the bearing/head
+  envelope; standard-specific equal-diameter rules belong to the verified dataset. Identical
+  simplified solids can represent different coverage; the resolved metadata records the
+  distinction, and the nominal threaded region is not presented as fully formed thread length.
+- Head features are explicit data: width across flats, head height, optional circular bearing
+  face (diameter and height), optional head chamfer angle measured from the head top plane,
+  optional under-head transition radius and envelope, and optional end chamfer length/angle.
+  Derived quantities (ideal corner diameter `2s/âˆš3`, chamfer depth, top-face diameter, tip
+  diameter) are computed by the generator, never supplied as redundant inputs.
 - STEP geometry is independent of SolidWorks Toolbox and original CAD files.
 - Filename example: DIN-933-M8x30.step; include pitch for fine threads and identifiers for dimensional variants or detailed geometry.
 - No automatic inference of strength class, material, load rating or fit from geometry.
+- **Development is synthetic-only.** Generation tests use `SYNTH` definitions that can never become
+  production-supported; no public geometry endpoint exists in this milestone.
 
 ## Acceptance criteria
 A user can generate a supported part without entering a standard number. All options are data-driven; resolved designation, preview and STEP correspond to the same dimensions. Unsupported combinations are rejected. Exported geometry is valid and independently importable. The site requires no account for basic configuration/download (proposed).

@@ -8,10 +8,12 @@ Status: M1.0 (Fin Studio architecture review), M1.1 (application foundation: fac
 health/version endpoints, isolated CAD worker, STEP export verification, automated tests),
 M1.1.1 (CI on Windows and Linux, bounded CAD concurrency, process-tree termination and cleanup
 regression tests), M1.2 (component classification, versioned dataset schema and validation,
-numeric representation, standard identity and pure standard resolution over synthetic fixtures)
-and M1.2.1 (variant/length dimension composition, explicit CAD modelling policy, full standard
-preference identity, unambiguous unit serialization and strengthened production eligibility)
-are complete. The vertical slice below remains open.
+numeric representation, standard identity and pure standard resolution over synthetic fixtures),
+M1.2.1 (variant/length dimension composition, explicit CAD modelling policy, full standard
+preference identity, unambiguous unit serialization and strengthened production eligibility),
+M1.3.1 (open-source fastener library and dimensional-data investigation) and M1.4.1 (first
+independent simplified hexagonal generator over synthetic definitions) are complete. The vertical
+slice below remains open because permitted production data is still unavailable.
 
 Implement one fully threaded hex-head family (DIN 933 or ISO 4017, explicit edition). Obtain permitted verified data for a small size/length subset. Build resolver, CadQuery geometry, STEP export and basic visual UI. Verify import into SolidWorks and automated geometric tests.
 

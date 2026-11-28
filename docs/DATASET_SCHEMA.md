@@ -1,4 +1,4 @@
-# Dimensional dataset schema (version 1.1)
+# Dimensional dataset schema (version 1.2)
 
 A dataset is one JSON file describing **one standard edition** and **one component
 category**. It contains explicit numbers only: no formulas, no expressions, no
@@ -6,8 +6,11 @@ executable code. The authoritative validator is
 [`src/fastener_studio/domain/dataset.py`](../src/fastener_studio/domain/dataset.py);
 this document explains the format and the modelling policy behind it.
 
-Schema 1.1 supersedes 1.0. Version 1.0 was never used for production data and is
-**not accepted** by the loader; there is no migration path to maintain.
+Schema 1.2 supersedes 1.1 and 1.0. Version 1.2 is an additive extension of 1.1:
+it adds optional geometric dimensions required by the first independent generator
+(bearing face, head chamfer, unthreaded shank, transition envelope and end
+chamfer). Versions 1.0 and 1.1 were never used for production data and are **not
+accepted** by the loader; there is no migration path to maintain.
 
 Production datasets live in `data/datasets/`. The directory is empty and must stay
 empty until verified, publication-permitted data exists. Synthetic fixtures live
@@ -32,7 +35,7 @@ in `tests/fixtures/datasets/` and are never loaded by the application loader.
 
 | Field | Required | Notes |
 |---|---|---|
-| `schema_version` | yes | must be `"1.1"`; other versions are refused |
+| `schema_version` | yes | must be `"1.2"`; other versions are refused |
 | `dataset_id` | yes | lower-case ASCII, 3–64 chars, unique across the catalogue |
 | `dataset_revision` | yes | revision of this dataset (`"2026-11-27.1"`) |
 | `standard` | yes | standard identity, see below |
@@ -156,10 +159,32 @@ rejected.
 
 | Category | Allowed dimensions | Required per variant |
 |---|---|---|
-| headed | `head_height`, `transition_radius`, `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `width_across_flats` for hex heads; `head_diameter` for other heads; `countersink_angle_deg` for countersunk heads; drive recess keys: `drive_recess_across_flats` + `drive_recess_depth` (internal hex, hexalobular), `drive_recess_width` + `drive_recess_depth` (slotted), `drive_recess_diameter` + `drive_recess_depth` (Phillips, Pozidriv) | `head_height`; `width_across_flats` or `head_diameter`; `countersink_angle_deg` for countersunk |
+| headed | `head_height`, `transition_radius`, `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `width_across_flats` for hex heads; `head_diameter` for other heads; `countersink_angle_deg` for countersunk heads; drive recess keys: `drive_recess_across_flats` + `drive_recess_depth` (internal hex, hexalobular), `drive_recess_width` + `drive_recess_depth` (slotted), `drive_recess_diameter` + `drive_recess_depth` (Phillips, Pozidriv); **hex heads only (1.2):** `bearing_face_diameter`, `bearing_face_height`, `head_chamfer_angle_deg`, `shank_diameter`, `transition_envelope_diameter`, `end_chamfer_length`, `end_chamfer_angle_deg` | `head_height`; `width_across_flats` or `head_diameter`; `countersink_angle_deg` for countersunk; **if any length declares `partial`: `shank_diameter`** |
 | set screw | `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `point_angle_deg` + `point_diameter` (cone); `point_diameter` + `point_length` (dog); `point_diameter` (cup); nothing for flat | none |
 | nut | `width_across_flats`, `nut_height`, `thread_pitch_diameter`, `thread_minor_diameter`; `flange_diameter` + `flange_thickness` (flanged); `locking_insert_height` (nylon insert) | `width_across_flats`, `nut_height`; flange diameter or locking height as applicable |
 | washer | `hole_diameter`, `external_diameter`, `thickness`; `tooth_height` (toothed); `cone_height` (conical spring) | hole, external, thickness; tooth/cone height as applicable |
+
+### Hexagonal generator dimensions (schema 1.2)
+
+These optional dimensions describe physical features; they are modelling inputs,
+not derived values. The generator computes derived quantities and refuses
+inconsistent combinations.
+
+| Key | Unit | Meaning | Consistency rules |
+|---|---|---|---|
+| `bearing_face_diameter` | mm | diameter of the circular bearing face beneath a hexagonal head | must be declared with `bearing_face_height`; larger than the nominal diameter and smaller than `width_across_flats` |
+| `bearing_face_height` | mm | axial height of the circular bearing feature, part of the overall head height | positive and smaller than `head_height` |
+| `head_chamfer_angle_deg` | deg | angle between the top chamfer cone and the head top plane | strictly between 0 and 90; the derived chamfer depth must fit `head_height` minus the bearing height |
+| `shank_diameter` | mm | unthreaded shank diameter when partial threading is modelled | required when any length declares `partial`; positive; must fit inside the bearing face or, without one, the width across flats; may be reduced, equal or enlarged relative to the nominal thread diameter |
+| `transition_envelope_diameter` | mm | maximum diameter permitted for the under-head transition | requires `transition_radius`; between the larger of the nominal and shank diameters and the bearing face (or `width_across_flats` when there is no bearing feature); the transition must fit inside it |
+| `end_chamfer_length` | mm | axial length of the screw-end chamfer | must be declared with `end_chamfer_angle_deg`; shorter than every nominal length and must leave a positive tip diameter |
+| `end_chamfer_angle_deg` | deg | angle between the end chamfer cone and the fastener axis | strictly between 0 and 90 |
+
+The derived ideal corner diameter is `e_ideal = 2s/âˆš3`. It is a geometric quantity,
+not a standard minimum across-corners value; a resolved across-corners limit, if
+present, is not substituted for it. The head chamfer depth is
+`(e_ideal âˆ’ s)/2 Â· tan(angle)`, so the angle and depth are not independent inputs.
+The top face of a chamfered head is the inscribed circle of diameter `s`.
 
 Washer invariants: `hole_diameter < external_diameter` and
 `hole_diameter > associated fastener diameter` (the size key). Washers carry no
@@ -228,7 +253,7 @@ expressions.
 
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "dataset_id": "synth-headed-9050",
   "dataset_revision": "2026-11-27.1",
   "standard": {"system": "SYNTH", "number": "9050", "part": null, "edition": "2022", "form": null},
@@ -285,7 +310,7 @@ expressions.
 
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "dataset_id": "synth-set-screw-9020",
   "dataset_revision": "2026-11-27.1",
   "standard": {"system": "SYNTH", "number": "9020", "part": null, "edition": "2018", "form": null},
@@ -323,7 +348,7 @@ expressions.
 
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "dataset_id": "synth-nut-9032",
   "dataset_revision": "2026-11-27.1",
   "standard": {"system": "SYNTH", "number": "9032", "part": null, "edition": "2021", "form": null},
@@ -349,7 +374,7 @@ expressions.
 
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "dataset_id": "synth-washer-9040",
   "dataset_revision": "2026-11-27.1",
   "standard": {"system": "SYNTH", "number": "9040", "part": null, "edition": "2019", "form": null},

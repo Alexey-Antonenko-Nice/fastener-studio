@@ -72,6 +72,7 @@ def test_matching_datasets_respects_classification() -> None:
     assert [dataset.dataset_id for dataset in hex_datasets] == [
         "synth-headed-9001",
         "synth-headed-9002",
+        "synth-hex-9060",
     ]
     socket_datasets = matching_datasets(
         catalogue, category="headed_fastener", head="cylindrical", drive="internal_hex"
@@ -86,7 +87,7 @@ def test_available_diameters_and_pitches() -> None:
     catalogue = fixture_catalogue()
     assert available_diameters(
         catalogue, category="headed_fastener", head="hex", drive="external_hex"
-    ) == (6000, 8000)
+    ) == (4000, 5000, 6000, 8000, 10000)
     assert available_pitches(
         catalogue,
         category="headed_fastener",
@@ -101,7 +102,7 @@ def test_available_lengths_depend_on_diameter_and_coverage() -> None:
     variant = {"head": "hex", "drive": "external_hex"}
     assert available_lengths(
         catalogue, category="headed_fastener", diameter_um=mm("6"), pitch_um=mm("1.0"), **variant
-    ) == (20000, 25000, 30000, 35000)
+    ) == (20000, 25000, 30000, 35000, 40000)
     assert available_lengths(
         catalogue,
         category="headed_fastener",
@@ -109,7 +110,7 @@ def test_available_lengths_depend_on_diameter_and_coverage() -> None:
         pitch_um=mm("1.0"),
         coverage="partial",
         **variant,
-    ) == (25000, 30000)
+    ) == (25000, 30000, 40000)
     assert available_lengths(
         catalogue, category="headed_fastener", diameter_um=mm("8"), pitch_um=mm("1.25"), **variant
     ) == (25000, 30000, 40000)
@@ -124,6 +125,7 @@ def test_available_standards_are_deterministically_ordered() -> None:
         "SYNTH 9010:2020",
         "SYNTH 9011:2021",
         "SYNTH 9050:2022",
+        "SYNTH 9060:2026",
     ]
 
 
@@ -227,7 +229,7 @@ def test_unknown_pitch_is_a_documented_invalid_combination() -> None:
         resolve(catalogue, headed(pitch="0.5"))
     assert caught.value.code == "invalid_combination"
     assert caught.value.details["available"]["pitches_um"] == (750, 1000, 1250)
-    assert len(caught.value.details["attempts"]) == 2
+    assert len(caught.value.details["attempts"]) == 3
 
 
 def test_unknown_length_is_a_documented_invalid_combination() -> None:
@@ -290,7 +292,7 @@ def test_resolved_model_records_standard_dimensions_and_provenance() -> None:
 
     assert resolved.category.value == "headed_fastener"
     assert resolved.standard.dataset_id == "synth-headed-9001"
-    assert resolved.standard.schema_version == "1.1"
+    assert resolved.standard.schema_version == "1.2"
     assert resolved.selection["diameter_um"] == 8000
     assert resolved.dimensions["width_across_flats"].source == "nominal"
     assert resolved.dimensions["width_across_flats"].value_um == 13000

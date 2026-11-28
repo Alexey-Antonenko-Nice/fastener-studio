@@ -26,10 +26,10 @@ def fixture_catalogue() -> Catalogue:
 
 
 def dataset_dict() -> dict[str, Any]:
-    """A minimal valid headed dataset (schema 1.1), safe to mutate in a test."""
+    """A minimal valid headed dataset (schema 1.2), safe to mutate in a test."""
 
     return {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "dataset_id": "synth-test-9000",
         "dataset_revision": "2026-11-27.1",
         "standard": {
@@ -50,6 +50,7 @@ def dataset_dict() -> dict[str, Any]:
                 "dimensions": {
                     "width_across_flats": {"nominal": "10.0", "min": "9.78", "max": "10.0"},
                     "head_height": {"nominal": "4.0"},
+                    "shank_diameter": {"nominal": "6.0"},
                 },
                 "lengths": [
                     {"length": "20", "thread_coverage": ["full"]},

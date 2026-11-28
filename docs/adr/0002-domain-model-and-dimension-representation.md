@@ -130,7 +130,8 @@ carry an expression.
 
 The following amendments were accepted after review of the M1.2 implementation:
 
-1. **Schema 1.1 replaces 1.0.** Dimensions compose from common size dimensions,
+1. **Schema 1.1 replaces 1.0.** (Schema 1.2 later extends 1.1 additively with optional
+   hexagonal-generator dimensions; see ADR-0003.) Dimensions compose from common size dimensions,
    per-variant overrides and per-length overrides. Composition is deterministic,
    validated per exact variant, and ambiguous or leaking overrides are rejected.
    Version 1.0 was never used for production data, so it is refused rather than

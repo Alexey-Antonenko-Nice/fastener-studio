@@ -15,7 +15,7 @@ from support.domain_fixtures import FIXTURE_DIR, fixture_catalogue
 
 def test_fixture_catalogue_loads_all_datasets_in_order() -> None:
     catalogue = fixture_catalogue()
-    assert len(catalogue) == 11
+    assert len(catalogue) == 12
     assert list(catalogue.dataset_ids) == sorted(catalogue.dataset_ids)
     assert catalogue.dataset_ids[0] == "synth-headed-9001"
 
@@ -26,7 +26,7 @@ def test_catalogue_groups_by_category() -> None:
         category: len(catalogue.by_category(category)) for category in ComponentCategory
     }
     assert counts == {
-        ComponentCategory.HEADED_FASTENER: 5,
+        ComponentCategory.HEADED_FASTENER: 6,
         ComponentCategory.SET_SCREW: 1,
         ComponentCategory.NUT: 3,
         ComponentCategory.WASHER: 2,
@@ -80,5 +80,6 @@ def test_catalogue_find_filters_by_classification() -> None:
     assert [dataset.dataset_id for dataset in hex_headed] == [
         "synth-headed-9001",
         "synth-headed-9002",
+        "synth-hex-9060",
     ]
     assert catalogue.find(category=ComponentCategory.NUT, head="hex") == ()

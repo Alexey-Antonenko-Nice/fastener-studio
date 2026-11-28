@@ -45,7 +45,7 @@ Legacy DIN forms are valuable for existing machinery. Withdrawn standards should
 - Keep unverified or restricted data out of public releases. No fabricated or extrapolated dimensions.
 - Record corrections and dataset versions; retain reproducibility of exported parts.
 
-## Provenance and publication status (implemented in schema 1.1)
+## Provenance and publication status (implemented in schema 1.2)
 
 Every dataset records two independent gates:
 

@@ -1,8 +1,13 @@
 """Versioned dimensional dataset format, parsing and strict validation.
 
-Schema version 1.1 (M1.2.1). Parsing is deterministic, side-effect free and
+Schema version 1.2 (M1.4.1). Parsing is deterministic, side-effect free and
 independent of CadQuery, OCP, Flask and the CAD worker. Every refusal is a
 :class:`DatasetValidationError` naming the dataset and the failing field path.
+
+Version 1.2 is an additive extension of 1.1: it adds optional geometric
+dimensions needed by the first independent generator (bearing face, head
+chamfer, unthreaded shank, transition envelope and end chamfer). Version 1.1
+was never used for production data and is no longer accepted.
 
 A dataset describes exactly one standard edition and one component category. It
 never contains executable expressions: rules are enumerated values and all
@@ -24,6 +29,7 @@ into a different variant's resolved set.
 from __future__ import annotations
 
 import json
+import math
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -47,7 +53,7 @@ from .errors import DatasetValidationError
 from .standards import StandardIdentity, StandardIdentityError
 from .units import QuantityError, parse_angle_mdeg, parse_length_um
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"
 SUPPORTED_SCHEMA_VERSIONS = frozenset({SCHEMA_VERSION})
 
 VERIFICATION_STATUSES = frozenset({"synthetic", "unverified", "verified"})
@@ -62,6 +68,22 @@ TOLERANCE_CLASS_RE = re.compile(r"^(?=.*[0-9])(?=.*[A-Za-z])[0-9A-Za-z]{2,8}$")
 
 HEX_HEADS = frozenset({HeadGeometry.HEX, HeadGeometry.FLANGED_HEX})
 COUNTERSUNK_HEADS = frozenset({HeadGeometry.COUNTERSUNK, HeadGeometry.RAISED_COUNTERSUNK})
+
+#: Optional geometric dimensions modelled by the independent hexagonal-head
+#: generator (M1.4.1). They are recorded in the dataset because they are
+#: modelling inputs, not derived values; the generator still owns all geometric
+#: consistency checks that depend on resolved values.
+HEX_GEOMETRY_DIMENSION_KEYS = frozenset(
+    {
+        "bearing_face_diameter",
+        "bearing_face_height",
+        "head_chamfer_angle_deg",
+        "shank_diameter",
+        "transition_envelope_diameter",
+        "end_chamfer_length",
+        "end_chamfer_angle_deg",
+    }
+)
 
 THREAD_DIMENSION_KEYS = frozenset(
     {"thread_pitch_diameter", "thread_minor_diameter", "thread_runout"}
@@ -88,6 +110,13 @@ ALL_DIMENSION_KEYS = frozenset(
         "head_diameter",
         "transition_radius",
         "countersink_angle_deg",
+        "bearing_face_diameter",
+        "bearing_face_height",
+        "head_chamfer_angle_deg",
+        "shank_diameter",
+        "transition_envelope_diameter",
+        "end_chamfer_length",
+        "end_chamfer_angle_deg",
         "drive_recess_across_flats",
         "drive_recess_width",
         "drive_recess_diameter",
@@ -110,7 +139,14 @@ ALL_DIMENSION_KEYS = frozenset(
     }
 )
 
-ANGLE_KEYS = frozenset({"countersink_angle_deg", "point_angle_deg"})
+ANGLE_KEYS = frozenset(
+    {
+        "countersink_angle_deg",
+        "point_angle_deg",
+        "head_chamfer_angle_deg",
+        "end_chamfer_angle_deg",
+    }
+)
 
 
 def dimension_unit(key: str) -> str:
@@ -124,6 +160,8 @@ def allowed_dimension_keys(category: ComponentCategory, variant: "Variant") -> f
         assert variant.head is not None and variant.drive is not None
         keys = {"head_height", "transition_radius"} | set(THREAD_DIMENSION_KEYS)
         keys |= {"width_across_flats"} if variant.head in HEX_HEADS else {"head_diameter"}
+        if variant.head in HEX_HEADS:
+            keys |= set(HEX_GEOMETRY_DIMENSION_KEYS)
         if variant.head in COUNTERSUNK_HEADS:
             keys.add("countersink_angle_deg")
         keys |= DRIVE_RECESS_KEYS[variant.drive]
@@ -936,6 +974,9 @@ class _Parser:
                     ):
                         self.fail(field, "flange_diameter must be larger than width_across_flats.")
 
+        if self.category is ComponentCategory.HEADED_FASTENER:
+            self.validate_hex_geometry(field, diameter_um, common, overrides, lengths, applicable)
+
         return SizeSpec(
             diameter_um=diameter_um,
             pitch_um=pitch_um,
@@ -1070,6 +1111,250 @@ class _Parser:
                             f"required dimension(s): {', '.join(missing)}.",
                         )
 
+    def validate_hex_geometry(
+        self,
+        size_field: str,
+        diameter_um: int,
+        common: Mapping[str, Dimension],
+        overrides: list[VariantOverride],
+        lengths: tuple[LengthOption, ...],
+        applicable: frozenset[Variant],
+    ) -> None:
+        """Structural checks for the hexagonal-head geometric dimensions (1.2).
+
+        These checks are deliberately limited to relationships that are
+        unambiguous from the declared numbers. Value selection (nominal, CAD
+        override or limit policy) is still performed by the resolver; when a
+        declared range has no modelling decision yet, the dependent check is
+        skipped and resolution fails later with ``missing_modelling_decision``
+        instead of the parser inventing a value.
+        """
+
+        override_by_variant = {override.variant: override for override in overrides}
+        for variant in sorted(applicable, key=lambda item: item.identity):
+            if variant.head not in HEX_HEADS:
+                continue
+            base = dict(common)
+            override = override_by_variant.get(variant)
+            if override is not None:
+                base.update(override.dimensions)
+            options = [
+                option
+                for option in lengths
+                if option.variants is None or variant in option.variants
+            ]
+            requires_shank = any(
+                ThreadCoverage.PARTIAL in option.coverages for option in options
+            )
+            combinations: list[tuple[LengthOption | None, dict[str, Dimension]]] = [
+                (None, base)
+            ]
+            for option in options:
+                effective = dict(base)
+                if option.dimensions:
+                    effective.update(option.dimensions)
+                combinations.append((option, effective))
+            for option, effective in combinations:
+                self._validate_hex_dimensions(
+                    size_field,
+                    diameter_um,
+                    variant,
+                    effective,
+                    option,
+                    requires_shank,
+                    min((entry.length_um for entry in options), default=None),
+                )
+
+    def _selected_dimension(
+        self, dimensions: Mapping[str, Dimension], key: str
+    ) -> int | None:
+        dimension = dimensions.get(key)
+        if dimension is None:
+            return None
+        return self.select_for_validation(dimension, self.limit_policy)
+
+    def _validate_hex_dimensions(
+        self,
+        size_field: str,
+        diameter_um: int,
+        variant: Variant,
+        dimensions: Mapping[str, Dimension],
+        option: LengthOption | None,
+        requires_shank: bool,
+        minimum_length_um: int | None,
+    ) -> None:
+        label = variant.label
+        where = f"variant {label!r}"
+        if option is not None:
+            where += f" at length {option.length_um} Âµm"
+
+        def fail(key: str, message: str) -> NoReturn:
+            self.fail(f"{size_field}.dimensions.{key}", f"{where}: {message}")
+
+        across_flats = self._selected_dimension(dimensions, "width_across_flats")
+        head_height = self._selected_dimension(dimensions, "head_height")
+        if across_flats is None or head_height is None:
+            # Required-dimension checks run separately; a declared range without
+            # a determinable value is a resolution-time decision, not a syntax
+            # error.
+            return
+
+        bearing_diameter = self._selected_dimension(dimensions, "bearing_face_diameter")
+        bearing_height = self._selected_dimension(dimensions, "bearing_face_height")
+        if (bearing_diameter is None) != (bearing_height is None):
+            fail(
+                "bearing_face_diameter",
+                "bearing_face_diameter and bearing_face_height must be declared together.",
+            )
+        if bearing_diameter is not None and bearing_height is not None:
+            if bearing_diameter >= across_flats:
+                fail(
+                    "bearing_face_diameter",
+                    "the circular bearing face must be smaller than width_across_flats.",
+                )
+            if bearing_diameter <= diameter_um:
+                fail(
+                    "bearing_face_diameter",
+                    "the bearing face must be larger than the nominal body diameter.",
+                )
+            if bearing_height >= head_height:
+                fail(
+                    "bearing_face_height",
+                    "the bearing feature height must be smaller than head_height.",
+                )
+
+        shank = self._selected_dimension(dimensions, "shank_diameter")
+        if requires_shank and shank is None:
+            fail(
+                "shank_diameter",
+                "partial threading requires an explicit unthreaded shank diameter.",
+            )
+        if shank is not None and shank <= 0:
+            fail(
+                "shank_diameter",
+                "shank_diameter must be positive.",
+            )
+        if shank is not None:
+            shank_fit_limit = (
+                bearing_diameter if bearing_diameter is not None else across_flats
+            )
+            if shank > shank_fit_limit:
+                fail(
+                    "shank_diameter",
+                    "the unthreaded shank must fit inside the bearing face or head width.",
+                )
+
+        if option is not None:
+            declared_length = option.length_um
+        else:
+            declared_length = minimum_length_um
+
+        transition_radius = self._selected_dimension(dimensions, "transition_radius")
+        envelope = self._selected_dimension(dimensions, "transition_envelope_diameter")
+        if envelope is not None and transition_radius is None:
+            fail(
+                "transition_envelope_diameter",
+                "a transition envelope requires a transition_radius.",
+            )
+        if transition_radius is not None:
+            outer_um = max(diameter_um, shank or diameter_um) + 2 * transition_radius
+            limit = bearing_diameter if bearing_diameter is not None else across_flats
+            if declared_length is not None and transition_radius >= declared_length:
+                fail(
+                    "transition_radius",
+                    "the transition radius must be shorter than the nominal length.",
+                )
+            if (
+                option is not None
+                and ThreadCoverage.PARTIAL in option.coverages
+                and option.partial_thread_length_um is not None
+                and option.partial_thread_length_um
+                > option.length_um - transition_radius
+            ):
+                fail(
+                    "transition_radius",
+                    "the unthreaded shank is shorter than the under-head transition radius.",
+                )
+            if outer_um > limit:
+                fail(
+                    "transition_radius",
+                    "the under-head transition would exceed the bearing face or head width.",
+                )
+            if envelope is not None:
+                base_diameter = max(diameter_um, shank or diameter_um)
+                if envelope < base_diameter:
+                    fail(
+                        "transition_envelope_diameter",
+                        "the transition envelope must not be smaller than the body diameter.",
+                    )
+                if envelope > limit:
+                    fail(
+                        "transition_envelope_diameter",
+                        "the transition envelope must not exceed the bearing face or head width.",
+                    )
+                if outer_um > envelope:
+                    fail(
+                        "transition_radius",
+                        "the under-head transition exceeds the declared transition envelope.",
+                    )
+
+        chamfer_mdeg = self._selected_dimension(dimensions, "head_chamfer_angle_deg")
+        if chamfer_mdeg is not None:
+            angle_deg = chamfer_mdeg / 1000.0
+            if not (0 < angle_deg < 90):
+                fail(
+                    "head_chamfer_angle_deg",
+                    "the head chamfer angle must be strictly between 0 and 90 degrees "
+                    "from the head top plane.",
+                )
+            ideal_corner_um = 2 * across_flats / math.sqrt(3)
+            depth_um = (ideal_corner_um - across_flats) / 2 * math.tan(
+                math.radians(angle_deg)
+            )
+            available_um = head_height - (bearing_height or 0)
+            if depth_um <= 0 or depth_um >= available_um:
+                fail(
+                    "head_chamfer_angle_deg",
+                    "the requested head chamfer does not fit the available head height.",
+                )
+
+        end_length = self._selected_dimension(dimensions, "end_chamfer_length")
+        end_mdeg = self._selected_dimension(dimensions, "end_chamfer_angle_deg")
+        if (end_length is None) != (end_mdeg is None):
+            fail(
+                "end_chamfer_length",
+                "end_chamfer_length and end_chamfer_angle_deg must be declared together.",
+            )
+        if end_length is not None and end_mdeg is not None:
+            angle_deg = end_mdeg / 1000.0
+            if not (0 < angle_deg < 90):
+                fail(
+                    "end_chamfer_angle_deg",
+                    "the end chamfer angle must be strictly between 0 and 90 degrees "
+                    "from the fastener axis.",
+                )
+            if declared_length is None or end_length >= declared_length:
+                fail(
+                    "end_chamfer_length",
+                    "the end chamfer must be shorter than every declared nominal length.",
+                )
+            if (
+                option is not None
+                and ThreadCoverage.PARTIAL in option.coverages
+                and option.partial_thread_length_um is not None
+                and end_length >= option.partial_thread_length_um
+            ):
+                fail(
+                    "end_chamfer_length",
+                    "the end chamfer must fit inside the nominal threaded region.",
+                )
+            tip_um = diameter_um - 2 * end_length * math.tan(math.radians(angle_deg))
+            if tip_um <= 0:
+                fail(
+                    "end_chamfer_length",
+                    "the end chamfer removes the whole body diameter before the tip.",
+                )
+
     # -- top level --------------------------------------------------------
 
     def parse(self) -> Dataset:
@@ -1079,7 +1364,7 @@ class _Parser:
                 "schema_version",
                 f"unsupported schema_version {version!r}; supported: "
                 f"{', '.join(sorted(SUPPORTED_SCHEMA_VERSIONS))} "
-                "(version 1.0 was never used for production data and is not accepted).",
+                "(versions 1.0 and 1.1 were never used for production data and are not accepted).",
             )
         data = self.mapping(
             self.data,

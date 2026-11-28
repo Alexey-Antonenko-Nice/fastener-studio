@@ -90,7 +90,7 @@ def test_fixtures_demonstrate_required_coverage() -> None:
 
 def test_fixture_files_live_under_tests_and_are_documented_as_synthetic() -> None:
     files = sorted(FIXTURE_DIR.glob("*.json"))
-    assert len(files) == 11
+    assert len(files) == 12
     for path in files:
         document = json.loads(path.read_text(encoding="utf-8"))
         description = document["provenance"]["source"]["description"].lower()
@@ -169,3 +169,32 @@ def test_candidate_catalogue_records_iso_4017_2022_and_coverage_distinctions() -
         for candidate in family["candidates"]:
             if candidate["system"] == "ISO" and candidate["number"] != "4017":
                 assert candidate.get("edition") is None
+
+def test_hexagonal_generator_fixture_covers_the_implemented_features() -> None:
+    datasets = {dataset.dataset_id: dataset for dataset in fixture_catalogue()}
+    dataset = datasets["synth-hex-9060"]
+    assert dataset.standard.schema_version == "1.2"
+    assert {variant.head.value for variant in dataset.variants} == {"hex"}
+    assert {variant.drive.value for variant in dataset.variants} == {"external_hex"}
+
+    keys = set()
+    coverages = set()
+    lengths = set()
+    for size in dataset.sizes:
+        keys |= set(size.dimensions)
+        for option in size.lengths:
+            coverages |= {coverage.value for coverage in option.coverages}
+            lengths.add(option.length_um)
+    assert {
+        "bearing_face_diameter",
+        "bearing_face_height",
+        "head_chamfer_angle_deg",
+        "shank_diameter",
+        "transition_envelope_diameter",
+        "end_chamfer_length",
+        "end_chamfer_angle_deg",
+    } <= keys
+    assert coverages == {"full", "partial"}
+    assert len({size.diameter_um for size in dataset.sizes}) >= 3
+    assert len(lengths) >= 4
+    assert dataset.production_supported is False

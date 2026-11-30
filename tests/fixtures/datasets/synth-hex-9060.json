@@ -47,6 +47,9 @@
         },
         "shank_diameter": {
           "nominal": "4.0"
+        },
+        "head_chamfer_angle_deg": {
+          "nominal": "30"
         }
       },
       "lengths": [

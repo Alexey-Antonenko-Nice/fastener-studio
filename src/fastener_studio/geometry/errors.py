@@ -42,6 +42,18 @@ class InconsistentGeometryDimension(GeometryError):
     code = "inconsistent_geometry_dimension"
 
 
+class VisualThreadComplexityExceeded(GeometryError):
+    """The planned visual groove count exceeds the measured safe budget."""
+
+    code = "visual_thread_complexity_exceeded"
+
+
+class VisualThreadRegionTooShort(GeometryError):
+    """The requested visual representation cannot place a complete groove."""
+
+    code = "visual_thread_region_too_short"
+
+
 class CadKernelFailure(GeometryError):
     """The CAD kernel refused or failed a construction step."""
 
@@ -68,5 +80,7 @@ __all__ = [
     "MissingGeometryDimension",
     "StepValidationFailure",
     "UnsupportedComponentGeometry",
+    "VisualThreadComplexityExceeded",
+    "VisualThreadRegionTooShort",
     "UnsupportedThreadRepresentation",
 ]

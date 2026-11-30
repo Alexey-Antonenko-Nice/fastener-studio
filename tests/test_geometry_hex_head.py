@@ -273,6 +273,7 @@ def test_head_chamfer_is_conical_and_documented(catalogue) -> None:
 
 def test_absent_optional_features_are_not_invented(catalogue) -> None:
     resolved = resolved_hex(catalogue, "4.0", "0.7", "16", "partial")
+    resolved = without_dimension(resolved, "head_chamfer_angle_deg")
     geometry = build_hex_head_fastener(resolved)
     assert geometry.metadata["bearing_face_diameter_mm"] is None
     assert geometry.metadata["head_chamfer_angle_deg"] is None
@@ -314,14 +315,11 @@ def test_default_thread_representation_is_simplified() -> None:
     assert GeometryOptions().thread_representation is ThreadRepresentation.SIMPLIFIED
 
 
-@pytest.mark.parametrize("representation", ["visual", "detailed"])
-def test_unimplemented_thread_representation_is_refused(
-    catalogue, representation
-) -> None:
+def test_detailed_thread_representation_is_refused() -> None:
     with pytest.raises(UnsupportedThreadRepresentation) as caught:
-        GeometryOptions(thread_representation=representation)
+        GeometryOptions(thread_representation="detailed")
     assert caught.value.code == "unsupported_thread_representation"
-    assert caught.value.details["requested"] == representation
+    assert caught.value.details["requested"] == "detailed"
 
 
 def test_unknown_thread_representation_is_refused() -> None:
@@ -566,12 +564,14 @@ def test_geometry_error_taxonomy_matches_the_documentation() -> None:
         and issubclass(value, errors.GeometryError)
         and value is not errors.GeometryError
     ]
-    assert len(concrete) == 7
+    assert len(concrete) == 9
     assert {value.code for value in concrete} == {
         "unsupported_geometry",
         "unsupported_thread_representation",
         "missing_geometry_dimension",
         "inconsistent_geometry_dimension",
+        "visual_thread_region_too_short",
+        "visual_thread_complexity_exceeded",
         "cad_kernel_failure",
         "invalid_geometry",
         "step_validation_failure",

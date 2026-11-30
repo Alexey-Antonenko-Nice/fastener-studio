@@ -5,9 +5,10 @@ only. It never loads datasets, never resolves a standard, never substitutes a
 missing dimension and never applies standard-specific formulas. Every numeric
 input is either a resolved dimension or an explicit generator option.
 
-M1.4.1 implements only the ``simplified`` thread representation: a cylindrical
-envelope at the nominal major thread diameter. No helical or cosmetic thread is
-created.
+M1.4.1 implements the ``simplified`` thread representation: a cylindrical
+envelope at the nominal major thread diameter. M1.4.2 adds the ``visual``
+representation: concentric annular grooves in the revolved profile. Neither is a
+helical or functional thread; ``detailed`` is rejected.
 """
 
 from __future__ import annotations
@@ -36,6 +37,13 @@ from .errors import (
 )
 from .options import GeometryOptions, ThreadRepresentation
 from .units import micrometres_to_millimetres, millidegrees_to_degrees
+from .visual_thread import (
+    MAX_VISUAL_GROOVES,
+    POINT_EPSILON_MM,
+    VisualGroovePlan,
+    append_visual_profile_points,
+    plan_visual_grooves,
+)
 
 #: The hexagonal head is modelled with two opposite wrenching flats parallel to
 #: the YZ plane. Vertices are therefore placed every 60 degrees starting at 30
@@ -49,6 +57,9 @@ MAX_END_CHAMFER_ANGLE_DEG = 85.0
 
 #: Numerical tolerance used only for geometric contract checks (millimetres).
 GEOMETRY_CHECK_TOLERANCE_MM = 1e-6
+#: Small axial overlap used only to make the lower/upper boolean robust. It is
+#: hidden inside the head volume and does not change the finished envelope.
+UNION_OVERLAP_MM = 1e-4
 
 COORDINATE_SYSTEM = {
     "axis": "Z",
@@ -173,10 +184,13 @@ def _require_supported(
             dataset_id=resolved.standard.dataset_id,
             details={"coverage": resolved.thread.coverage},
         )
-    if options.thread_representation is not ThreadRepresentation.SIMPLIFIED:
+    if options.thread_representation not in {
+        ThreadRepresentation.SIMPLIFIED,
+        ThreadRepresentation.VISUAL,
+    }:
         # Defensive: GeometryOptions already refuses unsupported values.
         raise UnsupportedComponentGeometry(
-            "Only simplified thread representation is implemented.",
+            "Only simplified and visual thread representations are implemented.",
             field="thread_representation",
             dataset_id=resolved.standard.dataset_id,
         )
@@ -211,6 +225,70 @@ def _revolve_profile(workplane: cq.Workplane) -> cq.Workplane:
     return workplane.close().revolve(360.0)
 
 
+def _vector(radius: float, z_mm: float) -> cq.Vector:
+    return cq.Vector(radius, 0.0, z_mm)
+
+
+def _revolve_edges(edges: list[cq.Edge]) -> cq.Workplane:
+    wire = cq.Wire.assembleEdges(edges)
+    face = cq.Face.makeFromWires(wire)
+    solid = cq.Solid.revolve(
+        face, 360.0, cq.Vector(0.0, 0.0, 0.0), cq.Vector(0.0, 0.0, 1.0)
+    )
+    return cq.Workplane("XY").add(solid)
+
+
+def _revolve_segments(
+    segments: list[tuple], start_point: tuple[float, float]
+) -> cq.Workplane:
+    """Revolve a single profile wire built from straight segments and arcs.
+
+    Building one edge list (instead of a deep chain of Workplane operations)
+    keeps long visual profiles robust and avoids CadQuery parent-chain recursion.
+    """
+
+    edges: list[cq.Edge] = []
+    current = start_point
+    for segment in segments:
+        if segment[0] == "line":
+            endpoint = segment[1]
+            if (
+                abs(endpoint[0] - current[0]) <= POINT_EPSILON_MM
+                and abs(endpoint[1] - current[1]) <= POINT_EPSILON_MM
+            ):
+                continue
+            edges.append(
+                cq.Edge.makeLine(_vector(*current), _vector(*endpoint))
+            )
+            current = endpoint
+        else:
+            _, arc_start, midpoint, endpoint = segment
+            edges.append(
+                cq.Edge.makeThreePointArc(
+                    _vector(*arc_start), _vector(*midpoint), _vector(*endpoint)
+                )
+            )
+            current = endpoint
+    if (
+        abs(current[0] - start_point[0]) > POINT_EPSILON_MM
+        or abs(current[1] - start_point[1]) > POINT_EPSILON_MM
+    ):
+        edges.append(cq.Edge.makeLine(_vector(*current), _vector(*start_point)))
+    return _revolve_edges(edges)
+
+
+def _revolve_points(points: list[tuple[float, float]]) -> cq.Workplane:
+    edges: list[cq.Edge] = []
+    for first, second in zip(points, points[1:]):
+        edges.append(cq.Edge.makeLine(_vector(*first), _vector(*second)))
+    if len(points) > 2 and (
+        abs(points[-1][0] - points[0][0]) > POINT_EPSILON_MM
+        or abs(points[-1][1] - points[0][1]) > POINT_EPSILON_MM
+    ):
+        edges.append(cq.Edge.makeLine(_vector(*points[-1]), _vector(*points[0])))
+    return _revolve_edges(edges)
+
+
 def _build_lower_solid(
     *,
     diameter_mm: float,
@@ -224,50 +302,90 @@ def _build_lower_solid(
     end_chamfer_length_mm: float | None,
     end_chamfer_angle_deg: float | None,
     across_flats_mm: float,
+    visual_plan: VisualGroovePlan | None = None,
 ) -> cq.Workplane:
     body_radius = diameter_mm / 2.0
     top_body_radius = (
         shank_diameter_mm / 2.0 if partial and shank_diameter_mm is not None else body_radius
     )
     thread_top_z = -length_mm + threaded_length_mm
-    workplane = cq.Workplane("XZ").moveTo(0.0, -length_mm)
+    segments: list[tuple] = []
+    last_point = (0.0, -length_mm)
+
+    def line_to(radius: float, z_mm: float) -> None:
+        nonlocal last_point
+        if (
+            abs(radius - last_point[0]) <= POINT_EPSILON_MM
+            and abs(z_mm - last_point[1]) <= POINT_EPSILON_MM
+        ):
+            return
+        segments.append(("line", (radius, z_mm)))
+        last_point = (radius, z_mm)
+
+    def arc_to(midpoint: tuple[float, float], end_point: tuple[float, float]) -> None:
+        nonlocal last_point
+        segments.append(("arc", last_point, midpoint, end_point))
+        last_point = end_point
+
     if end_chamfer_length_mm is not None and end_chamfer_angle_deg is not None:
         tip_radius = body_radius - end_chamfer_length_mm * math.tan(
             math.radians(end_chamfer_angle_deg)
         )
-        workplane = workplane.lineTo(tip_radius, -length_mm).lineTo(
-            body_radius, -length_mm + end_chamfer_length_mm
-        )
+        line_to(tip_radius, -length_mm)
+        line_to(body_radius, -length_mm + end_chamfer_length_mm)
     else:
-        workplane = workplane.lineTo(body_radius, -length_mm)
-    workplane = workplane.lineTo(body_radius, thread_top_z)
-    if partial and shank_diameter_mm is not None and top_body_radius != body_radius:
-        # Reduced or enlarged shank: step at the end of the nominal threaded
-        # region. The step direction is not constrained; both are valid solids.
-        workplane = workplane.lineTo(top_body_radius, thread_top_z)
-    if transition_radius_mm is not None:
-        radius = transition_radius_mm
-        workplane = workplane.lineTo(top_body_radius, -radius)
-        midpoint = (
-            top_body_radius + radius * (1.0 - math.sqrt(0.5)),
-            -radius + radius * math.sqrt(0.5),
-        )
-        workplane = workplane.threePointArc(
-            midpoint, (top_body_radius + radius, 0.0)
-        )
+        line_to(body_radius, -length_mm)
+
+    if visual_plan is not None:
+        points = append_visual_profile_points([], visual_plan, body_radius)
+        for radius, z_mm in points:
+            line_to(radius, z_mm)
     else:
-        workplane = workplane.lineTo(top_body_radius, 0.0)
+        line_to(body_radius, thread_top_z)
+
+    if partial:
+        if top_body_radius != body_radius:
+            line_to(top_body_radius, thread_top_z)
+        if transition_radius_mm is not None:
+            radius = transition_radius_mm
+            line_to(top_body_radius, -radius)
+            midpoint = (
+                top_body_radius + radius * (1.0 - math.sqrt(0.5)),
+                -radius + radius * math.sqrt(0.5),
+            )
+            arc_to(midpoint, (top_body_radius + radius, 0.0))
+        else:
+            line_to(top_body_radius, 0.0)
+    else:
+        if transition_radius_mm is not None:
+            radius = transition_radius_mm
+            line_to(body_radius, -radius)
+            midpoint = (
+                body_radius + radius * (1.0 - math.sqrt(0.5)),
+                -radius + radius * math.sqrt(0.5),
+            )
+            arc_to(midpoint, (body_radius + radius, 0.0))
+        else:
+            line_to(body_radius, 0.0)
+
     if bearing_face_diameter_mm is not None and bearing_face_height_mm is not None:
-        workplane = (
-            workplane.lineTo(bearing_face_diameter_mm / 2.0, 0.0)
-            .lineTo(bearing_face_diameter_mm / 2.0, bearing_face_height_mm)
-            .lineTo(0.0, bearing_face_height_mm)
+        line_to(bearing_face_diameter_mm / 2.0, 0.0)
+        line_to(
+            bearing_face_diameter_mm / 2.0,
+            bearing_face_height_mm + UNION_OVERLAP_MM,
         )
+        line_to(0.0, bearing_face_height_mm + UNION_OVERLAP_MM)
     else:
-        workplane = (
-            workplane.lineTo(across_flats_mm / math.sqrt(3.0), 0.0).lineTo(0.0, 0.0)
+        # The upper head supplies the hexagonal bearing-plane disk beyond the
+        # body radius. Extend only a central cylinder strictly inside the head
+        # inradius so the boolean has overlap without a tangent/flat degeneracy.
+        overlap_radius = min(
+            top_body_radius, across_flats_mm / 2.0 - UNION_OVERLAP_MM
         )
-    return _revolve_profile(workplane)
+        line_to(overlap_radius, 0.0)
+        line_to(overlap_radius, UNION_OVERLAP_MM)
+        line_to(0.0, UNION_OVERLAP_MM)
+    return _revolve_segments(segments, (0.0, -length_mm))
 
 
 def _build_upper_solid(
@@ -279,18 +397,23 @@ def _build_upper_solid(
 ) -> cq.Workplane:
     base_z = bearing_face_height_mm or 0.0
     corner_radius = across_flats_mm / math.sqrt(3.0)
-    workplane = cq.Workplane("XZ").moveTo(0.0, base_z).lineTo(corner_radius, base_z)
+    points: list[tuple[float, float]] = [(0.0, base_z), (corner_radius, base_z)]
     if chamfer_depth_mm is not None:
-        workplane = (
-            workplane.lineTo(corner_radius, head_height_mm - chamfer_depth_mm)
-            .lineTo(across_flats_mm / 2.0, head_height_mm)
-            .lineTo(0.0, head_height_mm)
+        points.extend(
+            [
+                (corner_radius, head_height_mm - chamfer_depth_mm),
+                (across_flats_mm / 2.0, head_height_mm),
+                (0.0, head_height_mm),
+            ]
         )
     else:
-        workplane = workplane.lineTo(corner_radius, head_height_mm).lineTo(
-            0.0, head_height_mm
+        points.extend(
+            [
+                (corner_radius, head_height_mm),
+                (0.0, head_height_mm),
+            ]
         )
-    return _revolve_profile(workplane)
+    return _revolve_points(points)
 
 
 def _hex_prism(across_flats_mm: float, base_z: float, top_z: float) -> cq.Workplane:
@@ -554,6 +677,19 @@ def build_hex_head_fastener(
             )
         tip_diameter_mm = 2.0 * tip_radius
 
+    visual_plan: VisualGroovePlan | None = None
+    if options.thread_representation is ThreadRepresentation.VISUAL:
+        visual_start = -length_mm + (end_chamfer_length_mm or 0.0)
+        visual_end = -length_mm + threaded_length_mm
+        if transition_radius_mm is not None:
+            visual_end = min(visual_end, -transition_radius_mm)
+        visual_plan = plan_visual_grooves(
+            diameter_mm,
+            pitch_mm,
+            visual_start,
+            visual_end,
+        )
+
     try:
         lower = _build_lower_solid(
             diameter_mm=diameter_mm,
@@ -567,6 +703,7 @@ def build_hex_head_fastener(
             end_chamfer_length_mm=end_chamfer_length_mm,
             end_chamfer_angle_deg=end_chamfer_angle_deg,
             across_flats_mm=across_flats,
+            visual_plan=visual_plan,
         )
         upper = _build_upper_solid(
             across_flats_mm=across_flats,
@@ -631,7 +768,23 @@ def build_hex_head_fastener(
         "coordinate_system": dict(COORDINATE_SYSTEM),
         "hex_orientation_deg": HEX_VERTEX_START_DEG,
         "thread_representation": options.thread_representation.value,
-        "thread_envelope": "nominal_major_diameter",
+        "requested_thread_representation": options.thread_representation.value,
+        "actual_thread_representation": options.thread_representation.value,
+        "thread_envelope": (
+            "nominal_major_diameter"
+            if visual_plan is None
+            else "nominal_major_diameter_with_annular_visual_grooves"
+        ),
+        "non_helical": True,
+        "functional_thread": False,
+        "visual_profile_policy": (
+            None
+            if visual_plan is None
+            else "truncated_60_degree_annular_grooves_visual_convention"
+        ),
+        "visual_runout_policy": (
+            None if visual_plan is None else "not_applied_non_functional_visual_profile"
+        ),
         "thread_coverage": coverage,
         "threaded_length_mm": threaded_length_mm,
         "threaded_region_length_mm": threaded_length_mm,
@@ -668,6 +821,72 @@ def build_hex_head_fastener(
         "end_chamfer_length_mm": end_chamfer_length_mm,
         "end_chamfer_angle_deg": end_chamfer_angle_deg,
         "tip_diameter_mm": tip_diameter_mm,
+        "visual_groove_count": (
+            visual_plan.groove_count if visual_plan is not None else None
+        ),
+        "visual_groove_pitch_mm": pitch_mm if visual_plan is not None else None,
+        "visual_crest_diameter_mm": diameter_mm if visual_plan is not None else None,
+        "visual_region_length_mm": (
+            visual_plan.region_end_mm - visual_plan.region_start_mm
+            if visual_plan is not None
+            else None
+        ),
+        "visual_groove_depth_mm": (
+            visual_plan.parameters.depth_mm if visual_plan is not None else None
+        ),
+        "visual_root_diameter_mm": (
+            visual_plan.parameters.root_diameter_mm
+            if visual_plan is not None
+            else None
+        ),
+        "visual_crest_width_mm": (
+            visual_plan.parameters.crest_width_mm
+            if visual_plan is not None
+            else None
+        ),
+        "visual_root_width_mm": (
+            visual_plan.parameters.root_width_mm
+            if visual_plan is not None
+            else None
+        ),
+        "visual_flank_axial_mm": (
+            visual_plan.parameters.flank_axial_mm
+            if visual_plan is not None
+            else None
+        ),
+        "visual_included_flank_angle_deg": (
+            visual_plan.parameters.included_flank_angle_deg
+            if visual_plan is not None
+            else None
+        ),
+        "visual_region_start_mm": (
+            visual_plan.region_start_mm if visual_plan is not None else None
+        ),
+        "visual_region_end_mm": (
+            visual_plan.region_end_mm if visual_plan is not None else None
+        ),
+        "visual_first_groove_center_mm": (
+            visual_plan.first_groove_center_mm
+            if visual_plan is not None
+            else None
+        ),
+        "visual_last_groove_center_mm": (
+            visual_plan.last_groove_center_mm
+            if visual_plan is not None
+            else None
+        ),
+        "visual_tail_length_mm": (
+            visual_plan.tail_length_mm if visual_plan is not None else None
+        ),
+        "visual_tail_adjusted": (
+            visual_plan.tail_adjusted if visual_plan is not None else None
+        ),
+        "visual_tail_policy": (
+            "merge_one_period_when_tail_below_2_percent_pitch"
+            if visual_plan is not None
+            else None
+        ),
+        "visual_max_grooves": MAX_VISUAL_GROOVES if visual_plan is not None else None,
         "production_supported": resolved.production_supported,
         "dataset_id": resolved.standard.dataset_id,
         "standard_designation": resolved.standard.designation,

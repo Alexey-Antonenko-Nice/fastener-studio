@@ -1,4 +1,4 @@
-# Geometry engine (M1.4.1)
+# Geometry engine (M1.4.2)
 
 ## Strategy
 
@@ -21,59 +21,153 @@ dataset, resolves or substitutes a standard, or infers a missing dimension.
 | Axis | Z |
 | Origin | centre of the bearing face |
 | Bearing plane | Z = 0 |
-| Head | 0 â‰¤ Z â‰¤ k (`head_height`) |
-| Body | âˆ’L â‰¤ Z â‰¤ 0 (`length`, measured from the bearing face) |
+| Head | 0 <= Z <= k (`head_height`) |
+| Body | -L <= Z <= 0 (`length`, measured from the bearing face) |
 | Units | millimetres in CAD; canonical integers are converted explicitly |
-| Hexagon orientation | vertices every 60Â° starting at 30Â°; two opposite flats parallel to the YZ plane |
+| Hexagon orientation | vertices every 60 deg starting at 30 deg; two opposite flats parallel to the YZ plane |
 | Width across flats | measured along X and equal to `width_across_flats` |
-| Corner extent | Y extent equals the ideal `2s/âˆš3` |
+| Corner extent | Y extent equals the ideal `2s/sqrt3` |
 
 The final solid is never centred and never translated away from the insertion
 origin. `from_bearing_face` is the only accepted length reference in this
 milestone.
 
-## Thread representation
+## Thread representations
 
-`ThreadRepresentation` has three stable identifiers: `simplified`, `visual` and
-`detailed`. Only `simplified` is implemented; the other two raise
-`UnsupportedThreadRepresentation` and are never silently replaced.
+`ThreadRepresentation` has three stable identifiers:
 
-Simplified external threads are a cylindrical envelope at the **nominal major
-diameter**, not the minor diameter. No helix is created. The envelope is a
-representation of the maximum body envelope, not a claim that the whole length is
-fully formed thread.
-
-| Coverage | Simplified geometry | Metadata |
+| Identifier | Status | Geometry |
 |---|---|---|
-| `full` | cylinder at the nominal major diameter over the nominal length | `thread_coverage = full`, `threaded_length_mm = L` |
-| `partial` | cylinder at the nominal major diameter over the dataset threaded length, then the resolved unthreaded shank diameter | coverage, nominal threaded-region length, threaded and unthreaded lengths, unthreaded diameter |
+| `simplified` | implemented; default | cylindrical envelope at the nominal major diameter |
+| `visual` | implemented (M1.4.2) | cylindrical envelope with concentric, non-helical annular grooves |
+| `detailed` | deferred | rejected with `UnsupportedThreadRepresentation` |
 
-If the resolved shank diameter equals the nominal diameter, the simplified solids
-for full and partial coverage are identical; the semantic difference is preserved
-in metadata. The generator never derives a partial thread length from a formula
-and never invents a missing shank diameter.
+Neither implemented representation is a functional or helical thread. The
+generator never silently substitutes one representation for another.
 
-### Shank diameter
+### Simplified
+
+The simplified external thread is a cylinder at the **nominal major diameter**,
+not the minor diameter. No helix is created. Metadata records the nominal threaded
+region and explicitly marks the result as a non-functional envelope.
+
+### Visual
+
+Visual threads are **concentric annular grooves** revolved with the body. They are
+a lightweight visual convention, not ISO/DIN thread geometry, and carry no thread
+tolerance, fit or engagement semantics.
+
+The axial profile repeats once per actual resolved pitch:
+
+```text
+crest 0.15 P  ->  flank 0.35 P  ->  root 0.15 P  ->  flank 0.35 P
+```
+
+With a 60 deg included flank angle, each flank rises by
+`h = 0.35 P / tan(30 deg)`, so the visual groove depth is `~ 0.606 P` and the root
+diameter is `d - 2h`. The crest and root flats are deliberately wide enough to
+avoid knife edges and zero-width roots. There are no independent depth/width knobs
+that could contradict one another: all parameters are derived from the resolved
+diameter and pitch.
+
+| Parameter | Value |
+|---|---|
+| Pitch | resolved `thread.pitch` |
+| Included flank angle | 60 deg (visual convention) |
+| Crest width | 0.15 P |
+| Root width | 0.15 P |
+| Each flank, axially | 0.35 P |
+| Depth | 0.35 P / tan(30 deg) ~ 0.606 P |
+| Root diameter | `d - 2 · depth`; must be positive |
+| Crest diameter | nominal major diameter `d` |
+
+## Construction algorithm
+
+One continuous revolved profile contains the entire body, including all visual
+grooves. The head is a separate revolved profile intersected with a deterministic
+hexagonal prism. The two solids are unioned.
+
+- The lower profile is built as a single `cq.Wire` from line and arc edges and
+  revolved once. Straight runs (including hundreds of groove vertices) are not a
+  deep chain of workplane operations; this keeps construction O(grooves) and avoids
+  CadQuery parent-chain recursion.
+- The upper head profile is also a single wire, intersected with the hex prism.
+- A tiny axial overlap (0.1 um) inside the head volume makes the lower/upper union
+  robust without changing the visible envelope.
+- There is one Boolean union of lower and upper geometry; visual grooves are
+  profile segments, not one Boolean cut per groove.
+
+The head, bearing feature, under-head transition, shank, end chamfer, coordinate
+conventions, errors and STEP validation are shared with the simplified generator.
+
+## Groove placement and termination
+
+Visual grooves occupy only the nominal threaded region:
+
+- start at the end of the requested end chamfer (`-L + end_chamfer_length`);
+- end at the nominal threaded-region top (`-L + threaded_length`), capped at the
+  start of the under-head fillet (`-transition_radius`) when one exists;
+- full coverage uses the nominal body length; partial coverage uses the
+  dataset-provided threaded length;
+- no groove is placed in the nominal unthreaded region, in the end chamfer, or
+  through the under-head fillet.
+
+The first groove begins after a crest flat at the region start. Groove centers are
+`P/2`-independent: the first root center is
+`region_start + 0.15P + 0.35P + 0.075P` and subsequent roots are one pitch apart.
+Any remaining region length is a final crest flat. If that tail would be shorter
+than 2% of a pitch and at least two grooves exist, one period is merged into the
+tail so a sliver crest is not created. The adjustment is deterministic and
+recorded as `visual_tail_adjusted = true` plus
+`visual_tail_policy = "merge_one_period_when_tail_below_2_percent_pitch"`; the
+resulting tail length and groove count are also recorded.
+
+`thread_runout` is **not applied** to visual groove placement. The visual profile
+is non-functional, and the resolved runout dimension does not define a complete
+visual termination policy. The value is carried in metadata, and
+`visual_runout_policy` records that it is metadata-only. This is not an assumption
+that runout is zero; it is an explicit visual modelling decision.
+
+### Short regions
+
+A visual region shorter than one pitch cannot contain a complete recognizable
+groove and raises `VisualThreadRegionTooShort`; it does not fall back to
+simplified. Exactly one pitch, non-integer pitch counts, a large end chamfer, a
+short unthreaded shank and a large transition radius are all handled
+deterministically; the generator never removes a requested feature to obtain a
+solid.
+
+## Shank diameter
 
 The unthreaded shank may be **reduced, equal or enlarged** relative to the nominal
-thread major diameter. The generic algorithm requires only that it is positive and
-fits inside the bearing face (when one is declared) or the width across flats.
-A transition radius, when present, must also fit inside that envelope and the
-declared transition envelope. Enlarged shanks create an outward step at the end of
-the nominal threaded region; reduced shanks create an inward step. Restrictions
-such as "shank equals the nominal diameter" belong to a verified standard dataset,
-not to the generic generator.
+thread major diameter. The generic algorithm requires only a positive diameter
+that fits inside the bearing face (when declared) or the width across flats, plus a
+compatible transition radius/envelope. Reduced and enlarged shanks create inward
+and outward steps at the end of the nominal threaded region. A standard-specific
+equal-diameter rule belongs to the verified dataset, not the generator.
 
-### Thread metadata semantics
+## Thread metadata
 
-`threaded_length_mm` (and its alias `threaded_region_length_mm`) is the **nominal
-threaded region**, not the length of usable fully formed thread. The generator does
-not calculate fully formed thread length or incomplete-thread/runout lengths
-because the resolved input does not provide enough data; those metadata fields are
-`null` and documented as deferred. When a dataset declares a `thread_runout`
-dimension it is carried through as `thread_runout_mm`, without converting it into
-a fully formed thread length. Visual and detailed thread representations remain
-deferred.
+`threaded_length_mm` (alias `threaded_region_length_mm`) is the **nominal threaded
+region**, not the length of usable fully formed thread. The generator does not
+calculate fully formed thread length or incomplete-thread/runout length because
+the resolved input is insufficient; those fields are `null`. A declared
+`thread_runout` is carried as `thread_runout_mm`.
+
+Visual metadata additionally records:
+
+`visual_groove_count`, `visual_groove_pitch_mm`, `visual_groove_depth_mm`,
+`visual_root_diameter_mm`, `visual_crest_diameter_mm`, `visual_crest_width_mm`,
+`visual_root_width_mm`, `visual_flank_axial_mm`,
+`visual_included_flank_angle_deg`, `visual_region_start_mm`,
+`visual_region_end_mm`, `visual_region_length_mm`,
+`visual_first_groove_center_mm`, `visual_last_groove_center_mm`,
+`visual_tail_length_mm`, `visual_tail_adjusted`, `visual_tail_policy`,
+`visual_max_grooves`, `visual_profile_policy`, `visual_runout_policy`,
+`non_helical = true`, `functional_thread = false`.
+
+Simplified metadata has the same keys with `null` visual values, plus
+`thread_envelope = "nominal_major_diameter"`.
 
 ## Feature contracts
 
@@ -83,64 +177,89 @@ options. There are no hidden defaults and no standard-specific formulas.
 | Feature | Inputs | Construction | Refusals |
 |---|---|---|---|
 | Hexagonal head | `width_across_flats`, `head_height` | revolved profile intersected with a deterministic hexagonal prism | missing dimensions |
-| Head chamfer | `head_chamfer_angle_deg` (from the top plane; the complementary angle from the axis is `90Â° âˆ’ angle`) | conical segment in the revolved profile; depth derived as `(2s/âˆš3 âˆ’ s)/2 Â· tan(angle)`; top face is the inscribed circle of diameter `s` | angle outside 5â€“80Â°, depth not fitting the available head height |
-| Bearing feature | `bearing_face_diameter`, `bearing_face_height` | circular cylinder below the hexagon, part of the overall head height | declared alone, not circular (`diameter â‰¥ s`), not larger than the body, height not below `k` |
+| Head chamfer | `head_chamfer_angle_deg` (from the top plane; complement from the axis is `90 deg - angle`) | conical segment in the revolved profile; depth derived as `(2s/sqrt3 - s)/2 · tan(angle)`; top face is the inscribed circle of diameter `s` | angle outside 5-80 deg, depth not fitting the available head height |
+| Bearing feature | `bearing_face_diameter`, `bearing_face_height` | circular cylinder below the hexagon, part of the overall head height | declared alone, not circular (`diameter >= s`), not larger than the body, height not below `k` |
 | Under-head transition | `transition_radius`, optional `transition_envelope_diameter` | arc in the revolved profile joining the body to the bearing plane | radius that exceeds the bearing face/head or the declared envelope; partial threading without room for the transition |
-| End chamfer | `end_chamfer_length`, `end_chamfer_angle_deg` (from the axis) | conical tip in the revolved profile; tip diameter derived | length not shorter than `L`, non-positive tip diameter |
-| Body | thread diameter, pitch, coverage, length, shank diameter | cylinder(s) in the same revolved profile | envelope inconsistencies |
+| End chamfer | `end_chamfer_length`, `end_chamfer_angle_deg` (from the axis) | conical tip in the revolved profile; tip diameter derived | length not shorter than the nominal threaded region, non-positive tip diameter |
+| Body | thread diameter, pitch, coverage, length, shank diameter | cylinder(s) and visual grooves in the same revolved profile | envelope inconsistencies |
 
-The head is built from one rotational profile plus a hexagonal prism, so no fragile
-edge-selection fillet is required. Chamfer and transition are part of the profile,
-not post-hoc edge operations.
+The ideal corner diameter `e_ideal = 2s/sqrt3` is a derived geometric quantity for an
+ideal regular hexagon, **not** a standard-defined minimum width across corners.
+Schema 1.2 does not accept a standard corner-limit dimension; retaining and
+validating one is deferred until a verified dataset needs it. Metadata records
+`ideal_corner_diameter_basis` and `standard_minimum_corner_limit_mm: null`.
 
 ## Validation policy
 
 `geometry/validation.py` measures the finished solid:
 
 - exactly one valid solid and positive volume;
-- Z minimum `âˆ’L`, Z maximum `+k`, overall length `L + k`;
+- Z minimum `-L`, Z maximum `+k`, overall length `L + k`;
 - bounding-box width along X equals `s`; Y extent equals `e_ideal`; no X/Y translation;
-- threaded body diameter away from chamfers and transition;
+- simplified: threaded body diameter away from chamfers and transition;
+- visual: crest diameter, root diameter, B-rep root-band count, adjacent-root pitch,
+  and absence of root bands outside the permitted visual region;
 - unthreaded shank diameter for partial coverage;
-- bearing face diameter at the bearing feature, or the hexagonal bearing plane when absent;
+- bearing face diameter, or the hexagonal bearing plane when absent;
 - chamfer surface, top-face diameter, transition diameter and end-chamfer diameter at
   sampled slices;
 - STEP export/re-import: one valid solid, preserved bounding box, coordinate system and
   volume within `1e-6` relative tolerance.
 
 Tolerances are explicitly geometric (`1e-6 mm` for bounding boxes, `5e-3 mm` for
-sliced surfaces to absorb kernel boolean noise). They are never used to relax exact
-domain-level parameter matching.
+sliced surfaces to absorb kernel boolean noise). They never relax exact domain-level
+parameter matching. Visual validation reads actual cylindrical B-rep faces, not
+only generator metadata.
 
-## Performance observations (M1.4.1)
+## Complexity limit
 
-Measured on the development Windows machine with CadQuery 2.8.0 / OCP 7.9.3.1.1,
-median of three runs, tracing enabled for the build step only. These are
-observations, not guarantees; CI deliberately contains no hard timing assertions.
+The number of visual grooves scales with the available visual region divided by
+pitch. Measured on the development machine:
 
-| Configuration | Build (s) | Validation (s) | STEP export (s) | STEP size (bytes) | Faces | Peak traced Python memory (MB) |
-|---|---|---|---|---|---|---|
-| M5x16, full | 0.201 | 0.180 | 0.011 | 62,056 | 20 | 0.07 |
-| M6x30, partial | 0.190 | 0.190 | 0.011 | 63,399 | 20 | 0.05 |
-| M6x40, partial | 0.191 | 0.197 | 0.011 | 63,340 | 20 | 0.05 |
-| M10x60, full | 0.196 | 0.177 | 0.011 | 62,084 | 20 | 0.05 |
-| M10x60, partial | 0.193 | 0.193 | 0.011 | 62,084 | 20 | 0.05 |
+| Configuration | Grooves | Build time | Faces |
+|---|---:|---:|---:|
+| M10x60 full | 39 | 0.26 s | 176 |
+| M10x300 full | 199 | 0.85 s | 816 |
+| M10x600 full | 399 | 2.06 s | 1,616 |
+| M10x1,200 full | 799 | rejected by the budget | - |
 
-Simplified construction is well below the one-second development target. Memory
-tracing covers Python allocations only; kernel memory is not included.
+`MAX_VISUAL_GROOVES = 400` is therefore an explicit, measured budget: ordinary
+fasteners stay well below it, 399 grooves remain around two seconds, and larger
+synthetic requests raise `VisualThreadComplexityExceeded` rather than consuming
+unbounded kernel time. The limit is never applied by silently truncating grooves.
+
+## Performance observations (M1.4.2)
+
+Median of three runs, Windows development machine, CadQuery 2.8.0 / OCP 7.9.3.1.1;
+memory tracing covers Python allocations only. These are observations, not
+guarantees; CI contains no hard timing assertions.
+
+| Configuration | Build (s) | Validation (s) | STEP export (s) | STEP bytes | Faces | Grooves | Peak traced Python memory (MB) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| M4x12 full simplified | 0.093 | 0.169 | 0.010 | 55,533 | 17 | - | 0.19 |
+| M4x12 full visual | 0.132 | 0.230 | 0.034 | 217,581 | 81 | 16 | 0.05 |
+| M6x30 partial simplified | 0.116 | 0.178 | 0.010 | 62,227 | 20 | - | 0.04 |
+| M6x30 partial visual | 0.166 | 0.271 | 0.032 | 203,997 | 76 | 14 | 0.04 |
+| M10x60 full simplified | 0.134 | 0.184 | 0.010 | 62,087 | 20 | - | 0.03 |
+| M10x60 full visual | 0.257 | 0.341 | 0.075 | 457,442 | 176 | 39 | 0.07 |
+| M10x60 partial simplified | 0.127 | 0.191 | 0.011 | 62,081 | 20 | - | 0.03 |
+| M10x60 partial visual | 0.201 | 0.304 | 0.044 | 254,745 | 96 | 19 | 0.04 |
+
+Visual STEP files are larger because each groove adds B-rep faces; ordinary visual
+construction remains well below one second.
 
 ## Failure model
 
-`geometry/errors.py` defines **seven concrete error classes plus the
+`geometry/errors.py` defines **nine concrete error classes plus the
 `GeometryError` base**, sharing the domain envelope: unsupported component
 geometry, unsupported thread representation, missing dimension, inconsistent
-dimension, CAD kernel failure, invalid geometry and STEP validation failure. Kernel exception text is not exposed as a public message; the
-structured error records only a safe reason class.
+dimension, visual thread region too short, visual thread complexity exceeded, CAD
+kernel failure, invalid geometry and STEP validation failure.
 
 ## Development and production
 
 Development geometry tests use synthetic `SYNTH` resolved definitions. Synthetic
 datasets remain production-ineligible; `require_production=True` refuses them
-before geometry. No public geometry endpoint is introduced in M1.4.1. The future
-production path must add a verified, permitted dataset and an API/worker entry
-point without weakening the eligibility gate.
+before geometry. No public geometry endpoint is introduced. The future production
+path must add a verified, permitted dataset and an API/worker entry point without
+weakening the eligibility gate. Detailed helical representation remains deferred.

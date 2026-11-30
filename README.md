@@ -14,9 +14,11 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.3.1 — open-source fastener library investigation: completed.** cq_warehouse, FreeCAD Fasteners Workbench and BOSL2 were inspected for licences, dimensional provenance, ISO 4017 handling, geometry and thread algorithms, and coordinate conventions. No third-party code, data or runtime dependency was adopted.
 
-**M1.4.1 — first independent hexagonal generator: implemented.** `geometry/hex_head.py` builds a simplified external-hexagonal headed fastener from a typed `ResolvedFastener`, with explicit thread-representation options, reduced/equal/enlarged synthetic shanks, synthetic fixtures and geometry/STEP validation. Only the `simplified` thread representation exists; visual and detailed threads are refused, not silently substituted.
+**M1.4.1 — first independent hexagonal generator: implemented.** `geometry/hex_head.py` builds a simplified external-hexagonal headed fastener from a typed `ResolvedFastener`, with explicit thread-representation options, reduced/equal/enlarged synthetic shanks, synthetic fixtures and geometry/STEP validation.
 
-Deliberately **not** implemented yet: real DIN/ISO dimensional datasets, visual or detailed thread geometry, geometry endpoints, the configurator UI, the 3D viewer, caching, user registration and public deployment.
+**M1.4.2 — visual non-helical thread representation: implemented.** A second representation adds concentric annular grooves at the resolved pitch. It is a lightweight visual convention, not functional thread geometry; `simplified` remains the default and `detailed` is still refused, never silently substituted. A measured groove-count budget protects the CAD path.
+
+Deliberately **not** implemented yet: real DIN/ISO dimensional datasets, detailed helical thread geometry, geometry endpoints, the configurator UI, the 3D viewer, caching, user registration and public deployment.
 
 ## Domain foundation
 
@@ -142,7 +144,7 @@ Environment variables use the `FS_` prefix; all have development defaults.
 
 ```text
 src/fastener_studio/   application, API, domain (classification, datasets, resolver),
-                       CAD client/worker/gate, geometry (diagnostic + hex-head generator) and STEP export
+                       CAD client/worker/gate, geometry (diagnostic + hex-head simplified/visual generator) and STEP export
 frontend/              one static page: index.html, styles.css, app.js
 tests/                 infrastructure, domain and CadQuery-marked tests;
                        fixtures/datasets/ holds synthetic datasets;

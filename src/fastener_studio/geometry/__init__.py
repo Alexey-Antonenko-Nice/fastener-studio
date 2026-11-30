@@ -20,6 +20,8 @@ from .errors import (
     MissingGeometryDimension,
     StepValidationFailure,
     UnsupportedComponentGeometry,
+    VisualThreadComplexityExceeded,
+    VisualThreadRegionTooShort,
     UnsupportedThreadRepresentation,
 )
 from .hex_head import (
@@ -30,6 +32,13 @@ from .hex_head import (
     build_hex_head_fastener,
 )
 from .options import GeometryOptions, ThreadRepresentation
+from .visual_thread import (
+    MAX_VISUAL_GROOVES,
+    VisualGroovePlan,
+    VisualThreadParameters,
+    plan_visual_grooves,
+    visual_thread_parameters,
+)
 
 __all__ = [
     "BOUNDING_TOLERANCE_MM",
@@ -48,8 +57,15 @@ __all__ = [
     "ThreadRepresentation",
     "UnsupportedComponentGeometry",
     "UnsupportedThreadRepresentation",
+    "MAX_VISUAL_GROOVES",
+    "VisualGroovePlan",
+    "VisualThreadComplexityExceeded",
+    "VisualThreadParameters",
+    "VisualThreadRegionTooShort",
     "build_diagnostic_box",
     "build_hex_head_fastener",
     "evaluate_diagnostic",
     "expected_measurements",
+    "plan_visual_grooves",
+    "visual_thread_parameters",
 ]

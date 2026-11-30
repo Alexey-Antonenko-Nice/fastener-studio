@@ -53,12 +53,18 @@ class GeometryOptions:
                 field="thread_representation",
                 details={"requested": repr(self.thread_representation)},
             )
-        if representation is not ThreadRepresentation.SIMPLIFIED:
+        if representation not in {
+            ThreadRepresentation.SIMPLIFIED,
+            ThreadRepresentation.VISUAL,
+        }:
             raise UnsupportedThreadRepresentation(
                 f"Thread representation {representation.value!r} is not implemented "
-                "in this milestone; only 'simplified' is available.",
+                "in this milestone; 'simplified' and 'visual' are available.",
                 field="thread_representation",
-                details={"requested": representation.value, "implemented": ["simplified"]},
+                details={
+                    "requested": representation.value,
+                    "implemented": ["simplified", "visual"],
+                },
             )
 
 

@@ -47,7 +47,7 @@ Head types: hexagonal, flanged hexagonal, cylindrical socket, low cylindrical, c
   and an optional thread tolerance class are carried through resolution; no strength, fit or
   tolerance calculation is performed.
 - **Threads.** Pitch is an explicit number; multiple fine pitches per diameter are normal. Thread
-  coverage (`full`/`partial`) is separate from thread representation (simplified/detailed CAD), and
+  coverage (`full`/`partial`) is separate from thread representation (simplified/visual/detailed CAD), and
   representation never changes standard identity.
 - **Lengths.** Nominal length may be measured from the head bearing face, include the head, be an
   overall length, or follow another standard-defined convention. The dataset declares the
@@ -71,19 +71,20 @@ coarse, ISO 8676 fully threaded fine and ISO 8765 partially threaded fine. These
 datasets; no dimensional tables are implemented yet.
 
 ## Geometry and output
-- **Implemented for external-hexagonal headed fasteners (M1.4.1).** Millimetres; Z axis along the
-  component axis; origin at the centre of the bearing face; bearing plane Z = 0; head 0 â‰¤ Z â‰¤ k;
-  body âˆ’L â‰¤ Z â‰¤ 0. The hexagon is oriented with two opposite flats parallel to the YZ plane, so the
+- **Implemented for external-hexagonal headed fasteners (M1.4.2).** Millimetres; Z axis along the
+  component axis; origin at the centre of the bearing face; bearing plane Z = 0; head 0 <= Z <= k;
+  body -L <= Z <= 0. The hexagon is oriented with two opposite flats parallel to the YZ plane, so the
   across-flats width is measured along X. The insertion origin is never re-centred after
   construction.
 - Nominal length uses the applicable standard's measurement convention, not necessarily overall
   length. The generator accepts only `from_bearing_face` and refuses other references rather than
   guessing.
 - **Thread representation is a generation option independent of standard identity, size, pitch,
-  coverage and dataset.** Only `simplified` exists: a cylindrical envelope at the nominal major
-  diameter, never the minor diameter. `visual` and `detailed` are reserved identifiers and raise a
-  structured error; simplified geometry is never substituted silently. The envelope is not a
-  fully formed thread and is documented as such.
+  coverage and dataset.** `simplified` (default) is a cylindrical envelope at the nominal major
+  diameter, never the minor diameter. `visual` adds concentric, non-helical annular grooves at the
+  resolved pitch; it is a visual modelling convention, not functional thread geometry. `detailed`
+  remains deferred and raises a structured error. No representation is silently substituted. No
+  representation is labelled as a fully formed thread.
 - Full and partial coverage are both supported. Partial coverage uses the dataset's threaded length
   and the resolved unthreaded shank diameter; no generic formula is applied, and a missing shank
   diameter is an error rather than an invention. The shank may be reduced, equal or enlarged
@@ -94,7 +95,7 @@ datasets; no dimensional tables are implemented yet.
 - Head features are explicit data: width across flats, head height, optional circular bearing
   face (diameter and height), optional head chamfer angle measured from the head top plane,
   optional under-head transition radius and envelope, and optional end chamfer length/angle.
-  Derived quantities (ideal corner diameter `2s/âˆš3`, chamfer depth, top-face diameter, tip
+  Derived quantities (ideal corner diameter `2s/sqrt3`, chamfer depth, top-face diameter, tip
   diameter) are computed by the generator, never supplied as redundant inputs.
 - STEP geometry is independent of SolidWorks Toolbox and original CAD files.
 - Filename example: DIN-933-M8x30.step; include pitch for fine threads and identifiers for dimensional variants or detailed geometry.

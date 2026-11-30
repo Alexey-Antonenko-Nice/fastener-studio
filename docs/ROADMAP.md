@@ -11,9 +11,10 @@ regression tests), M1.2 (component classification, versioned dataset schema and 
 numeric representation, standard identity and pure standard resolution over synthetic fixtures),
 M1.2.1 (variant/length dimension composition, explicit CAD modelling policy, full standard
 preference identity, unambiguous unit serialization and strengthened production eligibility),
-M1.3.1 (open-source fastener library and dimensional-data investigation) and M1.4.1 (first
-independent simplified hexagonal generator over synthetic definitions) are complete. The vertical
-slice below remains open because permitted production data is still unavailable.
+M1.3.1 (open-source fastener library and dimensional-data investigation), M1.4.1 (first
+independent simplified hexagonal generator over synthetic definitions) and M1.4.2 (visual
+non-helical annular thread representation) are complete. The vertical slice below remains open
+because permitted production data is still unavailable.
 
 Implement one fully threaded hex-head family (DIN 933 or ISO 4017, explicit edition). Obtain permitted verified data for a small size/length subset. Build resolver, CadQuery geometry, STEP export and basic visual UI. Verify import into SolidWorks and automated geometric tests.
 

@@ -1,6 +1,6 @@
 # ADR-0003 â€” Geometry coordinate system, head orientation and thread representation
 
-- **Status:** accepted (M1.4.1)
+- **Status:** accepted (M1.4.1); extended (M1.4.2)
 - **Date:** 2026-11-28
 - **Context:** First independent generator for external-hexagonal headed fasteners
 
@@ -49,8 +49,8 @@ minimum across-corners value.
 ### 3. Thread representation
 
 `ThreadRepresentation` is a generation option with stable identifiers:
-`simplified`, `visual`, `detailed`. Only `simplified` is implemented in M1.4.1;
-`visual` and `detailed` raise `UnsupportedThreadRepresentation`.
+`simplified`, `visual`, `detailed`. `simplified` is the default; `visual` is
+implemented in M1.4.2; `detailed` raises `UnsupportedThreadRepresentation`.
 
 The simplified external thread is a **cylindrical envelope at the nominal major
 diameter**, not the minor diameter, and it creates no helix. It preserves the
@@ -61,6 +61,14 @@ shank may be reduced, equal or enlarged relative to the nominal thread diameter;
 the generic generator requires only positive diameter and geometric fit inside the
 bearing face/head width (and transition envelope when declared). A standard's
 equal-diameter rule, if any, belongs in its verified dataset, not in the generator.
+
+The visual representation adds concentric, non-helical annular grooves derived
+only from the resolved pitch: crest 0.15P, flank 0.35P, root 0.15P and a 60-degree
+included flank angle, giving a depth of about 0.606P. It is a visual convention, not
+functional thread geometry; no tolerance or engagement claim is made. Grooves are
+placed only in the nominal threaded region, outside the end chamfer and under-head
+fillet. A measured 400-groove budget protects the CAD path and fails explicitly;
+`thread_runout` is metadata-only for this non-functional representation.
 
 Thread representation is independent of standard identity, nominal size, pitch,
 coverage and dataset revision.
@@ -79,8 +87,9 @@ an error; no standard-specific formula such as `d/10` is embedded.
 - Callers get one insertion frame for every future family; countersunk heads will
   need an explicit convention decision before implementation.
 - Geometry tests can assert axis-aligned across-flats and corner extents.
-- Simplified geometry is honest about being an envelope; visual/detailed threads
-  remain deferred and cannot be requested accidentally.
+- Simplified and visual geometry are both honest about being non-functional; the
+  visual representation is non-helical and does not claim thread engagement.
+- Detailed helical threading remains deferred and cannot be requested accidentally.
 - Synthetic definitions remain development-only: the production eligibility gate
   is unchanged and no public geometry endpoint is introduced.
 - Schema 1.2 adds optional dimensions for these features; 1.1 is no longer

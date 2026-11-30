@@ -19,6 +19,7 @@ from ..domain.resolved import ResolvedFastener
 from .errors import StepValidationFailure
 from .hex_head import HexHeadGeometry, _ideal_corner_diameter
 from .measure import measure_shape
+from .units import micrometres_to_millimetres
 
 #: Slicing and boolean operations introduce kernel-level numeric noise. Bounding
 #: box extents are checked more tightly because they are analytic planes.
@@ -48,6 +49,53 @@ def slice_extents(
         "ylen": float(box.ylen),
         "volume": float(sliced.Volume()),
     }
+
+
+def cylindrical_bands(solid: Any) -> list[dict[str, float]]:
+    """Return cylindrical faces as radius / axial-centre bands.
+
+    Root and crest faces of the visual annular profile are true B-rep cylinders;
+    measuring them is independent of the generator's planned positions.
+    """
+
+    bands: list[dict[str, float]] = []
+    for face in solid.Faces():
+        if face.geomType() != "CYLINDER":
+            continue
+        try:
+            radius = float(face._geomAdaptor().Cylinder().Radius())
+        except Exception:  # noqa: BLE001 - non-cylindrical adaptor shape
+            continue
+        box = face.BoundingBox()
+        bands.append(
+            {
+                "radius_mm": radius,
+                "z_center_mm": (box.zmin + box.zmax) / 2.0,
+                "z_min_mm": box.zmin,
+                "z_max_mm": box.zmax,
+                "z_length_mm": box.zlen,
+            }
+        )
+    return bands
+
+
+def conical_bands(solid: Any) -> list[dict[str, float]]:
+    """Return conical faces as axial bands, used to check visual flanks."""
+
+    bands: list[dict[str, float]] = []
+    for face in solid.Faces():
+        if face.geomType() != "CONE":
+            continue
+        box = face.BoundingBox()
+        bands.append(
+            {
+                "z_center_mm": (box.zmin + box.zmax) / 2.0,
+                "z_min_mm": box.zmin,
+                "z_max_mm": box.zmax,
+                "z_length_mm": box.zlen,
+            }
+        )
+    return bands
 
 
 def _expected_diameter_at_end_chamfer(
@@ -136,7 +184,112 @@ def validate_hex_head_geometry(
     threaded_length = metadata["threaded_length_mm"]
     coverage = metadata["thread_coverage"]
     end_length = metadata.get("end_chamfer_length_mm") or 0.0
-    if threaded_length > 0:
+    representation = metadata["thread_representation"]
+    if representation == "visual":
+        pitch_mm = micrometres_to_millimetres(resolved.thread.pitch_um)
+        root_diameter = metadata["visual_root_diameter_mm"]
+        root_radius = root_diameter / 2.0
+        roots = sorted(
+            (
+                band
+                for band in cylindrical_bands(solid)
+                if abs(band["radius_mm"] - root_radius) <= 1e-6
+            ),
+            key=lambda band: band["z_center_mm"],
+        )
+        expected_count = metadata["visual_groove_count"]
+        if len(roots) != expected_count:
+            problems.append(
+                f"visual groove count: measured {len(roots)} root bands, "
+                f"expected {expected_count}"
+            )
+        region_start = metadata["visual_region_start_mm"]
+        region_end = metadata["visual_region_end_mm"]
+        for band in roots:
+            if (
+                band["z_min_mm"] < region_start - 1e-6
+                or band["z_max_mm"] > region_end + 1e-6
+            ):
+                problems.append(
+                    "visual root band extends outside the permitted visual region"
+                )
+        flank_bands = [
+            band
+            for band in conical_bands(solid)
+            if band["z_max_mm"] > region_start + 1e-6
+            and band["z_min_mm"] < region_end - 1e-6
+        ]
+        expected_flanks = 2 * expected_count
+        if len(flank_bands) != expected_flanks:
+            problems.append(
+                f"visual groove flank count: measured {len(flank_bands)} cone bands, "
+                f"expected {expected_flanks}"
+            )
+        for band in flank_bands:
+            if (
+                band["z_min_mm"] < region_start - 1e-6
+                or band["z_max_mm"] > region_end + 1e-6
+            ):
+                problems.append(
+                    "visual groove flank extends outside the permitted visual region"
+                )
+        if roots:
+            first_center = roots[0]["z_center_mm"]
+            last_center = roots[-1]["z_center_mm"]
+            check(
+                "visual_first_groove_position",
+                first_center,
+                metadata["visual_first_groove_center_mm"],
+                1e-3,
+            )
+            check(
+                "visual_last_groove_position",
+                last_center,
+                metadata["visual_last_groove_center_mm"],
+                1e-3,
+            )
+            for index, band in enumerate(roots):
+                expected_center = first_center + index * pitch_mm
+                check(
+                    f"visual_groove_pitch_{index}",
+                    band["z_center_mm"],
+                    expected_center,
+                    1e-3,
+                )
+                check(
+                    f"visual_groove_root_{index}",
+                    band["radius_mm"] * 2.0,
+                    root_diameter,
+                    1e-6,
+                )
+            for center in (first_center, last_center):
+                if not (region_start - 1e-6 <= center <= region_end + 1e-6):
+                    problems.append(
+                        f"visual groove center {center:.6g} mm is outside the "
+                        "permitted visual region"
+                    )
+            crest_center = first_center - pitch_mm / 2.0
+            crest_sample = slice_extents(solid, crest_center)
+            if crest_sample is None:
+                problems.append("no material at the visual crest sample")
+            else:
+                check(
+                    "visual_crest_diameter",
+                    crest_sample["xlen"],
+                    body_diameter_mm,
+                    SLICE_TOLERANCE_MM,
+                )
+            root_sample = slice_extents(solid, first_center)
+            if root_sample is None:
+                problems.append("no material at the visual root sample")
+            else:
+                check(
+                    "visual_root_diameter",
+                    root_sample["xlen"],
+                    root_diameter,
+                    SLICE_TOLERANCE_MM,
+                )
+    elif threaded_length > 0:
         # Sample inside the cylindrical part of the threaded region, after the
         # end chamfer and before the transition/shank step.
         usable_start = -length_mm + end_length

@@ -1,4 +1,4 @@
-# Geometry engine (M1.4.2)
+# Geometry engine (M1.4.2; detailed research closed in M1.4.3)
 
 ## Strategy
 
@@ -40,10 +40,11 @@ milestone.
 |---|---|---|
 | `simplified` | implemented; default | cylindrical envelope at the nominal major diameter |
 | `visual` | implemented (M1.4.2) | cylindrical envelope with concentric, non-helical annular grooves |
-| `detailed` | deferred | rejected with `UnsupportedThreadRepresentation` |
+| `detailed` | deferred after completed research (M1.4.3) | rejected with `UnsupportedThreadRepresentation` |
 
 Neither implemented representation is a functional or helical thread. The
-generator never silently substitutes one representation for another.
+generator never silently substitutes one representation for another. Detailed helical generation
+was investigated through M1.4.3 and is deferred; it is not supported in the initial public release.
 
 ### Simplified
 
@@ -262,4 +263,6 @@ Development geometry tests use synthetic `SYNTH` resolved definitions. Synthetic
 datasets remain production-ineligible; `require_production=True` refuses them
 before geometry. No public geometry endpoint is introduced. The future production
 path must add a verified, permitted dataset and an API/worker entry point without
-weakening the eligibility gate. Detailed helical representation remains deferred.
+weakening the eligibility gate. Detailed helical representation remains deferred. The completed
+research and its verification principles are recorded in
+[research/HELICAL_THREAD_FEASIBILITY.md](research/HELICAL_THREAD_FEASIBILITY.md).

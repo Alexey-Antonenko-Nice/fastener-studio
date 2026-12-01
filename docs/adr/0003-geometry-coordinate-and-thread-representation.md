@@ -1,6 +1,6 @@
 # ADR-0003 â€” Geometry coordinate system, head orientation and thread representation
 
-- **Status:** accepted (M1.4.1); extended (M1.4.2)
+- **Status:** accepted (M1.4.1); extended (M1.4.2); detailed research closed and deferred (M1.4.3)
 - **Date:** 2026-11-28
 - **Context:** First independent generator for external-hexagonal headed fasteners
 
@@ -52,6 +52,13 @@ minimum across-corners value.
 `simplified`, `visual`, `detailed`. `simplified` is the default; `visual` is
 implemented in M1.4.2; `detailed` raises `UnsupportedThreadRepresentation`.
 
+Detailed helical generation was investigated through the M1.4.3 research series and is
+deferred. No investigated construction met the combined requirements for exact geometry,
+physical-volume consistency, STEP round-trip, complete-feature preservation and bounded
+resources. The initial public release therefore supports only `simplified` and `visual`.
+The research record is in
+[docs/research/HELICAL_THREAD_FEASIBILITY.md](../research/HELICAL_THREAD_FEASIBILITY.md).
+
 The simplified external thread is a **cylindrical envelope at the nominal major
 diameter**, not the minor diameter, and it creates no helix. It preserves the
 nominal length and thread coverage in metadata; full and partial coverage can
@@ -89,7 +96,7 @@ an error; no standard-specific formula such as `d/10` is embedded.
 - Geometry tests can assert axis-aligned across-flats and corner extents.
 - Simplified and visual geometry are both honest about being non-functional; the
   visual representation is non-helical and does not claim thread engagement.
-- Detailed helical threading remains deferred and cannot be requested accidentally.
+- Detailed helical threading remains deferred after completed research and cannot be requested accidentally. Deferring it does not change the standard identity, dimensions or supported public workflow.
 - Synthetic definitions remain development-only: the production eligibility gate
   is unchanged and no public geometry endpoint is introduced.
 - Schema 1.2 adds optional dimensions for these features; 1.1 is no longer

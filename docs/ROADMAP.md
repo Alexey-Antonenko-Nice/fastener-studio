@@ -12,15 +12,16 @@ numeric representation, standard identity and pure standard resolution over synt
 M1.2.1 (variant/length dimension composition, explicit CAD modelling policy, full standard
 preference identity, unambiguous unit serialization and strengthened production eligibility),
 M1.3.1 (open-source fastener library and dimensional-data investigation), M1.4.1 (first
-independent simplified hexagonal generator over synthetic definitions) and M1.4.2 (visual
-non-helical annular thread representation) are complete. The vertical slice below remains open
+independent simplified hexagonal generator over synthetic definitions), M1.4.2 (visual
+non-helical annular thread representation) and M1.4.3 (detailed helical-thread research closure)
+are complete. Detailed helical threads are deferred, not on the initial public-release critical path. The vertical slice below remains open
 because permitted production data is still unavailable.
 
 Implement one fully threaded hex-head family (DIN 933 or ISO 4017, explicit edition). Obtain permitted verified data for a small size/length subset. Build resolver, CadQuery geometry, STEP export and basic visual UI. Verify import into SolidWorks and automated geometric tests.
 
-**M1.3 (next):** the first real dataset — **ISO 4017:2022**, fully threaded coarse hexagon head
+**Next product priority:** the first real dataset — **ISO 4017:2022**, fully threaded coarse hexagon head
 screws (it supersedes the 2014 edition), a small verified size/length subset with publication
-permission — plus the first CadQuery hex-head builder that consumes the resolved definition.
+permission — using the existing CadQuery hex-head builder that consumes the resolved definition.
 No schema redesign should be required; see the decisions list in the M1.2.1 report.
 
 ## M2 — Core screws and bolts
@@ -30,9 +31,9 @@ Add DIN 931, DIN 912 and DIN 7991 plus verified ISO counterparts. Add partial th
 Add DIN 934, 439, 125, 9021, 913–916; expand to the remaining original families DIN 963 and 965. Validate each dataset and geometry before exposure.
 
 ## M4 — Extended catalogue
-Add remaining candidate fasteners incrementally, including fine pitch, low heads, flanges and drive variants. Evaluate optional detailed threads and additional export formats separately.
+Add remaining candidate fasteners incrementally, including fine pitch, low heads, flanges and drive variants. Additional export formats may be evaluated separately. Detailed helical threads are not part of the critical path; they remain a deferred research and development item (see `docs/research/HELICAL_THREAD_FEASIBILITY.md`).
 
 ## M5 — Public release on mrbrico.pro
 Deployment, browser usability, responsive UI, resource limits, error handling, CI, release documentation and data/license review. No release with unverified dimensional records.
 
-Milestone scope and ordering are proposals, not implementation commitments. Each milestone requires tests and review before moving to the next.
+Milestone scope and ordering are proposals, not implementation commitments. Each milestone requires tests and review before moving to the next. The initial public release requires only the `simplified` and `visual` thread representations.

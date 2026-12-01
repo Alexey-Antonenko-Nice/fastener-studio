@@ -18,7 +18,9 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.2 — visual non-helical thread representation: implemented.** A second representation adds concentric annular grooves at the resolved pitch. It is a lightweight visual convention, not functional thread geometry; `simplified` remains the default and `detailed` is still refused, never silently substituted. A measured groove-count budget protects the CAD path.
 
-Deliberately **not** implemented yet: real DIN/ISO dimensional datasets, detailed helical thread geometry, geometry endpoints, the configurator UI, the 3D viewer, caching, user registration and public deployment.
+**M1.4.3 — detailed helical thread research: closed; detailed deferred.** Five focused research milestones investigated global and direct helical construction, overlength trimming, end-chamfer clipping and periodic blocks. Useful verification principles and external experimental artifacts are preserved, but no construction met the combined geometry, physical-volume, STEP, feature-preservation and resource requirements for production. The initial public release supports `simplified` and `visual`; `detailed` remains reserved and rejected. See [docs/research/HELICAL_THREAD_FEASIBILITY.md](docs/research/HELICAL_THREAD_FEASIBILITY.md).
+
+Deliberately **not** implemented yet: real DIN/ISO dimensional datasets, geometry endpoints, the configurator UI, the 3D viewer, caching, user registration and public deployment. Detailed helical thread geometry is **deferred** after completed research; it is not on the initial public-release critical path.
 
 ## Domain foundation
 
@@ -153,7 +155,8 @@ data/datasets/         production dimensional datasets — intentionally empty i
 data/catalogue/        candidate standard catalogue (planning only, no dimensions)
 scripts/               setup.ps1, run.ps1, test.ps1
 .github/workflows/     ci.yml — Windows and Linux matrix
-docs/                  specification, architecture, dataset schema, standards, roadmap, ADRs
+docs/                  specification, architecture, dataset schema, standards, roadmap, ADRs,
+                       research closure notes
 .gitattributes         LF line endings on every platform
 uv.lock                authoritative dependency lock — commit changes to it
 ```
@@ -165,6 +168,7 @@ uv.lock                authoritative dependency lock — commit changes to it
 - [Dataset schema (version 1.2)](docs/DATASET_SCHEMA.md)
 - [Standards and data policy](docs/STANDARDS.md)
 - [Geometry engine](docs/GEOMETRY.md)
+- [Helical thread feasibility research closure](docs/research/HELICAL_THREAD_FEASIBILITY.md)
 - [Roadmap](docs/ROADMAP.md)
 - [ADR-0001: dependency reproducibility and geometry artefact versioning](docs/adr/0001-dependency-reproducibility-and-artifact-versioning.md)
 - [ADR-0002: domain model, numeric representation and dataset-driven dimensions](docs/adr/0002-domain-model-and-dimension-representation.md)

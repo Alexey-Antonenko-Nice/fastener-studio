@@ -5,7 +5,7 @@ Web UI → configuration resolver → validated dimensional dataset → geometry
 
 The resolver is the sole authority for supported combinations. The geometry engine receives an explicit resolved specification, not arbitrary user input. Preview and STEP must share that specification and geometry revision.
 
-## Implementation status (M1.1 / M1.1.1 / M1.2 / M1.4.2)
+## Implementation status (M1.1 / M1.1.1 / M1.2 / M1.4.2; detailed research closed in M1.4.3)
 
 The application foundation and the domain layer are implemented and tested; fastener CAD geometry
 is not. Verified decisions:
@@ -161,9 +161,14 @@ visual crest/root/pitch/groove count from B-rep cylinder faces, bearing feature,
 transition and end chamfer within explicit tolerances, and STEP export/re-import equivalence.
 Synthetic definitions remain production-ineligible; no public geometry endpoint exists.
 
-**Planned:** detailed helical thread representation, additional head families and recesses,
-nut/washer/set-screw builders, and production datasets only after verified permissioned data is
-available.
+**Deferred:** detailed helical thread representation. The M1.4.3 research is closed; no detailed
+construction met the combined geometry, physical-volume, STEP, feature-preservation and resource
+requirements. Useful principles and external artifacts are preserved in
+[docs/research/HELICAL_THREAD_FEASIBILITY.md](research/HELICAL_THREAD_FEASIBILITY.md). The initial
+public release supports only `simplified` and `visual`.
+
+**Planned:** additional head families and recesses, nut/washer/set-screw builders, and production
+datasets only after verified permissioned data is available.
 
 ## Interface and operations
 

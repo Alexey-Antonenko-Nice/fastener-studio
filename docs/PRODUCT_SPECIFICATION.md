@@ -10,7 +10,7 @@ Fastener Studio is the second parametric CAD project intended for mrbrico.pro, f
 4. Select full/partial threading if supported. Partial thread length comes from verified standard-specific data, never from a formula.
 5. Resolve matching standards. ISO is preferred by default when several datasets qualify; an explicitly requested standard is matched exactly and never substituted.
 6. View a rotatable model, key dimensions and exact designation.
-7. Download STEP with a deterministic filename; optional detailed thread mode.
+7. Download STEP with a deterministic filename. The initial public release offers `simplified` and optional `visual` representations; detailed helical threads are deferred and not offered.
 
 Only verified valid combinations are offered. Invalid or ambiguous requests must never silently resolve to a different part. Standard lookup is an optional secondary navigation mode.
 
@@ -83,8 +83,9 @@ datasets; no dimensional tables are implemented yet.
   coverage and dataset.** `simplified` (default) is a cylindrical envelope at the nominal major
   diameter, never the minor diameter. `visual` adds concentric, non-helical annular grooves at the
   resolved pitch; it is a visual modelling convention, not functional thread geometry. `detailed`
-  remains deferred and raises a structured error. No representation is silently substituted. No
-  representation is labelled as a fully formed thread.
+  remains deferred after completed research and raises a structured error; it is not offered in
+  the initial public release. No representation is silently substituted. No representation is
+  labelled as a fully formed thread.
 - Full and partial coverage are both supported. Partial coverage uses the dataset's threaded length
   and the resolved unthreaded shank diameter; no generic formula is applied, and a missing shank
   diameter is an error rather than an invention. The shank may be reduced, equal or enlarged

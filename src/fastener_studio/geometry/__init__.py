@@ -34,6 +34,7 @@ from .hex_head import (
 )
 from .options import GeometryOptions, ThreadRepresentation
 from .socket_head import SocketHeadGeometry, build_socket_head_fastener
+from .washer import WasherGeometry, build_plain_washer
 from .visual_thread import (
     MAX_VISUAL_GROOVES,
     VisualGroovePlan,
@@ -56,6 +57,7 @@ __all__ = [
     "InvalidGeometry",
     "MissingGeometryDimension",
     "SocketHeadGeometry",
+    "WasherGeometry",
     "StepValidationFailure",
     "ThreadRepresentation",
     "UnsupportedComponentGeometry",
@@ -68,6 +70,7 @@ __all__ = [
     "build_diagnostic_box",
     "build_external_body",
     "build_hex_head_fastener",
+    "build_plain_washer",
     "build_socket_head_fastener",
     "evaluate_diagnostic",
     "expected_measurements",

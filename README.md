@@ -24,6 +24,8 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.4.2 — cylindrical socket-head cap screw generator: implemented (synthetic).** A cylindrical head with an internal regular-hexagonal socket, optional external head chamfers and socket entrance chamfer is supported over synthetic schema-1.3 definitions, reusing the shared body/thread builder. `simplified` and `visual` are supported; `detailed` remains deferred. No ISO 4762/DIN 912 data or conformity is claimed.
 
+**M1.4.5 — plain washer generator: implemented (synthetic).** One shared generator covers normal-series (`flat`) and large-series (`large_flat`) plain washers over existing schema dimensions, with an open concentric bore, exact thickness, analytical volume validation and STEP round-trip. Spring, split, toothed and other specialized washers remain unsupported.
+
 Deliberately **not** implemented yet: real DIN/ISO dimensional datasets, geometry endpoints, the configurator UI, the 3D viewer, caching, user registration and public deployment. Detailed helical thread geometry is **deferred** after completed research; it is not on the initial public-release critical path.
 
 ## Domain foundation
@@ -151,7 +153,7 @@ Environment variables use the `FS_` prefix; all have development defaults.
 ```text
 src/fastener_studio/   application, API, domain (classification, datasets, resolver),
                        CAD client/worker/gate, geometry (diagnostic, reusable external body/thread,
-                       hex-head and socket-head simplified/visual generators) and STEP export
+                       hex-head, socket-head and plain-washer generators) and STEP export
 frontend/              one static page: index.html, styles.css, app.js
 tests/                 infrastructure, domain and CadQuery-marked tests;
                        fixtures/datasets/ holds synthetic datasets;

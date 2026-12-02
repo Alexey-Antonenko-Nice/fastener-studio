@@ -1,0 +1,254 @@
+{
+  "schema_version": "1.3",
+  "dataset_id": "synth-washer-9075",
+  "dataset_revision": "2026-12-02.1",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9075",
+    "part": null,
+    "edition": "2026",
+    "form": null
+  },
+  "category": "washer",
+  "units": "mm",
+  "variants": [
+    {
+      "geometry": "flat",
+      "form": "A"
+    },
+    {
+      "geometry": "large_flat",
+      "form": "A"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "3",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "3.4"
+        },
+        "external_diameter": {
+          "nominal": "7"
+        },
+        "thickness": {
+          "nominal": "0.5"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "large_flat",
+            "form": "A"
+          },
+          "dimensions": {
+            "external_diameter": {
+              "nominal": "9"
+            },
+            "thickness": {
+              "nominal": "0.8"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "4",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "4.5"
+        },
+        "external_diameter": {
+          "nominal": "9"
+        },
+        "thickness": {
+          "nominal": "0.8"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "large_flat",
+            "form": "A"
+          },
+          "dimensions": {
+            "external_diameter": {
+              "nominal": "12"
+            },
+            "thickness": {
+              "nominal": "1.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "5",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "5.5"
+        },
+        "external_diameter": {
+          "nominal": "10"
+        },
+        "thickness": {
+          "nominal": "1.0"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "large_flat",
+            "form": "A"
+          },
+          "dimensions": {
+            "external_diameter": {
+              "nominal": "14"
+            },
+            "thickness": {
+              "nominal": "1.2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "6",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "6.6"
+        },
+        "external_diameter": {
+          "nominal": "12"
+        },
+        "thickness": {
+          "nominal": "1.6"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "large_flat",
+            "form": "A"
+          },
+          "dimensions": {
+            "external_diameter": {
+              "nominal": "18"
+            },
+            "thickness": {
+              "nominal": "1.8"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "8",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "8.8"
+        },
+        "external_diameter": {
+          "nominal": "16"
+        },
+        "thickness": {
+          "nominal": "1.6"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "large_flat",
+            "form": "A"
+          },
+          "dimensions": {
+            "external_diameter": {
+              "nominal": "24"
+            },
+            "thickness": {
+              "nominal": "2.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "10",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "11.0"
+        },
+        "external_diameter": {
+          "nominal": "20"
+        },
+        "thickness": {
+          "nominal": "2.0"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "large_flat",
+            "form": "A"
+          },
+          "dimensions": {
+            "external_diameter": {
+              "nominal": "30"
+            },
+            "thickness": {
+              "nominal": "2.5"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "12",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "13.5"
+        },
+        "external_diameter": {
+          "nominal": "24"
+        },
+        "thickness": {
+          "nominal": "2.5"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "large_flat",
+            "form": "A"
+          },
+          "dimensions": {
+            "external_diameter": {
+              "nominal": "36"
+            },
+            "thickness": {
+              "nominal": "3.0"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-washer-fixture",
+      "description": "Artificial washer dimensions for generator tests; not ISO 7089, ISO 7093-1, DIN 125 or DIN 9021 data.",
+      "location": "tests/fixtures/datasets/synth-washer-9075.json"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only"
+    },
+    "notes": [
+      "All dimensions are invented for development only.",
+      "Normal and large series share one generator and one synthetic dataset.",
+      "Not for production, publication or manufacturing."
+    ]
+  }
+}

@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 SLICE_TOLERANCE_MM = 5e-3
 BOUNDING_TOLERANCE_MM = 1e-6
 STEP_VOLUME_RELATIVE_TOLERANCE = 1e-6
+ANALYTICAL_VOLUME_RELATIVE_TOLERANCE = 1e-6
 MIN_WALL_EPSILON_MM = 1e-6
 
 
@@ -442,6 +443,11 @@ def inner_section_extents(
     Returns the inner-wire bounding box for the first planar section face that
     contains a hole. This is independent of the socket metadata and exposes a
     missing/filled/through-going socket.
+
+    The 0.002 mm slab is cut at the lower of its two planar faces, so a cavity
+    measurement corresponds to approximately ``z_mm - 0.001``. Callers comparing
+    conical geometry against a theoretical section must account for that offset
+    or use a tolerance larger than it.
     """
 
     cutter = (
@@ -659,6 +665,112 @@ def validate_socket_head_geometry(
     }
 
 
+def validate_washer_geometry(geometry: Any, resolved: ResolvedFastener) -> dict[str, Any]:
+    """Validate a plain washer from actual B-rep measurements."""
+
+    metadata = geometry.metadata
+    solid = geometry.solid
+    measured = measure_shape(solid)
+    problems: list[str] = []
+
+    def check(name: str, actual: float, expected: float, tolerance: float) -> None:
+        if abs(actual - expected) > tolerance:
+            problems.append(
+                f"{name}: measured {actual:.9g} mm, expected {expected:.9g} mm "
+                f"(tolerance {tolerance:g} mm)"
+            )
+
+    checks: dict[str, Any] = {}
+    checks["single_valid_solid"] = measured["solid_count"] == 1 and measured["valid"]
+    if not checks["single_valid_solid"]:
+        problems.append(
+            "expected exactly one valid solid, measured "
+            f"{measured['solid_count']} solid(s) with valid={measured['valid']}"
+        )
+    checks["positive_volume"] = measured["volume_mm3"] > 0
+    if not checks["positive_volume"]:
+        problems.append("solid volume is not positive")
+
+    outer = metadata["outer_diameter_mm"]
+    inner = metadata["inner_diameter_mm"]
+    thickness = metadata["thickness_mm"]
+    analytical = math.pi * thickness * (outer**2 - inner**2) / 4.0
+
+    check("z_min", measured["bbox_mm"]["zmin"], 0.0, BOUNDING_TOLERANCE_MM)
+    check("z_max", measured["bbox_mm"]["zmax"], thickness, BOUNDING_TOLERANCE_MM)
+    check("thickness", measured["bbox_mm"]["zmax"] - measured["bbox_mm"]["zmin"], thickness, BOUNDING_TOLERANCE_MM)
+    check("outer_diameter_x", measured["size_mm"][0], outer, BOUNDING_TOLERANCE_MM)
+    check("outer_diameter_y", measured["size_mm"][1], outer, BOUNDING_TOLERANCE_MM)
+    check(
+        "no_x_translation",
+        (measured["bbox_mm"]["xmin"] + measured["bbox_mm"]["xmax"]) / 2.0,
+        0.0,
+        BOUNDING_TOLERANCE_MM,
+    )
+    check(
+        "no_y_translation",
+        (measured["bbox_mm"]["ymin"] + measured["bbox_mm"]["ymax"]) / 2.0,
+        0.0,
+        BOUNDING_TOLERANCE_MM,
+    )
+
+    middle = slice_extents(solid, thickness / 2.0)
+    if middle is None:
+        problems.append("no material at the washer mid-thickness sample")
+    else:
+        check("outer_diameter_mid_slice", middle["xlen"], outer, SLICE_TOLERANCE_MM)
+        check("outer_diameter_mid_slice_y", middle["ylen"], outer, SLICE_TOLERANCE_MM)
+
+    cavity = inner_section_extents(solid, thickness / 2.0)
+    if cavity is None:
+        problems.append("washer bore is filled or missing")
+    else:
+        check("inner_diameter", cavity["xlen"], inner, SLICE_TOLERANCE_MM)
+        check("inner_diameter_y", cavity["ylen"], inner, SLICE_TOLERANCE_MM)
+        check("bore_concentric_x", (cavity["xmin"] + cavity["xmax"]) / 2.0, 0.0, SLICE_TOLERANCE_MM)
+        check("bore_concentric_y", (cavity["ymin"] + cavity["ymax"]) / 2.0, 0.0, SLICE_TOLERANCE_MM)
+
+    bands = cylindrical_bands(solid)
+    radii = sorted({round(band["radius_mm"], 6) for band in bands})
+    expected_radii = sorted({round(outer / 2.0, 6), round(inner / 2.0, 6)})
+    if radii != expected_radii:
+        problems.append(f"cylindrical face radii: measured {radii}, expected {expected_radii}")
+    for band in bands:
+        check("cylindrical_band_thickness", band["z_length_mm"], thickness, SLICE_TOLERANCE_MM)
+
+    planar_at_ends = 0
+    for face in solid.Faces():
+        if face.geomType() != "PLANE":
+            continue
+        box = face.BoundingBox()
+        if abs(box.zmin) <= BOUNDING_TOLERANCE_MM and abs(box.zmax) <= BOUNDING_TOLERANCE_MM:
+            planar_at_ends += 1
+        elif abs(box.zmin - thickness) <= BOUNDING_TOLERANCE_MM and abs(box.zmax - thickness) <= BOUNDING_TOLERANCE_MM:
+            planar_at_ends += 1
+    if planar_at_ends < 2:
+        problems.append("washer does not expose two planar bearing faces")
+
+    if abs(measured["volume_mm3"] - analytical) > ANALYTICAL_VOLUME_RELATIVE_TOLERANCE * analytical:
+        problems.append(
+            f"analytical volume: measured {measured['volume_mm3']:.9g} mm3, "
+            f"expected {analytical:.9g} mm3"
+        )
+
+    return {
+        "ok": not problems,
+        "problems": problems,
+        "checks": checks,
+        "measured": measured,
+        "metadata": dict(metadata),
+        "analytical_volume_mm3": analytical,
+        "tolerances": {
+            "bounding_mm": BOUNDING_TOLERANCE_MM,
+            "slice_mm": SLICE_TOLERANCE_MM,
+            "analytical_volume_relative": ANALYTICAL_VOLUME_RELATIVE_TOLERANCE,
+        },
+    }
+
+
 def validate_step_round_trip(
     solid: Any, path: Path | str
 ) -> dict[str, Any]:
@@ -696,6 +808,7 @@ __all__ = [
     "slice_extents",
     "validate_external_body",
     "validate_socket_head_geometry",
+    "validate_washer_geometry",
     "validate_hex_head_geometry",
     "validate_step_round_trip",
 ]

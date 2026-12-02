@@ -41,6 +41,11 @@ from .visual_thread import MAX_VISUAL_GROOVES, VisualGroovePlan, plan_visual_gro
 SOCKET_VERTEX_START_DEG = 30.0
 MIN_HEAD_CHAMFER_EXTENT_MM = 0.0
 MIN_WALL_EPSILON_MM = 1e-6
+#: The entrance cone terminates just inside the socket inscribed radius, never at
+#: the circumscribed (corner) radius; this prevents a circular shoulder at the
+#: bottom of the entrance chamfer. The inset is a construction safeguard, not an
+#: external dimensional tolerance.
+SOCKET_ENTRANCE_CONE_INSET_MM = 1e-3
 GEOMETRY_CHECK_TOLERANCE_MM = 1e-6
 
 COORDINATE_SYSTEM = {
@@ -468,8 +473,9 @@ def build_socket_head_fastener(
         )
         combined = combined.cut(socket_prism)
         if entrance_diameter is not None and entrance_depth is not None:
+            cone_base_radius = socket_waf_mm / 2.0 - SOCKET_ENTRANCE_CONE_INSET_MM
             cone = cq.Solid.makeCone(
-                corner_radius,
+                cone_base_radius,
                 entrance_diameter / 2.0,
                 entrance_depth,
                 cq.Vector(0.0, 0.0, head_height_mm - entrance_depth),
@@ -532,6 +538,22 @@ def build_socket_head_fastener(
         tip_diameter_mm=tip_diameter_mm,
         visual_plan=visual_plan,
         minimum_wall_mm=minimum_wall,
+        entrance_cone_base_radius_mm=(
+            socket_waf_mm / 2.0 - SOCKET_ENTRANCE_CONE_INSET_MM
+            if entrance_diameter is not None and entrance_depth is not None
+            else None
+        ),
+        entrance_cone_angle_deg=(
+            math.degrees(
+                math.atan2(
+                    entrance_diameter / 2.0
+                    - (socket_waf_mm / 2.0 - SOCKET_ENTRANCE_CONE_INSET_MM),
+                    entrance_depth,
+                )
+            )
+            if entrance_diameter is not None and entrance_depth is not None
+            else None
+        ),
     )
     return SocketHeadGeometry(solid=shape, metadata=metadata)
 
@@ -585,6 +607,9 @@ def _metadata(**kwargs: Any) -> dict[str, Any]:
         "head_lower_chamfer_axial_mm": kwargs["lower_axial"],
         "socket_entrance_chamfer_diameter_mm": kwargs["entrance_diameter"],
         "socket_entrance_chamfer_depth_mm": kwargs["entrance_depth"],
+        "socket_entrance_cone_base_radius_mm": kwargs["entrance_cone_base_radius_mm"],
+        "socket_entrance_cone_angle_deg": kwargs["entrance_cone_angle_deg"],
+        "socket_entrance_cone_policy": "terminates_inside_inscribed_radius",
         "transition_radius_mm": kwargs["transition_radius_mm"],
         "transition_outer_diameter_mm": kwargs["transition_outer_mm"],
         "transition_envelope_diameter_mm": kwargs["envelope_mm"],

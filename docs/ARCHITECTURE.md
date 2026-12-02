@@ -5,7 +5,7 @@ Web UI → configuration resolver → validated dimensional dataset → geometry
 
 The resolver is the sole authority for supported combinations. The geometry engine receives an explicit resolved specification, not arbitrary user input. Preview and STEP must share that specification and geometry revision.
 
-## Implementation status (M1.1 / M1.1.1 / M1.2 / M1.4.2 / M1.4.4.2; detailed research closed in M1.4.3)
+## Implementation status (M1.1 / M1.1.1 / M1.2 / M1.4.2 / M1.4.4.2 / M1.4.5; detailed research closed in M1.4.3)
 
 The application foundation and the domain layer are implemented and tested; fastener CAD geometry
 is not. Verified decisions:
@@ -56,7 +56,8 @@ src/fastener_studio/    # importable package (independent of Fin Studio)
   domain/               # classification, standards, dataset, catalogue, resolver, resolved
   cad/                  # protocol.py, client.py, worker.py, concurrency.py
   geometry/             # measure.py, diagnostic.py, external_body.py, hex_head.py,
-                        # socket_head.py, visual_thread.py, validation.py, options.py
+                        # socket_head.py, washer.py, visual_thread.py,
+                        # validation.py, options.py
   export/step.py        # STEP export, re-import, equivalence
 frontend/               # static page served by the application
 tests/                  # pytest: infrastructure, domain and cad-marked suites
@@ -146,6 +147,8 @@ and prepares a future cylindrical socket-head generator without adding that fami
 head checks remain in `validate_hex_head_geometry`, and socket checks are in
 `validate_socket_head_geometry`. The public `build_hex_head_fastener` behaviour and metadata are
 unchanged by this split.
+
+**M1.4.5 plain-washer generator:** `geometry/washer.py` builds normal/large plain washers from existing washer dimensions with a revolved annular profile. Coordinate origin is the lower bearing-plane centre, thickness extends along +Z, and the washer has no thread geometry. It does not depend on the headed external-body builder.
 
 **M1.4.4.2 socket-head generator:** `geometry/socket_head.py` implements a synthetic cylindrical
 head with an internal regular-hexagonal socket, explicit top/lower head chamfers and an optional
@@ -268,7 +271,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-442 tests: 317 infrastructure and 125 CadQuery-marked. The original 421 baseline tests are retained; focused body, socket-head and non-CAD schema tests were added. Infrastructure tests cover the factory,
+464 tests: 319 infrastructure and 145 CadQuery-marked. The original 442 baseline tests are retained; focused body, socket-head, washer and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

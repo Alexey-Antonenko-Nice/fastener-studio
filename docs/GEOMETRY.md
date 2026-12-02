@@ -127,8 +127,11 @@ opens at `Z = k` and has a **planar synthetic bottom** at `Z = k − depth`; no
 drilling cone, broach detail or manufacturing runout is modelled.
 
 An optional socket entrance chamfer is a conical cut defined by an explicit opening
-diameter and axial depth. Its opening must remain inside the top face rim and must
-not break the external head wall. Optional external head chamfers must not overlap
+diameter and axial depth. The cone terminates just inside the socket inscribed
+radius (`s_socket/2 - 1 µm`), not at the circumscribed corner radius; this avoids a
+circular shoulder at the bottom of the entrance chamfer and lets the cone intersect
+the six hexagonal walls without a secondary recess. Its opening must remain inside
+the top face rim and must not break the external head wall. Optional external head chamfers must not overlap
 axially and must retain positive bearing-region and top-face material.
 
 The generator rejects missing socket dimensions, oversized socket widths, depths
@@ -136,6 +139,42 @@ that reach or cross the bearing plane, insufficient radial walls/rims, overlappi
 head chamfers and invalid entrance dimensions with structured geometry errors.
 Synthetic socket-head definitions use schema 1.3; schema 1.2 remains accepted for
 existing datasets.
+
+## Plain washers (synthetic)
+
+`geometry/washer.py` implements one independent generator for plain circular
+washers with an open concentric clearance hole. Existing classification
+`flat` is the normal series and `large_flat` is the large series; no second
+generator or duplicate classification is introduced. Spring, split, toothed,
+spherical and other specialized washer forms are rejected.
+
+The washer coordinate convention is:
+
+- Z is the washer axis;
+- the origin is the centre of the lower bearing plane;
+- the lower bearing plane is `Z = 0`;
+- the upper bearing plane is `Z = thickness`;
+- the washer occupies positive Z.
+
+The solid is constructed as a revolved rectangular annular profile and is never
+translated after construction. Required dimensions are `external_diameter`,
+`hole_diameter` and `thickness`; the nominal associated fastener diameter is
+selection metadata and is not assumed to equal the hole diameter.
+
+For the unchamfered washer the independent volume reference is:
+
+`V = π · thickness · (outer_diameter² − inner_diameter²) / 4`
+
+The validator checks one valid solid, the outer/inner diameters from actual
+cylindrical faces, the open concentric bore, exact thickness and bearing faces,
+the insertion coordinate frame and analytical volume agreement. A filled,
+eccentric or translated bore fails validation.
+
+Plain washers have no thread. `GeometryOptions` with the default `simplified`
+value is accepted for compatibility, but metadata records the thread
+representation as `not_applicable`; explicit `visual` or `detailed` requests are
+rejected. Optional washer edge chamfers are **deferred**; explicitly supplied
+unsupported washer dimensions are rejected rather than ignored.
 
 ## Construction algorithm
 
@@ -253,6 +292,8 @@ validating one is deferred until a verified dataset needs it. Metadata records
 - Z minimum `-L`, Z maximum `+k`, overall length `L + k`;
 - bounding-box width along X equals `s`; Y extent equals `e_ideal`; no X/Y translation;
 - simplified: threaded body diameter away from chamfers and transition;
+- washer: outer/inner diameters from cylindrical faces, open concentric bore,
+  thickness, bearing faces, insertion frame and analytical volume;
 - socket-head: cylindrical head diameter/height, internal socket across flats
   and across corners, socket depth and closed bottom, external head chamfers,
   socket entrance opening, and positive wall/rim material;

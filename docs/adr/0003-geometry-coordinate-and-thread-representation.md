@@ -1,6 +1,6 @@
 # ADR-0003 â€” Geometry coordinate system, head orientation and thread representation
 
-- **Status:** accepted (M1.4.1); extended (M1.4.2); detailed research closed and deferred (M1.4.3); socket-head extension (M1.4.4.2)
+- **Status:** accepted (M1.4.1); extended (M1.4.2); detailed research closed and deferred (M1.4.3); socket-head extension (M1.4.4.2); washer extension (M1.4.5)
 - **Date:** 2026-11-28
 - **Context:** First independent generator for external-hexagonal headed fasteners
 
@@ -101,9 +101,23 @@ approximation**, not a drilling-cone or broaching model.
 
 External cylindrical-head chamfers use explicit radial and axial extents rather
 than a hex-head angle formula. The optional socket entrance chamfer uses an
-explicit opening diameter and depth. These dimensions are schema 1.3 optional
+explicit opening diameter and depth; its conical cutter terminates just inside the
+socket inscribed radius, not at the across-corners radius, so it cannot create a
+circular shoulder outside the hexagonal flats. These dimensions are schema 1.3 optional
 additions; schema 1.2 remains accepted. All socket-head data is synthetic and no
 ISO 4762/DIN 912 conformity or manufacturing claim is made.
+
+### 6. Plain-washer extension
+
+Plain washers use the washer axis Z, origin at the centre of the lower bearing
+plane, lower plane `Z = 0`, upper plane `Z = thickness`, and occupy positive Z.
+The solid is not centred around Z = 0 and is not translated after construction.
+This is a washer-specific application of the single insertion-frame principle,
+not a change to the headed-fastener body convention.
+
+Normal and large series use the existing `flat` and `large_flat` classification
+values with one generator. Washers have no thread; the thread representation is
+recorded as not applicable. Optional washer edge chamfers are deferred.
 
 ## Consequences
 

@@ -207,6 +207,15 @@ socket across-corners diameter is `2 * drive_recess_across_flats / sqrt(3)` and 
 **not** a substitute for the across-flats width. The socket bottom is planar in
 this synthetic generator.
 
+### Plain-washer generator (M1.4.5)
+
+The plain-washer generator uses the existing schema fields `external_diameter`,
+`hole_diameter` and `thickness`. No schema revision was required. Normal and
+large series use the existing `flat` and `large_flat` washer geometries; the
+nominal associated fastener diameter is the size key and is not assumed to equal
+`hole_diameter`. Plain washers have no thread block. Optional washer edge
+chamfers are deferred and are not represented by schema 1.3.
+
 Washer invariants: `hole_diameter < external_diameter` and
 `hole_diameter > associated fastener diameter` (the size key). Washers carry no
 pitch and no thread object.

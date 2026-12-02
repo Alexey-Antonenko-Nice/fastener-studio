@@ -82,6 +82,31 @@ diameter and pitch.
 | Root diameter | `d - 2 · depth`; must be positive |
 | Crest diameter | nominal major diameter `d` |
 
+## Reusable external body
+
+`geometry/external_body.py` owns the head-agnostic lower body and external-thread
+construction:
+
+- nominal threaded and unthreaded regions;
+- smooth shank envelope;
+- under-head transition profile;
+- optional end-chamfer profile;
+- optional bearing cylinder;
+- simplified cylindrical thread envelope;
+- visual annular-groove profile insertion;
+- revolved profile construction.
+
+It receives an explicit `radial_envelope_mm` (the permitted radius of the
+bearing/head region) rather than reading a width across flats. The hexagonal
+generator supplies `width_across_flats / 2`; a future cylindrical head can supply
+its own envelope without changing body geometry. The coordinate convention is
+unchanged: Z axis, bearing-face origin, body at `-L <= Z <= 0`.
+
+`geometry/validation.py` exposes `validate_external_body`, which checks the
+one-solid invariant, body length, simplified/visual thread envelope, shank,
+under-head transition and end chamfer from actual B-rep measurements. Hexagonal
+head checks remain in `validate_hex_head_geometry`.
+
 ## Construction algorithm
 
 One continuous revolved profile contains the entire body, including all visual

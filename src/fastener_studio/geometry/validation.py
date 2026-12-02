@@ -10,16 +10,17 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import cadquery as cq
 
 from ..export.step import compare_shapes, export_step, import_step
 from ..domain.resolved import ResolvedFastener
 from .errors import StepValidationFailure
-from .hex_head import HexHeadGeometry, _ideal_corner_diameter
 from .measure import measure_shape
-from .units import micrometres_to_millimetres
+
+if TYPE_CHECKING:
+    from .hex_head import HexHeadGeometry
 
 #: Slicing and boolean operations introduce kernel-level numeric noise. Bounding
 #: box extents are checked more tightly because they are analytic planes.
@@ -119,14 +120,14 @@ def _expected_diameter_in_transition(
     return 2.0 * (top_radius_mm + radius_mm - math.sqrt(radius_mm**2 - dy**2))
 
 
-def validate_hex_head_geometry(
-    geometry: HexHeadGeometry, resolved: ResolvedFastener
-) -> dict[str, Any]:
-    """Measure a generated solid and check the M1.4.1 geometry contract."""
+def validate_external_body(solid: Any, metadata: Any) -> list[str]:
+    """Validate head-agnostic body and external-thread geometry.
 
-    metadata = geometry.metadata
-    solid = geometry.solid
-    measured = measure_shape(solid)
+    The function reads only body/thread metadata and actual B-rep geometry; the
+    caller remains responsible for head bounding boxes and head-only features.
+    It returns the list of measured problems.
+    """
+
     problems: list[str] = []
 
     def check(name: str, actual: float, expected: float, tolerance: float) -> None:
@@ -136,49 +137,8 @@ def validate_hex_head_geometry(
                 f"(tolerance {tolerance:g} mm)"
             )
 
-    checks: dict[str, Any] = {}
-    checks["single_valid_solid"] = measured["solid_count"] == 1 and measured["valid"]
-    if not checks["single_valid_solid"]:
-        problems.append(
-            "expected exactly one valid solid, measured "
-            f"{measured['solid_count']} solid(s) with valid={measured['valid']}"
-        )
-    checks["positive_volume"] = measured["volume_mm3"] > 0
-    if not checks["positive_volume"]:
-        problems.append("solid volume is not positive")
-
     length_mm = metadata["length_mm"]
-    head_height_mm = metadata["head_height_mm"]
-    across_flats_mm = metadata["width_across_flats_mm"]
-    ideal_corner_mm = metadata["ideal_corner_diameter_mm"]
     body_diameter_mm = metadata["nominal_major_diameter_mm"]
-
-    check("z_min", measured["bbox_mm"]["zmin"], -length_mm, BOUNDING_TOLERANCE_MM)
-    check("z_max", measured["bbox_mm"]["zmax"], head_height_mm, BOUNDING_TOLERANCE_MM)
-    check(
-        "overall_length",
-        measured["bbox_mm"]["zmax"] - measured["bbox_mm"]["zmin"],
-        length_mm + head_height_mm,
-        BOUNDING_TOLERANCE_MM,
-    )
-    check("width_across_flats_x", measured["size_mm"][0], across_flats_mm, BOUNDING_TOLERANCE_MM)
-    check("ideal_corner_extent_y", measured["size_mm"][1], ideal_corner_mm, BOUNDING_TOLERANCE_MM)
-    check(
-        "no_x_translation",
-        (measured["bbox_mm"]["xmin"] + measured["bbox_mm"]["xmax"]) / 2.0,
-        0.0,
-        BOUNDING_TOLERANCE_MM,
-    )
-    check(
-        "no_y_translation",
-        (measured["bbox_mm"]["ymin"] + measured["bbox_mm"]["ymax"]) / 2.0,
-        0.0,
-        BOUNDING_TOLERANCE_MM,
-    )
-    if problems:
-        # Bounding-box failures make slice forecasts meaningless; report them
-        # first but continue so the caller sees every independent problem.
-        pass
 
     # Threaded and unthreaded body envelopes.
     threaded_length = metadata["threaded_length_mm"]
@@ -186,7 +146,7 @@ def validate_hex_head_geometry(
     end_length = metadata.get("end_chamfer_length_mm") or 0.0
     representation = metadata["thread_representation"]
     if representation == "visual":
-        pitch_mm = micrometres_to_millimetres(resolved.thread.pitch_um)
+        pitch_mm = metadata["pitch_mm"]
         root_diameter = metadata["visual_root_diameter_mm"]
         root_radius = root_diameter / 2.0
         roots = sorted(
@@ -331,28 +291,6 @@ def validate_hex_head_geometry(
             problems.append("no material at the bearing feature sample")
         else:
             check("bearing_face_diameter", sample["xlen"], bearing_diameter, SLICE_TOLERANCE_MM)
-    else:
-        sample = slice_extents(solid, min(0.5 * head_height_mm, 0.25))
-        if sample is not None:
-            check("hexagon_at_bearing_plane", sample["xlen"], across_flats_mm, SLICE_TOLERANCE_MM)
-
-    # Head chamfer: the top is a circle of diameter s, and the conical surface is
-    # measurably present when a chamfer was requested.
-    chamfer_depth = metadata.get("head_chamfer_depth_mm")
-    top_sample = slice_extents(solid, head_height_mm - 0.02)
-    if top_sample is not None:
-        check("head_top_face_diameter", top_sample["xlen"], across_flats_mm, SLICE_TOLERANCE_MM)
-    if chamfer_depth is not None:
-        corner_radius = ideal_corner_mm / 2.0
-        mid_radius = (corner_radius + across_flats_mm / 2.0) / 2.0
-        mid_sample = slice_extents(
-            solid, head_height_mm - chamfer_depth / 2.0
-        )
-        if mid_sample is None:
-            problems.append("no material at the head chamfer sample")
-        else:
-            check("head_chamfer_surface", mid_sample["ylen"], 2.0 * mid_radius, SLICE_TOLERANCE_MM)
-
     # Under-head transition.
     transition_radius = metadata.get("transition_radius_mm")
     if transition_radius:
@@ -389,6 +327,97 @@ def validate_hex_head_geometry(
                 ),
                 SLICE_TOLERANCE_MM,
             )
+
+    return problems
+
+
+def validate_hex_head_geometry(
+    geometry: "HexHeadGeometry", resolved: ResolvedFastener
+) -> dict[str, Any]:
+    """Measure a generated solid and check the M1.4.1 geometry contract."""
+
+    metadata = geometry.metadata
+    solid = geometry.solid
+    measured = measure_shape(solid)
+    problems: list[str] = []
+
+    def check(name: str, actual: float, expected: float, tolerance: float) -> None:
+        if abs(actual - expected) > tolerance:
+            problems.append(
+                f"{name}: measured {actual:.9g} mm, expected {expected:.9g} mm "
+                f"(tolerance {tolerance:g} mm)"
+            )
+
+    checks: dict[str, Any] = {}
+    checks["single_valid_solid"] = measured["solid_count"] == 1 and measured["valid"]
+    if not checks["single_valid_solid"]:
+        problems.append(
+            "expected exactly one valid solid, measured "
+            f"{measured['solid_count']} solid(s) with valid={measured['valid']}"
+        )
+    checks["positive_volume"] = measured["volume_mm3"] > 0
+    if not checks["positive_volume"]:
+        problems.append("solid volume is not positive")
+
+    length_mm = metadata["length_mm"]
+    head_height_mm = metadata["head_height_mm"]
+    across_flats_mm = metadata["width_across_flats_mm"]
+    ideal_corner_mm = metadata["ideal_corner_diameter_mm"]
+    body_diameter_mm = metadata["nominal_major_diameter_mm"]
+
+    check("z_min", measured["bbox_mm"]["zmin"], -length_mm, BOUNDING_TOLERANCE_MM)
+    check("z_max", measured["bbox_mm"]["zmax"], head_height_mm, BOUNDING_TOLERANCE_MM)
+    check(
+        "overall_length",
+        measured["bbox_mm"]["zmax"] - measured["bbox_mm"]["zmin"],
+        length_mm + head_height_mm,
+        BOUNDING_TOLERANCE_MM,
+    )
+    check("width_across_flats_x", measured["size_mm"][0], across_flats_mm, BOUNDING_TOLERANCE_MM)
+    check("ideal_corner_extent_y", measured["size_mm"][1], ideal_corner_mm, BOUNDING_TOLERANCE_MM)
+    check(
+        "no_x_translation",
+        (measured["bbox_mm"]["xmin"] + measured["bbox_mm"]["xmax"]) / 2.0,
+        0.0,
+        BOUNDING_TOLERANCE_MM,
+    )
+    check(
+        "no_y_translation",
+        (measured["bbox_mm"]["ymin"] + measured["bbox_mm"]["ymax"]) / 2.0,
+        0.0,
+        BOUNDING_TOLERANCE_MM,
+    )
+    if problems:
+        # Bounding-box failures make slice forecasts meaningless; report them
+        # first but continue so the caller sees every independent problem.
+        pass
+
+    problems.extend(validate_external_body(solid, metadata))
+
+    # Bearing feature, or the plain hexagonal bearing plane.
+    bearing_diameter = metadata.get("bearing_face_diameter_mm")
+    bearing_height = metadata.get("bearing_face_height_mm")
+    if bearing_diameter is None or bearing_height is None:
+        sample = slice_extents(solid, min(0.5 * head_height_mm, 0.25))
+        if sample is not None:
+            check("hexagon_at_bearing_plane", sample["xlen"], across_flats_mm, SLICE_TOLERANCE_MM)
+
+    # Head chamfer: the top is a circle of diameter s, and the conical surface is
+    # measurably present when a chamfer was requested.
+    chamfer_depth = metadata.get("head_chamfer_depth_mm")
+    top_sample = slice_extents(solid, head_height_mm - 0.02)
+    if top_sample is not None:
+        check("head_top_face_diameter", top_sample["xlen"], across_flats_mm, SLICE_TOLERANCE_MM)
+    if chamfer_depth is not None:
+        corner_radius = ideal_corner_mm / 2.0
+        mid_radius = (corner_radius + across_flats_mm / 2.0) / 2.0
+        mid_sample = slice_extents(
+            solid, head_height_mm - chamfer_depth / 2.0
+        )
+        if mid_sample is None:
+            problems.append("no material at the head chamfer sample")
+        else:
+            check("head_chamfer_surface", mid_sample["ylen"], 2.0 * mid_radius, SLICE_TOLERANCE_MM)
 
     return {
         "ok": not problems,
@@ -438,6 +467,7 @@ __all__ = [
     "SLICE_TOLERANCE_MM",
     "STEP_VOLUME_RELATIVE_TOLERANCE",
     "slice_extents",
+    "validate_external_body",
     "validate_hex_head_geometry",
     "validate_step_round_trip",
 ]

@@ -28,6 +28,10 @@ from ..domain.classification import (
     ThreadDirection,
 )
 from ..domain.resolved import ResolvedFastener
+from .external_body import (
+    build_external_body,
+    revolve_points,
+)
 from .errors import (
     CadKernelFailure,
     InconsistentGeometryDimension,
@@ -39,7 +43,6 @@ from .options import GeometryOptions, ThreadRepresentation
 from .units import micrometres_to_millimetres, millidegrees_to_degrees
 from .visual_thread import (
     MAX_VISUAL_GROOVES,
-    POINT_EPSILON_MM,
     VisualGroovePlan,
     append_visual_profile_points,
     plan_visual_grooves,
@@ -57,10 +60,6 @@ MAX_END_CHAMFER_ANGLE_DEG = 85.0
 
 #: Numerical tolerance used only for geometric contract checks (millimetres).
 GEOMETRY_CHECK_TOLERANCE_MM = 1e-6
-#: Small axial overlap used only to make the lower/upper boolean robust. It is
-#: hidden inside the head volume and does not change the finished envelope.
-UNION_OVERLAP_MM = 1e-4
-
 COORDINATE_SYSTEM = {
     "axis": "Z",
     "origin": "centre_of_bearing_face",
@@ -225,169 +224,6 @@ def _revolve_profile(workplane: cq.Workplane) -> cq.Workplane:
     return workplane.close().revolve(360.0)
 
 
-def _vector(radius: float, z_mm: float) -> cq.Vector:
-    return cq.Vector(radius, 0.0, z_mm)
-
-
-def _revolve_edges(edges: list[cq.Edge]) -> cq.Workplane:
-    wire = cq.Wire.assembleEdges(edges)
-    face = cq.Face.makeFromWires(wire)
-    solid = cq.Solid.revolve(
-        face, 360.0, cq.Vector(0.0, 0.0, 0.0), cq.Vector(0.0, 0.0, 1.0)
-    )
-    return cq.Workplane("XY").add(solid)
-
-
-def _revolve_segments(
-    segments: list[tuple], start_point: tuple[float, float]
-) -> cq.Workplane:
-    """Revolve a single profile wire built from straight segments and arcs.
-
-    Building one edge list (instead of a deep chain of Workplane operations)
-    keeps long visual profiles robust and avoids CadQuery parent-chain recursion.
-    """
-
-    edges: list[cq.Edge] = []
-    current = start_point
-    for segment in segments:
-        if segment[0] == "line":
-            endpoint = segment[1]
-            if (
-                abs(endpoint[0] - current[0]) <= POINT_EPSILON_MM
-                and abs(endpoint[1] - current[1]) <= POINT_EPSILON_MM
-            ):
-                continue
-            edges.append(
-                cq.Edge.makeLine(_vector(*current), _vector(*endpoint))
-            )
-            current = endpoint
-        else:
-            _, arc_start, midpoint, endpoint = segment
-            edges.append(
-                cq.Edge.makeThreePointArc(
-                    _vector(*arc_start), _vector(*midpoint), _vector(*endpoint)
-                )
-            )
-            current = endpoint
-    if (
-        abs(current[0] - start_point[0]) > POINT_EPSILON_MM
-        or abs(current[1] - start_point[1]) > POINT_EPSILON_MM
-    ):
-        edges.append(cq.Edge.makeLine(_vector(*current), _vector(*start_point)))
-    return _revolve_edges(edges)
-
-
-def _revolve_points(points: list[tuple[float, float]]) -> cq.Workplane:
-    edges: list[cq.Edge] = []
-    for first, second in zip(points, points[1:]):
-        edges.append(cq.Edge.makeLine(_vector(*first), _vector(*second)))
-    if len(points) > 2 and (
-        abs(points[-1][0] - points[0][0]) > POINT_EPSILON_MM
-        or abs(points[-1][1] - points[0][1]) > POINT_EPSILON_MM
-    ):
-        edges.append(cq.Edge.makeLine(_vector(*points[-1]), _vector(*points[0])))
-    return _revolve_edges(edges)
-
-
-def _build_lower_solid(
-    *,
-    diameter_mm: float,
-    length_mm: float,
-    threaded_length_mm: float,
-    shank_diameter_mm: float | None,
-    partial: bool,
-    transition_radius_mm: float | None,
-    bearing_face_diameter_mm: float | None,
-    bearing_face_height_mm: float | None,
-    end_chamfer_length_mm: float | None,
-    end_chamfer_angle_deg: float | None,
-    across_flats_mm: float,
-    visual_plan: VisualGroovePlan | None = None,
-) -> cq.Workplane:
-    body_radius = diameter_mm / 2.0
-    top_body_radius = (
-        shank_diameter_mm / 2.0 if partial and shank_diameter_mm is not None else body_radius
-    )
-    thread_top_z = -length_mm + threaded_length_mm
-    segments: list[tuple] = []
-    last_point = (0.0, -length_mm)
-
-    def line_to(radius: float, z_mm: float) -> None:
-        nonlocal last_point
-        if (
-            abs(radius - last_point[0]) <= POINT_EPSILON_MM
-            and abs(z_mm - last_point[1]) <= POINT_EPSILON_MM
-        ):
-            return
-        segments.append(("line", (radius, z_mm)))
-        last_point = (radius, z_mm)
-
-    def arc_to(midpoint: tuple[float, float], end_point: tuple[float, float]) -> None:
-        nonlocal last_point
-        segments.append(("arc", last_point, midpoint, end_point))
-        last_point = end_point
-
-    if end_chamfer_length_mm is not None and end_chamfer_angle_deg is not None:
-        tip_radius = body_radius - end_chamfer_length_mm * math.tan(
-            math.radians(end_chamfer_angle_deg)
-        )
-        line_to(tip_radius, -length_mm)
-        line_to(body_radius, -length_mm + end_chamfer_length_mm)
-    else:
-        line_to(body_radius, -length_mm)
-
-    if visual_plan is not None:
-        points = append_visual_profile_points([], visual_plan, body_radius)
-        for radius, z_mm in points:
-            line_to(radius, z_mm)
-    else:
-        line_to(body_radius, thread_top_z)
-
-    if partial:
-        if top_body_radius != body_radius:
-            line_to(top_body_radius, thread_top_z)
-        if transition_radius_mm is not None:
-            radius = transition_radius_mm
-            line_to(top_body_radius, -radius)
-            midpoint = (
-                top_body_radius + radius * (1.0 - math.sqrt(0.5)),
-                -radius + radius * math.sqrt(0.5),
-            )
-            arc_to(midpoint, (top_body_radius + radius, 0.0))
-        else:
-            line_to(top_body_radius, 0.0)
-    else:
-        if transition_radius_mm is not None:
-            radius = transition_radius_mm
-            line_to(body_radius, -radius)
-            midpoint = (
-                body_radius + radius * (1.0 - math.sqrt(0.5)),
-                -radius + radius * math.sqrt(0.5),
-            )
-            arc_to(midpoint, (body_radius + radius, 0.0))
-        else:
-            line_to(body_radius, 0.0)
-
-    if bearing_face_diameter_mm is not None and bearing_face_height_mm is not None:
-        line_to(bearing_face_diameter_mm / 2.0, 0.0)
-        line_to(
-            bearing_face_diameter_mm / 2.0,
-            bearing_face_height_mm + UNION_OVERLAP_MM,
-        )
-        line_to(0.0, bearing_face_height_mm + UNION_OVERLAP_MM)
-    else:
-        # The upper head supplies the hexagonal bearing-plane disk beyond the
-        # body radius. Extend only a central cylinder strictly inside the head
-        # inradius so the boolean has overlap without a tangent/flat degeneracy.
-        overlap_radius = min(
-            top_body_radius, across_flats_mm / 2.0 - UNION_OVERLAP_MM
-        )
-        line_to(overlap_radius, 0.0)
-        line_to(overlap_radius, UNION_OVERLAP_MM)
-        line_to(0.0, UNION_OVERLAP_MM)
-    return _revolve_segments(segments, (0.0, -length_mm))
-
-
 def _build_upper_solid(
     *,
     across_flats_mm: float,
@@ -413,7 +249,7 @@ def _build_upper_solid(
                 (0.0, head_height_mm),
             ]
         )
-    return _revolve_points(points)
+    return revolve_points(points)
 
 
 def _hex_prism(across_flats_mm: float, base_z: float, top_z: float) -> cq.Workplane:
@@ -691,7 +527,7 @@ def build_hex_head_fastener(
         )
 
     try:
-        lower = _build_lower_solid(
+        lower = build_external_body(
             diameter_mm=diameter_mm,
             length_mm=length_mm,
             threaded_length_mm=threaded_length_mm,
@@ -702,7 +538,7 @@ def build_hex_head_fastener(
             bearing_face_height_mm=bearing_height_mm,
             end_chamfer_length_mm=end_chamfer_length_mm,
             end_chamfer_angle_deg=end_chamfer_angle_deg,
-            across_flats_mm=across_flats,
+            radial_envelope_mm=across_flats / 2.0,
             visual_plan=visual_plan,
         )
         upper = _build_upper_solid(

@@ -55,7 +55,8 @@ src/fastener_studio/    # importable package (independent of Fin Studio)
   api/                  # blueprints: health, version, diagnostics
   domain/               # classification, standards, dataset, catalogue, resolver, resolved
   cad/                  # protocol.py, client.py, worker.py, concurrency.py
-  geometry/             # measure.py, diagnostic.py, hex_head.py, visual_thread.py, validation.py, options.py
+  geometry/             # measure.py, diagnostic.py, external_body.py, hex_head.py,
+                        # visual_thread.py, validation.py, options.py
   export/step.py        # STEP export, re-import, equivalence
 frontend/               # static page served by the application
 tests/                  # pytest: infrastructure, domain and cad-marked suites
@@ -136,6 +137,14 @@ face, the bearing plane is Z = 0, the head occupies 0 <= Z <= k and the body -L 
 hexagon is oriented with two opposite wrenching flats parallel to the YZ plane, so the width
 across flats along X equals the resolved `width_across_flats`. The solid is never centred or
 translated away from the insertion origin.
+
+`geometry/external_body.py` contains the head-agnostic body and external-thread builder. It
+receives an explicit permitted radial envelope rather than a width across flats; the hexagonal
+generator passes `width_across_flats / 2`. This keeps the body independent of the hexagonal drive
+and prepares a future cylindrical socket-head generator without adding that family now.
+`geometry/validation.py` exposes `validate_external_body` for the reusable body checks; hexagonal
+head checks remain in `validate_hex_head_geometry`. The public `build_hex_head_fastener` behaviour
+and metadata are unchanged by this split.
 
 Full and partial coverage are supported; partial coverage uses the resolved unthreaded shank
 diameter and the dataset-provided threaded length (never a generic formula). Reduced, equal and
@@ -250,7 +259,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-417 tests: 315 infrastructure (fast) and 102 CadQuery-marked. Infrastructure tests cover the factory,
+421 tests: 315 infrastructure (fast) and 106 CadQuery-marked. The original 417 tests are retained; four focused external-body tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

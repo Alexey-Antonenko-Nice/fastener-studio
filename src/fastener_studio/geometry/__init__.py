@@ -24,6 +24,7 @@ from .errors import (
     VisualThreadRegionTooShort,
     UnsupportedThreadRepresentation,
 )
+from .external_body import build_external_body
 from .hex_head import (
     COORDINATE_SYSTEM,
     GEOMETRY_CHECK_TOLERANCE_MM,
@@ -63,6 +64,7 @@ __all__ = [
     "VisualThreadParameters",
     "VisualThreadRegionTooShort",
     "build_diagnostic_box",
+    "build_external_body",
     "build_hex_head_fastener",
     "evaluate_diagnostic",
     "expected_measurements",

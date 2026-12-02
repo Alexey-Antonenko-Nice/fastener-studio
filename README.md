@@ -146,7 +146,8 @@ Environment variables use the `FS_` prefix; all have development defaults.
 
 ```text
 src/fastener_studio/   application, API, domain (classification, datasets, resolver),
-                       CAD client/worker/gate, geometry (diagnostic + hex-head simplified/visual generator) and STEP export
+                       CAD client/worker/gate, geometry (diagnostic, reusable external body/thread,
+                       hex-head simplified/visual generator) and STEP export
 frontend/              one static page: index.html, styles.css, app.js
 tests/                 infrastructure, domain and CadQuery-marked tests;
                        fixtures/datasets/ holds synthetic datasets;

@@ -80,6 +80,7 @@ def test_matching_datasets_respects_classification() -> None:
     assert [dataset.dataset_id for dataset in socket_datasets] == [
         "synth-headed-9010",
         "synth-headed-9050",
+        "synth-socket-9070",
     ]
 
 
@@ -126,6 +127,7 @@ def test_available_standards_are_deterministically_ordered() -> None:
         "SYNTH 9011:2021",
         "SYNTH 9050:2022",
         "SYNTH 9060:2026",
+        "SYNTH 9070:2026",
     ]
 
 

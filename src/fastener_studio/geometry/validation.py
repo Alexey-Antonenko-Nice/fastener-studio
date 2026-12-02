@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 SLICE_TOLERANCE_MM = 5e-3
 BOUNDING_TOLERANCE_MM = 1e-6
 STEP_VOLUME_RELATIVE_TOLERANCE = 1e-6
+MIN_WALL_EPSILON_MM = 1e-6
 
 
 def slice_extents(
@@ -433,6 +434,231 @@ def validate_hex_head_geometry(
     }
 
 
+def inner_section_extents(
+    solid: Any, z_mm: float, *, thickness_mm: float = 0.002
+) -> dict[str, float] | None:
+    """Measure the inner cavity extents of a horizontal slice.
+
+    Returns the inner-wire bounding box for the first planar section face that
+    contains a hole. This is independent of the socket metadata and exposes a
+    missing/filled/through-going socket.
+    """
+
+    cutter = (
+        cq.Workplane("XY")
+        .box(500.0, 500.0, thickness_mm, centered=(True, True, True))
+        .translate((0.0, 0.0, z_mm))
+        .val()
+    )
+    sliced = solid.intersect(cutter)
+    for face in sliced.Faces():
+        if face.geomType() != "PLANE":
+            continue
+        inner = face.innerWires()
+        if not inner:
+            continue
+        box = inner[0].BoundingBox()
+        return {
+            "xlen": float(box.xlen),
+            "ylen": float(box.ylen),
+            "xmin": float(box.xmin),
+            "xmax": float(box.xmax),
+            "ymin": float(box.ymin),
+            "ymax": float(box.ymax),
+        }
+    return None
+
+
+def validate_socket_head_geometry(
+    geometry: Any, resolved: ResolvedFastener
+) -> dict[str, Any]:
+    """Validate a cylindrical socket-head geometry from actual B-rep measurements."""
+
+    metadata = geometry.metadata
+    solid = geometry.solid
+    measured = measure_shape(solid)
+    problems: list[str] = validate_external_body(solid, metadata)
+
+    def check(name: str, actual: float, expected: float, tolerance: float) -> None:
+        if abs(actual - expected) > tolerance:
+            problems.append(
+                f"{name}: measured {actual:.9g} mm, expected {expected:.9g} mm "
+                f"(tolerance {tolerance:g} mm)"
+            )
+
+    length_mm = metadata["length_mm"]
+    head_height_mm = metadata["head_height_mm"]
+    head_diameter_mm = metadata["head_diameter_mm"]
+    socket_waf = metadata["socket_width_across_flats_mm"]
+    socket_corner = metadata["socket_width_across_corners_mm"]
+    socket_depth = metadata["socket_depth_mm"]
+    head_radius = head_diameter_mm / 2.0
+    corner_radius = socket_corner / 2.0
+    socket_bottom = metadata["socket_bottom_z_mm"]
+    top_radial = metadata.get("head_top_chamfer_radial_mm")
+    lower_radial = metadata.get("head_lower_chamfer_radial_mm")
+    lower_axial = metadata.get("head_lower_chamfer_axial_mm")
+    entrance_diameter = metadata.get("socket_entrance_chamfer_diameter_mm")
+    entrance_depth = metadata.get("socket_entrance_chamfer_depth_mm")
+
+    check("z_max_head", measured["bbox_mm"]["zmax"], head_height_mm, BOUNDING_TOLERANCE_MM)
+    check(
+        "overall_length",
+        measured["bbox_mm"]["zmax"] - measured["bbox_mm"]["zmin"],
+        length_mm + head_height_mm,
+        BOUNDING_TOLERANCE_MM,
+    )
+    check("head_diameter_x", measured["size_mm"][0], head_diameter_mm, BOUNDING_TOLERANCE_MM)
+    check("head_diameter_y", measured["size_mm"][1], head_diameter_mm, BOUNDING_TOLERANCE_MM)
+    check(
+        "no_x_translation",
+        (measured["bbox_mm"]["xmin"] + measured["bbox_mm"]["xmax"]) / 2.0,
+        0.0,
+        BOUNDING_TOLERANCE_MM,
+    )
+    check(
+        "no_y_translation",
+        (measured["bbox_mm"]["ymin"] + measured["bbox_mm"]["ymax"]) / 2.0,
+        0.0,
+        BOUNDING_TOLERANCE_MM,
+    )
+
+    # Outer head must still be cylindrical away from the chamfers and socket.
+    head_sample_z = max((lower_axial or 0.0) + 0.1, head_height_mm * 0.4)
+    head_sample = slice_extents(solid, head_sample_z)
+    if head_sample is None:
+        problems.append("no material at the cylindrical head sample")
+    else:
+        check("cylindrical_head_diameter", head_sample["xlen"], head_diameter_mm, SLICE_TOLERANCE_MM)
+        check("cylindrical_head_diameter_y", head_sample["ylen"], head_diameter_mm, SLICE_TOLERANCE_MM)
+
+    # Socket cavity at mid-depth: across flats along X, ideal corner extent along Y.
+    inner = inner_section_extents(solid, socket_bottom + socket_depth / 2.0)
+    if inner is None:
+        problems.append("no internal socket cavity at mid-depth")
+    else:
+        check("socket_width_across_flats", inner["xlen"], socket_waf, SLICE_TOLERANCE_MM)
+        check("socket_width_across_corners", inner["ylen"], socket_corner, SLICE_TOLERANCE_MM)
+        check("socket_orientation_x_center", (inner["xmin"] + inner["xmax"]) / 2.0, 0.0, SLICE_TOLERANCE_MM)
+        check("socket_orientation_y_center", (inner["ymin"] + inner["ymax"]) / 2.0, 0.0, SLICE_TOLERANCE_MM)
+        if inner["ylen"] <= inner["xlen"]:
+            problems.append("socket section is not oriented with its across-corners extent on Y")
+        if corner_radius >= head_radius:
+            problems.append("socket corner circle reaches or exceeds the head outer radius")
+
+    # Closed planar bottom: cavity above, material below.
+    if inner_section_extents(solid, socket_bottom + 0.05) is None:
+        problems.append("socket cavity is missing above its nominal bottom")
+    if inner_section_extents(solid, socket_bottom - 0.05) is not None:
+        problems.append("socket cavity continues below the nominal flat bottom")
+
+    # Top face and optional external top chamfer.
+    top_radius = head_radius - (top_radial or 0.0)
+    top_slice = slice_extents(solid, head_height_mm - 0.001)
+    if top_slice is not None:
+        check("head_top_face_diameter", top_slice["xlen"], 2.0 * top_radius, 0.01)
+    if top_radial is not None:
+        mid_top = slice_extents(solid, head_height_mm - (metadata.get("head_top_chamfer_axial_mm") or 0.0) / 2.0)
+        if mid_top is None:
+            problems.append("no material at the top head chamfer sample")
+        else:
+            if mid_top["xlen"] >= head_diameter_mm - 1e-6:
+                problems.append("top head chamfer is not visibly reducing the head diameter")
+
+    # Lower head chamfer / bearing-region envelope.
+    if lower_radial is not None and lower_axial is not None:
+        lower_slice = slice_extents(solid, lower_axial / 2.0)
+        if lower_slice is None:
+            problems.append("no material at the lower head chamfer sample")
+        else:
+            expected_radius = (head_radius - lower_radial) + lower_radial * 0.5
+            check("lower_head_chamfer_diameter", lower_slice["xlen"], 2.0 * expected_radius, SLICE_TOLERANCE_MM)
+            if lower_slice["xlen"] >= head_diameter_mm - 1e-6:
+                problems.append("lower head chamfer is not visibly reducing the bearing-region diameter")
+
+    # Optional socket entrance chamfer.
+    if entrance_diameter is not None and entrance_depth is not None:
+        entrance_inner = inner_section_extents(solid, head_height_mm - 0.001)
+        if entrance_inner is None:
+            problems.append("no socket cavity at the entrance-chamfer sample")
+        else:
+            check(
+                "socket_entrance_opening",
+                entrance_inner["xlen"],
+                entrance_diameter,
+                0.02,
+            )
+        entrance_base = inner_section_extents(
+            solid, head_height_mm - entrance_depth - 0.01
+        )
+        if entrance_base is None:
+            problems.append("no socket cavity below the entrance chamfer")
+        else:
+            check(
+                "socket_entrance_termination",
+                entrance_base["xlen"],
+                socket_waf,
+                SLICE_TOLERANCE_MM,
+            )
+        entrance_mid = inner_section_extents(
+            solid, head_height_mm - entrance_depth / 2.0
+        )
+        if entrance_mid is None:
+            problems.append("no socket cavity at the entrance-chamfer midpoint")
+        elif entrance_mid["xlen"] <= socket_waf + 1e-4:
+            problems.append("socket entrance chamfer is not widening the cavity")
+        entrance_cones = [
+            band
+            for band in conical_bands(solid)
+            if band["z_min_mm"] >= head_height_mm - entrance_depth - 0.01
+            and band["z_max_mm"] <= head_height_mm + 0.01
+        ]
+        if not entrance_cones:
+            problems.append("no conical B-rep surface for the socket entrance chamfer")
+        if entrance_diameter >= head_diameter_mm:
+            problems.append("socket entrance opening reaches the external head envelope")
+
+    # Check actual material at axial positions where the socket and an external
+    # chamfer could interact. Both surfaces are linear between these samples.
+    for z_mm in (
+        socket_bottom + 0.05,
+        head_height_mm - (entrance_depth or 0.0) / 2.0 if entrance_depth is not None else head_height_mm - 0.05,
+        head_height_mm - 0.001,
+    ):
+        if z_mm <= socket_bottom or z_mm >= head_height_mm:
+            continue
+        outer = slice_extents(solid, z_mm)
+        inner = inner_section_extents(solid, z_mm)
+        if outer is None or inner is None:
+            continue
+        clearance_x = (outer["xlen"] - inner["xlen"]) / 2.0
+        clearance_y = (outer["ylen"] - inner["ylen"]) / 2.0
+        if min(clearance_x, clearance_y) <= MIN_WALL_EPSILON_MM:
+            problems.append(f"non-positive remaining head wall at z={z_mm:.6g} mm")
+    if metadata.get("minimum_remaining_wall_mm") is not None and metadata["minimum_remaining_wall_mm"] <= MIN_WALL_EPSILON_MM:
+        problems.append("analytical remaining-wall clearance is not positive")
+
+    # Remaining material under the socket and in the wall.
+    if socket_bottom <= 0:
+        problems.append("socket bottom does not leave positive material below it")
+    if head_radius - corner_radius <= MIN_WALL_EPSILON_MM:
+        problems.append("socket leaves no positive radial wall")
+    if top_radius - (entrance_diameter or socket_corner) / 2.0 <= MIN_WALL_EPSILON_MM:
+        problems.append("socket leaves no positive head-top rim")
+
+    return {
+        "ok": not problems,
+        "problems": problems,
+        "measured": measured,
+        "metadata": dict(metadata),
+        "tolerances": {
+            "bounding_mm": BOUNDING_TOLERANCE_MM,
+            "slice_mm": SLICE_TOLERANCE_MM,
+            "step_volume_relative": STEP_VOLUME_RELATIVE_TOLERANCE,
+        },
+    }
+
+
 def validate_step_round_trip(
     solid: Any, path: Path | str
 ) -> dict[str, Any]:
@@ -466,8 +692,10 @@ __all__ = [
     "BOUNDING_TOLERANCE_MM",
     "SLICE_TOLERANCE_MM",
     "STEP_VOLUME_RELATIVE_TOLERANCE",
+    "inner_section_extents",
     "slice_extents",
     "validate_external_body",
+    "validate_socket_head_geometry",
     "validate_hex_head_geometry",
     "validate_step_round_trip",
 ]

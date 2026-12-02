@@ -13,13 +13,14 @@ M1.2.1 (variant/length dimension composition, explicit CAD modelling policy, ful
 preference identity, unambiguous unit serialization and strengthened production eligibility),
 M1.3.1 (open-source fastener library and dimensional-data investigation), M1.4.1 (first
 independent simplified hexagonal generator over synthetic definitions), M1.4.2 (visual
-non-helical annular thread representation) and M1.4.3 (detailed helical-thread research closure)
-are complete. Detailed helical threads are deferred, not on the initial public-release critical path. The vertical slice below remains open
+non-helical annular thread representation), M1.4.3 (detailed helical-thread research closure),
+M1.4.4.1 (reusable external body extraction) and M1.4.4.2 (synthetic cylindrical socket-head
+generator) are complete. Detailed helical threads are deferred, not on the initial public-release critical path. The vertical slice below remains open
 because permitted production data is still unavailable.
 
 Implement one fully threaded hex-head family (DIN 933 or ISO 4017, explicit edition). Obtain permitted verified data for a small size/length subset. Build resolver, CadQuery geometry, STEP export and basic visual UI. Verify import into SolidWorks and automated geometric tests.
 
-**Next product priority:** the first real dataset — **ISO 4017:2022**, fully threaded coarse hexagon head
+**Next product priority:** production datasets and remaining fastener families; the first real dataset — **ISO 4017:2022**, fully threaded coarse hexagon head
 screws (it supersedes the 2014 edition), a small verified size/length subset with publication
 permission — using the existing CadQuery hex-head builder that consumes the resolved definition.
 No schema redesign should be required; see the decisions list in the M1.2.1 report.

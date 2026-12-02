@@ -53,8 +53,8 @@ from .errors import DatasetValidationError
 from .standards import StandardIdentity, StandardIdentityError
 from .units import QuantityError, parse_angle_mdeg, parse_length_um
 
-SCHEMA_VERSION = "1.2"
-SUPPORTED_SCHEMA_VERSIONS = frozenset({SCHEMA_VERSION})
+SCHEMA_VERSION = "1.3"
+SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.2", "1.3"})
 
 VERIFICATION_STATUSES = frozenset({"synthetic", "unverified", "verified"})
 REUSE_STATUSES = frozenset({"internal_only", "restricted", "permitted"})
@@ -78,10 +78,30 @@ HEX_GEOMETRY_DIMENSION_KEYS = frozenset(
         "bearing_face_diameter",
         "bearing_face_height",
         "head_chamfer_angle_deg",
+        "head_top_chamfer_radial",
+        "head_top_chamfer_axial",
+        "head_lower_chamfer_radial",
+        "head_lower_chamfer_axial",
+        "socket_entrance_chamfer_diameter",
+        "socket_entrance_chamfer_depth",
         "shank_diameter",
         "transition_envelope_diameter",
         "end_chamfer_length",
         "end_chamfer_angle_deg",
+    }
+)
+
+#: Socket-head-specific dimensions (schema 1.3). Chamfers are explicit radial and
+#: axial extents because a cylindrical head chamfer cannot be determined from an
+#: angle alone. The entrance chamfer is an explicit opening diameter plus depth.
+SOCKET_GEOMETRY_DIMENSION_KEYS = frozenset(
+    {
+        "head_top_chamfer_radial",
+        "head_top_chamfer_axial",
+        "head_lower_chamfer_radial",
+        "head_lower_chamfer_axial",
+        "socket_entrance_chamfer_diameter",
+        "socket_entrance_chamfer_depth",
     }
 )
 
@@ -113,6 +133,12 @@ ALL_DIMENSION_KEYS = frozenset(
         "bearing_face_diameter",
         "bearing_face_height",
         "head_chamfer_angle_deg",
+        "head_top_chamfer_radial",
+        "head_top_chamfer_axial",
+        "head_lower_chamfer_radial",
+        "head_lower_chamfer_axial",
+        "socket_entrance_chamfer_diameter",
+        "socket_entrance_chamfer_depth",
         "shank_diameter",
         "transition_envelope_diameter",
         "end_chamfer_length",
@@ -162,6 +188,18 @@ def allowed_dimension_keys(category: ComponentCategory, variant: "Variant") -> f
         keys |= {"width_across_flats"} if variant.head in HEX_HEADS else {"head_diameter"}
         if variant.head in HEX_HEADS:
             keys |= set(HEX_GEOMETRY_DIMENSION_KEYS)
+        else:
+            # Common external body features are head-agnostic. The hexagonal
+            # generator historically declared them only for hex heads; socket
+            # heads use the same reusable body builder.
+            keys |= {
+                "shank_diameter",
+                "transition_envelope_diameter",
+                "end_chamfer_length",
+                "end_chamfer_angle_deg",
+            }
+            if variant.head in {HeadGeometry.CYLINDRICAL, HeadGeometry.LOW_CYLINDRICAL}:
+                keys |= set(SOCKET_GEOMETRY_DIMENSION_KEYS)
         if variant.head in COUNTERSUNK_HEADS:
             keys.add("countersink_angle_deg")
         keys |= DRIVE_RECESS_KEYS[variant.drive]
@@ -1505,7 +1543,7 @@ class _Parser:
                 edition=standard_raw["edition"],
                 form=standard_raw.get("form"),
                 dataset_id=dataset_id,
-                schema_version=SCHEMA_VERSION,
+                schema_version=version,
                 dataset_revision=revision,
             )
         except (StandardIdentityError, TypeError) as exc:

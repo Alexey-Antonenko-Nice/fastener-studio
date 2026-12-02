@@ -20,6 +20,10 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.3 — detailed helical thread research: closed; detailed deferred.** Five focused research milestones investigated global and direct helical construction, overlength trimming, end-chamfer clipping and periodic blocks. Useful verification principles and external experimental artifacts are preserved, but no construction met the combined geometry, physical-volume, STEP, feature-preservation and resource requirements for production. The initial public release supports `simplified` and `visual`; `detailed` remains reserved and rejected. See [docs/research/HELICAL_THREAD_FEASIBILITY.md](docs/research/HELICAL_THREAD_FEASIBILITY.md).
 
+**M1.4.4.1 — reusable external body extraction: implemented.** Head-agnostic body/thread construction and body validation were extracted; external hexagonal geometry, metadata and STEP references were unchanged across 16 pre/post configurations.
+
+**M1.4.4.2 — cylindrical socket-head cap screw generator: implemented (synthetic).** A cylindrical head with an internal regular-hexagonal socket, optional external head chamfers and socket entrance chamfer is supported over synthetic schema-1.3 definitions, reusing the shared body/thread builder. `simplified` and `visual` are supported; `detailed` remains deferred. No ISO 4762/DIN 912 data or conformity is claimed.
+
 Deliberately **not** implemented yet: real DIN/ISO dimensional datasets, geometry endpoints, the configurator UI, the 3D viewer, caching, user registration and public deployment. Detailed helical thread geometry is **deferred** after completed research; it is not on the initial public-release critical path.
 
 ## Domain foundation
@@ -147,7 +151,7 @@ Environment variables use the `FS_` prefix; all have development defaults.
 ```text
 src/fastener_studio/   application, API, domain (classification, datasets, resolver),
                        CAD client/worker/gate, geometry (diagnostic, reusable external body/thread,
-                       hex-head simplified/visual generator) and STEP export
+                       hex-head and socket-head simplified/visual generators) and STEP export
 frontend/              one static page: index.html, styles.css, app.js
 tests/                 infrastructure, domain and CadQuery-marked tests;
                        fixtures/datasets/ holds synthetic datasets;
@@ -166,7 +170,7 @@ uv.lock                authoritative dependency lock — commit changes to it
 
 - [Product specification](docs/PRODUCT_SPECIFICATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Dataset schema (version 1.2)](docs/DATASET_SCHEMA.md)
+- [Dataset schema (version 1.3)](docs/DATASET_SCHEMA.md)
 - [Standards and data policy](docs/STANDARDS.md)
 - [Geometry engine](docs/GEOMETRY.md)
 - [Helical thread feasibility research closure](docs/research/HELICAL_THREAD_FEASIBILITY.md)

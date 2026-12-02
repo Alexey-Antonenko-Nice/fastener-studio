@@ -107,6 +107,36 @@ one-solid invariant, body length, simplified/visual thread envelope, shank,
 under-head transition and end chamfer from actual B-rep measurements. Hexagonal
 head checks remain in `validate_hex_head_geometry`.
 
+## Cylindrical socket-head cap screws (synthetic)
+
+`geometry/socket_head.py` adds an independent synthetic cylindrical socket-head
+generator. It reuses `build_external_body` and `validate_external_body`; it does not
+duplicate the external-thread, shank, transition or end-chamfer construction.
+
+The head is a revolved cylinder of resolved `head_diameter` and `head_height`.
+Optional top and lower external chamfers are defined by explicit radial and axial
+extents (`head_top_chamfer_*`, `head_lower_chamfer_*`), not by an angle alone. The
+lower chamfer reduces the bearing-region radius passed to the body builder.
+
+The internal regular-hexagonal socket uses the existing resolved
+`drive_recess_across_flats` and `drive_recess_depth`. Its orientation matches the
+hex-head convention: vertices at 30 degrees plus 60-degree increments, so opposing
+flats are parallel to the YZ plane and the across-flats width is measured along X.
+The ideal socket across-corners diameter is `2 · s_socket / sqrt(3)`. The socket
+opens at `Z = k` and has a **planar synthetic bottom** at `Z = k − depth`; no
+drilling cone, broach detail or manufacturing runout is modelled.
+
+An optional socket entrance chamfer is a conical cut defined by an explicit opening
+diameter and axial depth. Its opening must remain inside the top face rim and must
+not break the external head wall. Optional external head chamfers must not overlap
+axially and must retain positive bearing-region and top-face material.
+
+The generator rejects missing socket dimensions, oversized socket widths, depths
+that reach or cross the bearing plane, insufficient radial walls/rims, overlapping
+head chamfers and invalid entrance dimensions with structured geometry errors.
+Synthetic socket-head definitions use schema 1.3; schema 1.2 remains accepted for
+existing datasets.
+
 ## Construction algorithm
 
 One continuous revolved profile contains the entire body, including all visual
@@ -223,6 +253,9 @@ validating one is deferred until a verified dataset needs it. Metadata records
 - Z minimum `-L`, Z maximum `+k`, overall length `L + k`;
 - bounding-box width along X equals `s`; Y extent equals `e_ideal`; no X/Y translation;
 - simplified: threaded body diameter away from chamfers and transition;
+- socket-head: cylindrical head diameter/height, internal socket across flats
+  and across corners, socket depth and closed bottom, external head chamfers,
+  socket entrance opening, and positive wall/rim material;
 - visual: crest diameter, root diameter, B-rep root-band count, adjacent-root pitch,
   and absence of root bands outside the permitted visual region;
 - unthreaded shank diameter for partial coverage;
@@ -291,3 +324,5 @@ path must add a verified, permitted dataset and an API/worker entry point withou
 weakening the eligibility gate. Detailed helical representation remains deferred. The completed
 research and its verification principles are recorded in
 [research/HELICAL_THREAD_FEASIBILITY.md](research/HELICAL_THREAD_FEASIBILITY.md).
+The socket-head generator is synthetic-development-only; `data/datasets` remains
+empty and no public socket-head endpoint exists.

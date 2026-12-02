@@ -1,4 +1,4 @@
-# Dimensional dataset schema (version 1.2)
+# Dimensional dataset schema (version 1.3)
 
 A dataset is one JSON file describing **one standard edition** and **one component
 category**. It contains explicit numbers only: no formulas, no expressions, no
@@ -6,11 +6,11 @@ executable code. The authoritative validator is
 [`src/fastener_studio/domain/dataset.py`](../src/fastener_studio/domain/dataset.py);
 this document explains the format and the modelling policy behind it.
 
-Schema 1.2 supersedes 1.1 and 1.0. Version 1.2 is an additive extension of 1.1:
-it adds optional geometric dimensions required by the first independent generator
-(bearing face, head chamfer, unthreaded shank, transition envelope and end
-chamfer). Versions 1.0 and 1.1 were never used for production data and are **not
-accepted** by the loader; there is no migration path to maintain.
+Schema 1.3 is an additive extension of 1.2. It adds optional cylindrical socket-head
+dimensions: explicit radial/axial top and lower head chamfers, and an explicit
+socket entrance opening diameter/depth. Schema 1.2 remains accepted unchanged for
+existing datasets. Versions 1.0 and 1.1 were never used for production data and
+are **not accepted** by the loader.
 
 Production datasets live in `data/datasets/`. The directory is empty and must stay
 empty until verified, publication-permitted data exists. Synthetic fixtures live
@@ -35,7 +35,7 @@ in `tests/fixtures/datasets/` and are never loaded by the application loader.
 
 | Field | Required | Notes |
 |---|---|---|
-| `schema_version` | yes | must be `"1.2"`; other versions are refused |
+| `schema_version` | yes | `"1.2"` or `"1.3"`; other versions are refused |
 | `dataset_id` | yes | lower-case ASCII, 3–64 chars, unique across the catalogue |
 | `dataset_revision` | yes | revision of this dataset (`"2026-11-27.1"`) |
 | `standard` | yes | standard identity, see below |
@@ -159,7 +159,7 @@ rejected.
 
 | Category | Allowed dimensions | Required per variant |
 |---|---|---|
-| headed | `head_height`, `transition_radius`, `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `width_across_flats` for hex heads; `head_diameter` for other heads; `countersink_angle_deg` for countersunk heads; drive recess keys: `drive_recess_across_flats` + `drive_recess_depth` (internal hex, hexalobular), `drive_recess_width` + `drive_recess_depth` (slotted), `drive_recess_diameter` + `drive_recess_depth` (Phillips, Pozidriv); **hex heads only (1.2):** `bearing_face_diameter`, `bearing_face_height`, `head_chamfer_angle_deg`, `shank_diameter`, `transition_envelope_diameter`, `end_chamfer_length`, `end_chamfer_angle_deg` | `head_height`; `width_across_flats` or `head_diameter`; `countersink_angle_deg` for countersunk; **if any length declares `partial`: `shank_diameter`** |
+| headed | `head_height`, `transition_radius`, `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `width_across_flats` for hex heads; `head_diameter` for other heads; `countersink_angle_deg` for countersunk heads; drive recess keys: `drive_recess_across_flats` + `drive_recess_depth` (internal hex, hexalobular), `drive_recess_width` + `drive_recess_depth` (slotted), `drive_recess_diameter` + `drive_recess_depth` (Phillips, Pozidriv); **hex heads only (1.2):** `bearing_face_diameter`, `bearing_face_height`, `head_chamfer_angle_deg`; **all headed variants:** `shank_diameter`, `transition_envelope_diameter`, `end_chamfer_length`, `end_chamfer_angle_deg`; **cylindrical/internal-hex (1.3):** `head_top_chamfer_radial` + `head_top_chamfer_axial`, `head_lower_chamfer_radial` + `head_lower_chamfer_axial`, `socket_entrance_chamfer_diameter` + `socket_entrance_chamfer_depth` | `head_height`; `width_across_flats` or `head_diameter`; `countersink_angle_deg` for countersunk; **if any length declares `partial`: `shank_diameter`** |
 | set screw | `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `point_angle_deg` + `point_diameter` (cone); `point_diameter` + `point_length` (dog); `point_diameter` (cup); nothing for flat | none |
 | nut | `width_across_flats`, `nut_height`, `thread_pitch_diameter`, `thread_minor_diameter`; `flange_diameter` + `flange_thickness` (flanged); `locking_insert_height` (nylon insert) | `width_across_flats`, `nut_height`; flange diameter or locking height as applicable |
 | washer | `hole_diameter`, `external_diameter`, `thickness`; `tooth_height` (toothed); `cone_height` (conical spring) | hole, external, thickness; tooth/cone height as applicable |
@@ -185,6 +185,27 @@ not a standard minimum across-corners value; a resolved across-corners limit, if
 present, is not substituted for it. The head chamfer depth is
 `(e_ideal âˆ’ s)/2 Â· tan(angle)`, so the angle and depth are not independent inputs.
 The top face of a chamfered head is the inscribed circle of diameter `s`.
+
+### Cylindrical socket-head dimensions (schema 1.3)
+
+These optional dimensions are used by the independent synthetic socket-head
+generator. They are explicit modelling inputs; derived values remain the
+generator's responsibility.
+
+| Key | Unit | Meaning | Consistency rules |
+|---|---|---|---|
+| `head_top_chamfer_radial` | mm | radial reduction at the top outer edge of a cylindrical head | declared with `head_top_chamfer_axial`; positive; smaller than the head radius |
+| `head_top_chamfer_axial` | mm | axial extent of the top external chamfer | positive; smaller than head height; top and lower axial extents together must not overlap |
+| `head_lower_chamfer_radial` | mm | radial reduction at the lower outer edge (bearing side) | declared with `head_lower_chamfer_axial`; positive; smaller than the head radius; leaves a bearing radius larger than the body/shank |
+| `head_lower_chamfer_axial` | mm | axial extent of the lower external chamfer | positive; smaller than head height |
+| `socket_entrance_chamfer_diameter` | mm | actual opening diameter of the optional socket entrance cone at the head top plane | declared with `socket_entrance_chamfer_depth`; larger than the ideal socket corner diameter and smaller than the top-face diameter |
+| `socket_entrance_chamfer_depth` | mm | axial depth of the entrance cone below the head top plane | positive and smaller than the socket depth |
+
+`socket_width_across_flats` in the resolved model is the existing
+`drive_recess_across_flats`; `socket_depth` is `drive_recess_depth`. The ideal
+socket across-corners diameter is `2 * drive_recess_across_flats / sqrt(3)` and is
+**not** a substitute for the across-flats width. The socket bottom is planar in
+this synthetic generator.
 
 Washer invariants: `hole_diameter < external_diameter` and
 `hole_diameter > associated fastener diameter` (the size key). Washers carry no

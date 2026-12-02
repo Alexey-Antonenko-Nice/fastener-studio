@@ -33,6 +33,7 @@ from .hex_head import (
     build_hex_head_fastener,
 )
 from .options import GeometryOptions, ThreadRepresentation
+from .socket_head import SocketHeadGeometry, build_socket_head_fastener
 from .visual_thread import (
     MAX_VISUAL_GROOVES,
     VisualGroovePlan,
@@ -54,6 +55,7 @@ __all__ = [
     "InconsistentGeometryDimension",
     "InvalidGeometry",
     "MissingGeometryDimension",
+    "SocketHeadGeometry",
     "StepValidationFailure",
     "ThreadRepresentation",
     "UnsupportedComponentGeometry",
@@ -66,6 +68,7 @@ __all__ = [
     "build_diagnostic_box",
     "build_external_body",
     "build_hex_head_fastener",
+    "build_socket_head_fastener",
     "evaluate_diagnostic",
     "expected_measurements",
     "plan_visual_grooves",

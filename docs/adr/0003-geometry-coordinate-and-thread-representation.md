@@ -1,6 +1,6 @@
 # ADR-0003 â€” Geometry coordinate system, head orientation and thread representation
 
-- **Status:** accepted (M1.4.1); extended (M1.4.2); detailed research closed and deferred (M1.4.3)
+- **Status:** accepted (M1.4.1); extended (M1.4.2); detailed research closed and deferred (M1.4.3); socket-head extension (M1.4.4.2)
 - **Date:** 2026-11-28
 - **Context:** First independent generator for external-hexagonal headed fasteners
 
@@ -89,6 +89,22 @@ transition and end chamfer are explicit resolved dimensions. Derived values
 generator and never demanded as redundant inputs. A missing required dimension is
 an error; no standard-specific formula such as `d/10` is embedded.
 
+### 5. Cylindrical socket-head extension
+
+The cylindrical socket-head generator preserves the coordinate convention: Z axis,
+bearing-face origin, head `0 <= Z <= k`, body `-L <= Z <= 0`. The internal regular
+hexagonal socket uses vertices every 60 degrees starting at 30 degrees, so its
+opposing flats are parallel to the YZ plane and `drive_recess_across_flats` is
+measured along X. The ideal socket across-corners diameter is
+`2 · across_flats / sqrt(3)`. The socket bottom is a **planar synthetic
+approximation**, not a drilling-cone or broaching model.
+
+External cylindrical-head chamfers use explicit radial and axial extents rather
+than a hex-head angle formula. The optional socket entrance chamfer uses an
+explicit opening diameter and depth. These dimensions are schema 1.3 optional
+additions; schema 1.2 remains accepted. All socket-head data is synthetic and no
+ISO 4762/DIN 912 conformity or manufacturing claim is made.
+
 ## Consequences
 
 - Callers get one insertion frame for every future family; countersunk heads will
@@ -99,5 +115,6 @@ an error; no standard-specific formula such as `d/10` is embedded.
 - Detailed helical threading remains deferred after completed research and cannot be requested accidentally. Deferring it does not change the standard identity, dimensions or supported public workflow.
 - Synthetic definitions remain development-only: the production eligibility gate
   is unchanged and no public geometry endpoint is introduced.
-- Schema 1.2 adds optional dimensions for these features; 1.1 is no longer
-  accepted because it was never used for production data.
+- Schema 1.2 adds optional external-body/hex-head dimensions; schema 1.3 adds
+  optional socket-head chamfer and entrance dimensions. Both are accepted; 1.0
+  and 1.1 remain unaccepted because they were never used for production data.

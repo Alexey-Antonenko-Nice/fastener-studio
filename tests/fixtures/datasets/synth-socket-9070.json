@@ -76,6 +76,18 @@
         },
         "end_chamfer_angle_deg": {
           "nominal": "45"
+        },
+        "head_top_chamfer_radial": {
+          "nominal": "0.4"
+        },
+        "head_top_chamfer_axial": {
+          "nominal": "0.4"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "nominal": "3.9"
+        },
+        "socket_entrance_chamfer_depth": {
+          "nominal": "0.3"
         }
       },
       "lengths": [
@@ -114,6 +126,12 @@
         },
         "end_chamfer_angle_deg": {
           "nominal": "45"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "nominal": "5.2"
+        },
+        "socket_entrance_chamfer_depth": {
+          "nominal": "0.4"
         }
       },
       "lengths": [

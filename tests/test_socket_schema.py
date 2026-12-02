@@ -59,7 +59,7 @@ def test_schema_1_3_socket_dimensions_are_canonical_and_resolved() -> None:
         assert payload[key]["value_mm"] == f"{expected_um / 1000:.1f}"
 
 
-def test_schema_1_2_and_1_3_are_both_accepted() -> None:
+def test_schema_1_2_1_3_and_1_4_are_accepted() -> None:
     catalogue = load_catalogue(FIXTURE_DIR)
     versions = {
         dataset.standard.dataset_id: dataset.standard.schema_version
@@ -67,5 +67,5 @@ def test_schema_1_2_and_1_3_are_both_accepted() -> None:
     }
     assert versions["synth-hex-9060"] == "1.2"
     assert versions["synth-socket-9070"] == "1.3"
-    assert SCHEMA_VERSION == "1.3"
-    assert SUPPORTED_SCHEMA_VERSIONS == frozenset({"1.2", "1.3"})
+    assert SCHEMA_VERSION == "1.4"
+    assert SUPPORTED_SCHEMA_VERSIONS == frozenset({"1.2", "1.3", "1.4"})

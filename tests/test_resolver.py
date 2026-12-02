@@ -400,8 +400,8 @@ def test_washer_resolution_has_no_thread_or_pitch() -> None:
 def test_missing_nut_size_is_reported_with_available_diameters() -> None:
     catalogue = fixture_catalogue()
     with pytest.raises(InvalidCombination) as caught:
-        resolve(catalogue, NutSelection(geometry="hex", diameter_um=mm("12"), pitch_um=mm("1.75")))
-    assert caught.value.details["available_diameters_um"] == [6000, 8000]
+        resolve(catalogue, NutSelection(geometry="hex", diameter_um=mm("14"), pitch_um=mm("2.0")))
+    assert caught.value.details["available"]["diameters_um"] == (3000, 4000, 5000, 6000, 8000, 10000, 12000)
 
 
 # --------------------------------------------------------------------------- #

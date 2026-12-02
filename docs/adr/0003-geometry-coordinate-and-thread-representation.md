@@ -1,6 +1,6 @@
 # ADR-0003 â€” Geometry coordinate system, head orientation and thread representation
 
-- **Status:** accepted (M1.4.1); extended (M1.4.2); detailed research closed and deferred (M1.4.3); socket-head extension (M1.4.4.2); washer extension (M1.4.5)
+- **Status:** accepted (M1.4.1); extended (M1.4.2); detailed research closed and deferred (M1.4.3); socket-head extension (M1.4.4.2); washer extension (M1.4.5); nut extension (M1.4.6)
 - **Date:** 2026-11-28
 - **Context:** First independent generator for external-hexagonal headed fasteners
 
@@ -118,6 +118,18 @@ not a change to the headed-fastener body convention.
 Normal and large series use the existing `flat` and `large_flat` classification
 values with one generator. Washers have no thread; the thread representation is
 recorded as not applicable. Optional washer edge chamfers are deferred.
+
+### 7. Hexagonal-nut extension
+
+Hexagonal nuts use the lower bearing-plane origin, `Z = 0..nut_height`, axis Z,
+and the same 30° hexagon vertex convention as hex heads: flats parallel to YZ,
+width across flats along X, ideal corner extent along Y. Simplified internal
+threads are a cylindrical bore at the basic internal minor diameter
+`D1 = D - 5 sqrt(3) P / 8`; visual internal threads are non-helical annular
+profiles using crest width `P/4`, root width `P/8`, flanks `5P/16`, radial depth
+`5H/8`, internal crest `D1` and root `D`. Optional external nut chamfers and bore entrance
+chamfers are explicit schema-1.4 dimensions. No functional engagement,
+manufacturing tolerance or ISO/DIN conformity is claimed.
 
 ## Consequences
 

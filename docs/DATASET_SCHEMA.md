@@ -1,4 +1,4 @@
-# Dimensional dataset schema (version 1.3)
+# Dimensional dataset schema (version 1.4)
 
 A dataset is one JSON file describing **one standard edition** and **one component
 category**. It contains explicit numbers only: no formulas, no expressions, no
@@ -6,11 +6,11 @@ executable code. The authoritative validator is
 [`src/fastener_studio/domain/dataset.py`](../src/fastener_studio/domain/dataset.py);
 this document explains the format and the modelling policy behind it.
 
-Schema 1.3 is an additive extension of 1.2. It adds optional cylindrical socket-head
-dimensions: explicit radial/axial top and lower head chamfers, and an explicit
-socket entrance opening diameter/depth. Schema 1.2 remains accepted unchanged for
-existing datasets. Versions 1.0 and 1.1 were never used for production data and
-are **not accepted** by the loader.
+Schema 1.4 is an additive extension of 1.3. It adds optional hexagonal-nut
+external chamfers and circular bore entrance chamfers using explicit radial/axial
+extents and opening diameters. Schemas 1.2 and 1.3 remain accepted unchanged.
+Versions 1.0 and 1.1 were never used for production data and are **not accepted**
+by the loader.
 
 Production datasets live in `data/datasets/`. The directory is empty and must stay
 empty until verified, publication-permitted data exists. Synthetic fixtures live
@@ -35,7 +35,7 @@ in `tests/fixtures/datasets/` and are never loaded by the application loader.
 
 | Field | Required | Notes |
 |---|---|---|
-| `schema_version` | yes | `"1.2"` or `"1.3"`; other versions are refused |
+| `schema_version` | yes | `"1.2"`, `"1.3"` or `"1.4"`; other versions are refused |
 | `dataset_id` | yes | lower-case ASCII, 3–64 chars, unique across the catalogue |
 | `dataset_revision` | yes | revision of this dataset (`"2026-11-27.1"`) |
 | `standard` | yes | standard identity, see below |
@@ -206,6 +206,26 @@ generator's responsibility.
 socket across-corners diameter is `2 * drive_recess_across_flats / sqrt(3)` and is
 **not** a substitute for the across-flats width. The socket bottom is planar in
 this synthetic generator.
+
+### Hexagonal-nut dimensions (schema 1.4)
+
+Optional nut fields, allowed only for `hex`/`thin_hex` nut geometries:
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `nut_top_chamfer_radial` | mm | upper external chamfer radial extent |
+| `nut_top_chamfer_axial` | mm | upper external chamfer axial extent |
+| `nut_bottom_chamfer_radial` | mm | lower external chamfer radial extent |
+| `nut_bottom_chamfer_axial` | mm | lower external chamfer axial extent |
+| `bore_upper_entrance_diameter` | mm | upper bore entrance opening diameter |
+| `bore_upper_entrance_depth` | mm | upper bore entrance axial depth |
+| `bore_lower_entrance_diameter` | mm | lower bore entrance opening diameter |
+| `bore_lower_entrance_depth` | mm | lower bore entrance axial depth |
+
+The required nut dimensions remain `width_across_flats`, `nut_height`, and the
+size diameter/pitch. External and internal chamfer pairs must be declared together
+and are validated by the nut generator for positive wall, non-overlap and opening
+fit. Schema 1.4 is additive; existing 1.2 and 1.3 datasets remain valid.
 
 ### Plain-washer generator (M1.4.5)
 

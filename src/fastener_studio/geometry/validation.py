@@ -771,6 +771,143 @@ def validate_washer_geometry(geometry: Any, resolved: ResolvedFastener) -> dict[
     }
 
 
+def validate_hex_nut_geometry(geometry: Any, resolved: ResolvedFastener) -> dict[str, Any]:
+    """Validate a hexagonal nut from actual B-rep measurements."""
+
+    metadata = geometry.metadata
+    solid = geometry.solid
+    measured = measure_shape(solid)
+    problems: list[str] = []
+
+    def check(name: str, actual: float, expected: float, tolerance: float) -> None:
+        if abs(actual - expected) > tolerance:
+            problems.append(f"{name}: measured {actual:.9g} mm, expected {expected:.9g} mm (tolerance {tolerance:g} mm)")
+
+    checks: dict[str, Any] = {}
+    checks["single_valid_solid"] = measured["solid_count"] == 1 and measured["valid"]
+    if not checks["single_valid_solid"]:
+        problems.append("expected exactly one valid solid")
+    checks["positive_volume"] = measured["volume_mm3"] > 0
+    if not checks["positive_volume"]:
+        problems.append("solid volume is not positive")
+
+    s = metadata["width_across_flats_mm"]; m = metadata["nut_height_mm"]; d = metadata["nominal_major_diameter_mm"]; d1 = metadata["basic_internal_minor_diameter_mm"]
+    corner = 2.0 * s / math.sqrt(3.0)
+    check("z_min", measured["bbox_mm"]["zmin"], 0.0, BOUNDING_TOLERANCE_MM)
+    check("z_max", measured["bbox_mm"]["zmax"], m, BOUNDING_TOLERANCE_MM)
+    check("height", measured["bbox_mm"]["zmax"] - measured["bbox_mm"]["zmin"], m, BOUNDING_TOLERANCE_MM)
+    check("width_across_flats", measured["size_mm"][0], s, BOUNDING_TOLERANCE_MM)
+    check("ideal_corner_diameter", measured["size_mm"][1], corner, BOUNDING_TOLERANCE_MM)
+    check("no_x_translation", (measured["bbox_mm"]["xmin"] + measured["bbox_mm"]["xmax"]) / 2.0, 0.0, BOUNDING_TOLERANCE_MM)
+    check("no_y_translation", (measured["bbox_mm"]["ymin"] + measured["bbox_mm"]["ymax"]) / 2.0, 0.0, BOUNDING_TOLERANCE_MM)
+
+    visual = metadata["thread_representation"] == "visual"
+    if visual:
+        required_visual = (
+            "visual_bore_max_diameter_mm", "visual_bore_min_diameter_mm",
+            "visual_region_start_mm", "visual_region_end_mm",
+            "visual_groove_count", "visual_groove_pitch_mm",
+        )
+        if any(metadata.get(key) is None for key in required_visual):
+            problems.append("visual thread metadata is incomplete")
+            visual = False
+    if not visual:
+        inner = inner_section_extents(solid, m / 2.0)
+        if inner is None:
+            problems.append("nut bore is filled or missing")
+        else:
+            check("simplified_bore_diameter", inner["xlen"], d1, SLICE_TOLERANCE_MM)
+            check("simplified_bore_diameter_y", inner["ylen"], d1, SLICE_TOLERANCE_MM)
+            check("bore_concentric_x", (inner["xmin"] + inner["xmax"]) / 2.0, 0.0, SLICE_TOLERANCE_MM)
+            check("bore_concentric_y", (inner["ymin"] + inner["ymax"]) / 2.0, 0.0, SLICE_TOLERANCE_MM)
+    else:
+        start = metadata["visual_region_start_mm"]; end = metadata["visual_region_end_mm"]
+        step = metadata["pitch_mm"] / 20.0
+        diameters = []
+        z = start + step
+        while z < end - step:
+            section = inner_section_extents(solid, z)
+            if section is not None:
+                diameters.append(section["xlen"])
+            z += step
+        if not diameters:
+            problems.append("visual internal thread has no measurable bore")
+        else:
+            check("visual_bore_max", max(diameters), metadata["visual_bore_max_diameter_mm"], SLICE_TOLERANCE_MM)
+            check("visual_bore_min", min(diameters), metadata["visual_bore_min_diameter_mm"], SLICE_TOLERANCE_MM)
+        for z in (start + step, end - step, m / 2.0):
+            section = inner_section_extents(solid, z)
+            if section is None:
+                problems.append("visual internal bore is obstructed")
+                continue
+            check("visual_bore_concentric_x", (section["xmin"] + section["xmax"]) / 2.0, 0.0, SLICE_TOLERANCE_MM)
+            check("visual_bore_concentric_y", (section["ymin"] + section["ymax"]) / 2.0, 0.0, SLICE_TOLERANCE_MM)
+        # Independent feature checks at the declared phase positions verify the
+        # pitch, crest/root alternation and flat widths from the actual solid.
+        visual_pitch = metadata["visual_groove_pitch_mm"]
+        root_width = visual_pitch / 8.0
+        crest_width = visual_pitch / 4.0
+        flank_width = 5.0 * visual_pitch / 16.0
+        for index in range(min(metadata["visual_groove_count"], 3)):
+            base = start + index * visual_pitch
+            crest = inner_section_extents(solid, base + crest_width / 2.0)
+            root = inner_section_extents(solid, base + crest_width + flank_width + root_width / 2.0)
+            if root is None or crest is None:
+                problems.append("visual internal profile is missing a root or crest flat")
+                break
+            check("visual_root_flat", root["xlen"], metadata["visual_bore_max_diameter_mm"], 0.01)
+            check("visual_crest_flat", crest["xlen"], metadata["visual_bore_min_diameter_mm"], 0.01)
+
+    # An entrance cone must meet the straight bore without a circular shoulder.
+    if metadata.get("bore_upper_entrance_diameter_mm") is not None:
+        depth = metadata["bore_upper_entrance_depth_mm"]
+        below = inner_section_extents(solid, m - depth - 0.01)
+        if below is None:
+            problems.append("no bore below the upper entrance")
+        else:
+            check("upper_entrance_base_bore", below["xlen"], d1, 0.03)
+    if metadata.get("bore_lower_entrance_diameter_mm") is not None:
+        depth = metadata["bore_lower_entrance_depth_mm"]
+        above = inner_section_extents(solid, depth + 0.01)
+        if above is None:
+            problems.append("no bore above the lower entrance")
+        else:
+            check("lower_entrance_base_bore", above["xlen"], d1, 0.03)
+    if metadata.get("bore_upper_entrance_diameter_mm") is not None:
+        upper = inner_section_extents(solid, m - 0.001)
+        if upper is None:
+            problems.append("no material at the upper bore entrance")
+        else:
+            check("upper_bore_entrance", upper["xlen"], metadata["bore_upper_entrance_diameter_mm"], 0.02)
+    if metadata.get("bore_lower_entrance_diameter_mm") is not None:
+        lower = inner_section_extents(solid, 0.001)
+        if lower is None:
+            problems.append("no material at the lower bore entrance")
+        else:
+            check("lower_bore_entrance", lower["xlen"], metadata["bore_lower_entrance_diameter_mm"], 0.02)
+
+    # The bore must be open at both bearing ends, not merely at mid-height.
+    for z in (0.001, m / 2.0, m - 0.001):
+        if inner_section_extents(solid, z) is None:
+            problems.append(f"nut bore is obstructed at z={z:.6g} mm")
+    # Open through-bore and a positive wall at the mid-height.
+    middle_outer = slice_extents(solid, m / 2.0)
+    middle_inner = inner_section_extents(solid, m / 2.0)
+    if middle_inner is None:
+        problems.append("nut bore is not open at mid-height")
+    elif middle_outer is not None:
+        if min((middle_outer["xlen"] - middle_inner["xlen"]) / 2.0, (middle_outer["ylen"] - middle_inner["ylen"]) / 2.0) <= MIN_WALL_EPSILON_MM:
+            problems.append("nut has no positive remaining wall at mid-height")
+    if metadata.get("minimum_remaining_wall_mm") is not None and metadata["minimum_remaining_wall_mm"] <= MIN_WALL_EPSILON_MM:
+        problems.append("analytical minimum wall is not positive")
+
+    analytical = metadata.get("analytical_volume_mm3")
+    if analytical is not None and abs(measured["volume_mm3"] - analytical) > 1e-8 * analytical:
+        problems.append(f"analytical volume mismatch: measured {measured['volume_mm3']:.9g}, expected {analytical:.9g}")
+
+    return {"ok": not problems, "problems": problems, "checks": checks, "measured": measured, "metadata": dict(metadata), "tolerances": {"bounding_mm": BOUNDING_TOLERANCE_MM, "slice_mm": SLICE_TOLERANCE_MM}}
+
+
 def validate_step_round_trip(
     solid: Any, path: Path | str
 ) -> dict[str, Any]:
@@ -808,6 +945,7 @@ __all__ = [
     "slice_extents",
     "validate_external_body",
     "validate_socket_head_geometry",
+    "validate_hex_nut_geometry",
     "validate_washer_geometry",
     "validate_hex_head_geometry",
     "validate_step_round_trip",

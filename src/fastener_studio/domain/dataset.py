@@ -53,8 +53,8 @@ from .errors import DatasetValidationError
 from .standards import StandardIdentity, StandardIdentityError
 from .units import QuantityError, parse_angle_mdeg, parse_length_um
 
-SCHEMA_VERSION = "1.3"
-SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.2", "1.3"})
+SCHEMA_VERSION = "1.4"
+SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.2", "1.3", "1.4"})
 
 VERIFICATION_STATUSES = frozenset({"synthetic", "unverified", "verified"})
 REUSE_STATUSES = frozenset({"internal_only", "restricted", "permitted"})
@@ -84,6 +84,14 @@ HEX_GEOMETRY_DIMENSION_KEYS = frozenset(
         "head_lower_chamfer_axial",
         "socket_entrance_chamfer_diameter",
         "socket_entrance_chamfer_depth",
+        "nut_top_chamfer_radial",
+        "nut_top_chamfer_axial",
+        "nut_bottom_chamfer_radial",
+        "nut_bottom_chamfer_axial",
+        "bore_upper_entrance_diameter",
+        "bore_upper_entrance_depth",
+        "bore_lower_entrance_diameter",
+        "bore_lower_entrance_depth",
         "shank_diameter",
         "transition_envelope_diameter",
         "end_chamfer_length",
@@ -94,6 +102,21 @@ HEX_GEOMETRY_DIMENSION_KEYS = frozenset(
 #: Socket-head-specific dimensions (schema 1.3). Chamfers are explicit radial and
 #: axial extents because a cylindrical head chamfer cannot be determined from an
 #: angle alone. The entrance chamfer is an explicit opening diameter plus depth.
+#: Nut-specific chamfer/entrance dimensions (schema 1.4); explicit radial/axial
+#: extents and explicit bore-opening diameters avoid ambiguous angle-only fields.
+NUT_GEOMETRY_DIMENSION_KEYS = frozenset(
+    {
+        "nut_top_chamfer_radial",
+        "nut_top_chamfer_axial",
+        "nut_bottom_chamfer_radial",
+        "nut_bottom_chamfer_axial",
+        "bore_upper_entrance_diameter",
+        "bore_upper_entrance_depth",
+        "bore_lower_entrance_diameter",
+        "bore_lower_entrance_depth",
+    }
+)
+
 SOCKET_GEOMETRY_DIMENSION_KEYS = frozenset(
     {
         "head_top_chamfer_radial",
@@ -139,6 +162,14 @@ ALL_DIMENSION_KEYS = frozenset(
         "head_lower_chamfer_axial",
         "socket_entrance_chamfer_diameter",
         "socket_entrance_chamfer_depth",
+        "nut_top_chamfer_radial",
+        "nut_top_chamfer_axial",
+        "nut_bottom_chamfer_radial",
+        "nut_bottom_chamfer_axial",
+        "bore_upper_entrance_diameter",
+        "bore_upper_entrance_depth",
+        "bore_lower_entrance_diameter",
+        "bore_lower_entrance_depth",
         "shank_diameter",
         "transition_envelope_diameter",
         "end_chamfer_length",
@@ -210,6 +241,8 @@ def allowed_dimension_keys(category: ComponentCategory, variant: "Variant") -> f
     if category is ComponentCategory.NUT:
         assert variant.nut_geometry is not None
         keys = {"width_across_flats", "nut_height", "thread_pitch_diameter", "thread_minor_diameter"}
+        if variant.nut_geometry in {NutGeometry.HEX, NutGeometry.THIN_HEX}:
+            keys |= set(NUT_GEOMETRY_DIMENSION_KEYS)
         if variant.nut_geometry is NutGeometry.FLANGED:
             keys |= {"flange_diameter", "flange_thickness"}
         if variant.nut_geometry is NutGeometry.NYLON_INSERT_LOCK:

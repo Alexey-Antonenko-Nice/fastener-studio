@@ -176,6 +176,39 @@ representation as `not_applicable`; explicit `visual` or `detailed` requests are
 rejected. Optional washer edge chamfers are **deferred**; explicitly supplied
 unsupported washer dimensions are rejected rather than ignored.
 
+## Hexagonal nuts (synthetic)
+
+`geometry/hex_nut.py` implements one generator for normal (`hex`) and thin
+(`thin_hex`) nuts. Coordinates are: Z axis, origin at the centre of the lower
+bearing plane, lower plane `Z = 0`, upper plane `Z = nut_height`, positive Z.
+The hexagon uses vertices at 30° + 60° steps; width across flats is measured
+along X and the ideal corner extent along Y.
+
+The external blank is the intersection of a regular-hexagonal prism with a
+revolved envelope. Optional upper/lower external chamfers use explicit radial
+and axial extents. For nominal major diameter `D` and resolved pitch `P`, the
+basic internal minor diameter is:
+
+`H = sqrt(3) P / 2`, `D1 = D - 5H/4 = D - 5 sqrt(3) P / 8`.
+
+The simplified internal thread is a concentric through-bore at this basic minor
+diameter `D1`. It is a CAD representation policy, not a tap-drill or tolerance
+dimension. The visual internal thread uses the same basic profile, non-helically:
+crest width `P/4`, root width `P/8`, each flank axial width `5P/16`, radial depth
+`5H/8`, internal crest diameter `D1`, internal root diameter `D`. The widths sum
+to one pitch. Its phase starts with a crest flat at the visual-region start, so
+it meets the minor-diameter tail and unthreaded entrance region without a radial
+step. After the last complete period, the residual region is a minor-diameter
+cylindrical tail; no partial grooves are generated. The visual region is reduced
+by explicitly declared bore entrance chamfers; if a complete period cannot fit,
+the structured short-region error is raised.
+
+Optional upper/lower bore entrance chamfers are conical cuts based on the basic
+minor bore radius and explicit opening diameter/depth. External and internal
+feature intersections are checked for positive remaining wall and positive
+bearing areas. No hidden defaults or normative data are used. Synthetic schema
+1.4 dimensions are documented in DATASET_SCHEMA.md.
+
 ## Construction algorithm
 
 One continuous revolved profile contains the entire body, including all visual

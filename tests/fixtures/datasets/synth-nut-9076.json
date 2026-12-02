@@ -1,0 +1,431 @@
+{
+  "schema_version": "1.4",
+  "dataset_id": "synth-nut-9076",
+  "dataset_revision": "2026-12-02.1",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9076",
+    "part": null,
+    "edition": "2026",
+    "form": null
+  },
+  "category": "nut",
+  "units": "mm",
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6H"
+  },
+  "variants": [
+    {
+      "geometry": "hex"
+    },
+    {
+      "geometry": "thin_hex"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "3",
+      "pitch": "0.5",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "5.5"
+        },
+        "nut_height": {
+          "nominal": "2.4"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.3"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.3"
+        },
+        "nut_bottom_chamfer_radial": {
+          "nominal": "0.3"
+        },
+        "nut_bottom_chamfer_axial": {
+          "nominal": "0.3"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "3.8"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.3"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "3.8"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.3"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "thin_hex"
+          },
+          "dimensions": {
+            "nut_height": {
+              "nominal": "1.8"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "4",
+      "pitch": "0.7",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "7.0"
+        },
+        "nut_height": {
+          "nominal": "3.2"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.3"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.3"
+        },
+        "nut_bottom_chamfer_radial": {
+          "nominal": "0.3"
+        },
+        "nut_bottom_chamfer_axial": {
+          "nominal": "0.3"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "4.8"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.3"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "4.8"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.3"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "thin_hex"
+          },
+          "dimensions": {
+            "nut_height": {
+              "nominal": "2.2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "5",
+      "pitch": "0.8",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "8.0"
+        },
+        "nut_height": {
+          "nominal": "4.0"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.3"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.3"
+        },
+        "nut_bottom_chamfer_radial": {
+          "nominal": "0.3"
+        },
+        "nut_bottom_chamfer_axial": {
+          "nominal": "0.3"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "5.8"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.3"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "5.8"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.3"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "thin_hex"
+          },
+          "dimensions": {
+            "nut_height": {
+              "nominal": "2.7"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "6",
+      "pitch": "1.0",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "10.0"
+        },
+        "nut_height": {
+          "nominal": "5.0"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.3"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.3"
+        },
+        "nut_bottom_chamfer_radial": {
+          "nominal": "0.3"
+        },
+        "nut_bottom_chamfer_axial": {
+          "nominal": "0.3"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "6.8"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.3"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "6.8"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.3"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "thin_hex"
+          },
+          "dimensions": {
+            "nut_height": {
+              "nominal": "3.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "8",
+      "pitch": "1.25",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "13.0"
+        },
+        "nut_height": {
+          "nominal": "6.5"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.4"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.4"
+        },
+        "nut_bottom_chamfer_radial": {
+          "nominal": "0.4"
+        },
+        "nut_bottom_chamfer_axial": {
+          "nominal": "0.4"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "8.8"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.4"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "8.8"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.4"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "thin_hex"
+          },
+          "dimensions": {
+            "nut_height": {
+              "nominal": "4.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "10",
+      "pitch": "1.5",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "16.0"
+        },
+        "nut_height": {
+          "nominal": "8.0"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.4"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.4"
+        },
+        "nut_bottom_chamfer_radial": {
+          "nominal": "0.4"
+        },
+        "nut_bottom_chamfer_axial": {
+          "nominal": "0.4"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "10.8"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.4"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "10.8"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.4"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "thin_hex"
+          },
+          "dimensions": {
+            "nut_height": {
+              "nominal": "5.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "12",
+      "pitch": "1.75",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "18.0"
+        },
+        "nut_height": {
+          "nominal": "10.0"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.4"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.4"
+        },
+        "nut_bottom_chamfer_radial": {
+          "nominal": "0.4"
+        },
+        "nut_bottom_chamfer_axial": {
+          "nominal": "0.4"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "12.8"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.4"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "12.8"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.4"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "thin_hex"
+          },
+          "dimensions": {
+            "nut_height": {
+              "nominal": "6.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "diameter": "10.0",
+      "pitch": "1.25",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "16.0"
+        },
+        "nut_height": {
+          "nominal": "8.0"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.4"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.4"
+        },
+        "nut_bottom_chamfer_radial": {
+          "nominal": "0.4"
+        },
+        "nut_bottom_chamfer_axial": {
+          "nominal": "0.4"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "10.8"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.4"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "10.8"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.4"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "geometry": "thin_hex"
+          },
+          "dimensions": {
+            "nut_height": {
+              "nominal": "5.0"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-nut-fixture",
+      "description": "Artificial nut dimensions for generator tests; not ISO 4032, ISO 4035, DIN 934 or DIN 439 data.",
+      "location": "tests/fixtures/datasets/synth-nut-9076.json"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only"
+    },
+    "notes": [
+      "All dimensions are invented for development only.",
+      "Normal and thin hex nuts share one generator and synthetic dataset.",
+      "Not for production or publication."
+    ]
+  }
+}

@@ -71,7 +71,7 @@ coarse, ISO 8676 fully threaded fine and ISO 8765 partially threaded fine. These
 datasets; no dimensional tables are implemented yet.
 
 ## Geometry and output
-- **Implemented for external-hexagonal headed fasteners (M1.4.2), synthetic cylindrical socket-head cap screws (M1.4.4.2), synthetic plain washers (M1.4.5) and synthetic normal/thin hexagonal nuts (M1.4.6).** Millimetres; Z axis along the
+- **Implemented for external-hexagonal headed fasteners (M1.4.2), synthetic cylindrical socket-head cap screws (M1.4.4.2), synthetic plain washers (M1.4.5) synthetic normal/thin hexagonal nuts (M1.4.6) and synthetic flat countersunk screws (M1.4.7) with corrected five-drive geometry (M1.4.7.1) and solid-integrity/transition correction (M1.4.7.2).** Millimetres; Z axis along the
   component axis; origin at the centre of the bearing face; bearing plane Z = 0; head 0 <= Z <= k;
   body -L <= Z <= 0. The hexagon is oriented with two opposite flats parallel to the YZ plane, so the
   across-flats width is measured along X. The insertion origin is never re-centred after

@@ -235,6 +235,46 @@ feature intersections are checked for positive remaining wall and positive
 bearing areas. No hidden defaults or normative data are used. Synthetic schema
 1.4 dimensions are documented in DATASET_SCHEMA.md.
 
+## Countersunk screws (synthetic)
+
+`geometry/countersunk_head.py` builds flat countersunk screws with slotted,
+generic cross-recessed and internal-hex drives. Coordinates: Z axis, origin at
+the centre of the upper mounting plane, `Z=0`; the tip is at `Z=-L`; the head
+extends to `Z=-k`; the below-head body length is `L-k`. Length is explicitly
+including-head.
+
+For head diameter `Dk`, junction diameter `dj`, included countersink angle
+`alpha` and head height `k`:
+
+```text
+h_cone = (Dk - dj) / (2 tan(alpha/2))
+h_rim  = k - h_cone
+```
+
+A zero rim is allowed; negative rim is rejected. The head is one revolved
+profile, not a separate generator per drive. The external body is built in its
+normal below-head frame and translated to `Z=-k`.
+
+Drive approximations:
+
+- slotted: a full-width slot whose declared length reaches the head diameter and
+  whose cutter has only a numerical end overshoot;
+- Phillips: tapered cross with four primary arms and a reduced bottom span;
+- Pozidriv: tapered primary cross plus distinct diagonal secondary features;
+- internal hex: reusable six-wall socket with optional conical entrance;
+- hexalobular: 72-point smooth polar six-lobe approximation.
+
+Representative fixtures require a finite rim and a junction diameter equal to the
+adjacent body diameter. The countersunk generator uses a sharp cone-to-body
+junction and rejects an under-head transition radius, whose cylindrical-head arc
+would create an annular bead. The complete blank is exported as one manifold
+solid, not a Compound wrapper. Tip chamfers are explicit, never hidden defaults.
+
+Simplified external threads remain nominal major-diameter cylinders. Visual
+threads reuse the basic flat-root external profile and existing planner. Drive
+depths are checked against the actual tapering head envelope and positive
+remaining material. Synthetic only; no ISO/DIN conformity.
+
 ## Construction algorithm
 
 One continuous revolved profile contains the entire body, including all visual

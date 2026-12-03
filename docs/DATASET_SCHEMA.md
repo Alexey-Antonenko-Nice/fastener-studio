@@ -1,4 +1,4 @@
-# Dimensional dataset schema (version 1.4)
+# Dimensional dataset schema (version 1.6)
 
 A dataset is one JSON file describing **one standard edition** and **one component
 category**. It contains explicit numbers only: no formulas, no expressions, no
@@ -35,7 +35,7 @@ in `tests/fixtures/datasets/` and are never loaded by the application loader.
 
 | Field | Required | Notes |
 |---|---|---|
-| `schema_version` | yes | `"1.2"`, `"1.3"` or `"1.4"`; other versions are refused |
+| `schema_version` | yes | `"1.2"`, `"1.3"`, `"1.4"`, `"1.5"` or `"1.6"`; other versions are refused |
 | `dataset_id` | yes | lower-case ASCII, 3–64 chars, unique across the catalogue |
 | `dataset_revision` | yes | revision of this dataset (`"2026-11-27.1"`) |
 | `standard` | yes | standard identity, see below |
@@ -206,6 +206,14 @@ generator's responsibility.
 socket across-corners diameter is `2 * drive_recess_across_flats / sqrt(3)` and is
 **not** a substitute for the across-flats width. The socket bottom is planar in
 this synthetic generator.
+
+### Countersunk dimensions (schema 1.5)
+
+Countersunk heads add `head_junction_diameter`; slotted drives may use
+`drive_slot_width`/`drive_slot_length`; generic cross drives use
+`drive_arm_width`. Existing `drive_recess_width`, `drive_recess_diameter`,
+`drive_recess_across_flats`, `drive_recess_depth` and socket entrance dimensions
+retain their established meanings. Schema 1.6 adds optional drive-profile parameters (`drive_bottom_diameter`, `drive_taper_angle_deg`, `drive_secondary_*`, `drive_lobe_*`); it is additive and 1.2–1.5 remain valid.
 
 ### Hexagonal-nut dimensions (schema 1.4)
 

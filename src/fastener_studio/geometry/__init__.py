@@ -25,6 +25,7 @@ from .errors import (
     UnsupportedThreadRepresentation,
 )
 from .external_body import build_external_body
+from .countersunk_head import CountersunkHeadGeometry, build_countersunk_fastener
 from .hex_nut import HexNutGeometry, build_hex_nut
 from .hex_head import (
     COORDINATE_SYSTEM,
@@ -54,6 +55,7 @@ __all__ = [
     "GeometryError",
     "GeometryOptions",
     "HexHeadGeometry",
+    "CountersunkHeadGeometry",
     "HexNutGeometry",
     "InconsistentGeometryDimension",
     "InvalidGeometry",
@@ -72,6 +74,7 @@ __all__ = [
     "build_diagnostic_box",
     "build_external_body",
     "build_hex_head_fastener",
+    "build_countersunk_fastener",
     "build_hex_nut",
     "build_plain_washer",
     "build_socket_head_fastener",

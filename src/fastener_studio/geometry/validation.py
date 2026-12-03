@@ -908,6 +908,65 @@ def validate_hex_nut_geometry(geometry: Any, resolved: ResolvedFastener) -> dict
     return {"ok": not problems, "problems": problems, "checks": checks, "measured": measured, "metadata": dict(metadata), "tolerances": {"bounding_mm": BOUNDING_TOLERANCE_MM, "slice_mm": SLICE_TOLERANCE_MM}}
 
 
+def validate_countersunk_geometry(geometry: Any, resolved: ResolvedFastener) -> dict[str, Any]:
+    """Validate a countersunk screw from actual B-rep measurements."""
+
+    meta = geometry.metadata; solid = geometry.solid; measured = measure_shape(solid)
+    problems: list[str] = []
+    checks: dict[str, Any] = {"single_valid_solid": measured["solid_count"] == 1 and measured["valid"], "positive_volume": measured["volume_mm3"] > 0}
+    if not checks["single_valid_solid"]:
+        problems.append("expected exactly one valid solid")
+    if not checks["positive_volume"]:
+        problems.append("solid volume is not positive")
+    L = meta["overall_length_mm"]; k = meta["head_height_mm"]; Dk = meta["head_diameter_mm"]; body = meta["body_length_mm"]
+    for name, actual, expected in (("zmin", measured["bbox_mm"]["zmin"], -L), ("zmax", measured["bbox_mm"]["zmax"], 0.0), ("head_diameter_y", measured["size_mm"][1], Dk)):
+        if abs(actual - expected) > BOUNDING_TOLERANCE_MM:
+            problems.append(f"{name}: measured {actual:.9g}, expected {expected:.9g}")
+    if meta["drive_form"] == "slotted":
+        if measured["size_mm"][0] > Dk + BOUNDING_TOLERANCE_MM:
+            problems.append("slotted recess exceeds the head diameter")
+    elif abs(measured["size_mm"][0] - Dk) > BOUNDING_TOLERANCE_MM:
+        problems.append("head diameter X measurement is incorrect")
+    # Actual conical head surface: locate the cone in the head axial range.
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.GeomAbs import GeomAbs_SurfaceType
+    head_cones = []
+    for face in solid.Faces():
+        box = face.BoundingBox()
+        if box.zmax > -meta["rim_height_mm"] + 1e-4 or box.zmin < -k - 1e-4:
+            continue
+        ad = BRepAdaptor_Surface(face.wrapped)
+        if ad.GetType() == GeomAbs_SurfaceType.GeomAbs_Cone:
+            head_cones.append(abs(math.degrees(ad.Cone().SemiAngle())))
+    if not head_cones:
+        problems.append("countersink conical face was not found")
+    else:
+        angle = 2.0 * max(head_cones)
+        if abs(angle - (180.0 - meta["countersink_angle_deg"])) > 0.5:
+            problems.append(f"countersink cone angle: measured {angle:.3f}, expected {180.0 - meta['countersink_angle_deg']:.3f}")
+    depth = meta.get("drive_recess_depth_mm")
+    if depth is None:
+        problems.append("drive recess depth metadata is missing")
+    else:
+        if meta.get("drive_form") == "slotted":
+            # A full-width slot intentionally opens through the head sides, so
+            # there is no closed inner wire at mid-depth. Probe material instead.
+            middle_point = cq.Vector(0.0, 0.0, -depth / 2.0)
+            below_point = cq.Vector(0.0, 0.0, -depth - 0.01)
+            if solid.isInside(middle_point):
+                problems.append("slotted drive recess is missing at mid-depth")
+            if not solid.isInside(below_point):
+                problems.append("slotted drive recess extends below its declared depth")
+        else:
+            mid = inner_section_extents(solid, -depth / 2.0)
+            if mid is None:
+                problems.append("drive recess is missing or obstructed")
+            else:
+                below = inner_section_extents(solid, -depth - 0.01)
+                if below is not None:
+                    problems.append("drive recess extends below its declared depth")
+    return {"ok": not problems, "problems": problems, "checks": checks, "measured": measured, "metadata": dict(meta)}
+
 def validate_step_round_trip(
     solid: Any, path: Path | str
 ) -> dict[str, Any]:
@@ -945,6 +1004,7 @@ __all__ = [
     "slice_extents",
     "validate_external_body",
     "validate_socket_head_geometry",
+    "validate_countersunk_geometry",
     "validate_hex_nut_geometry",
     "validate_washer_geometry",
     "validate_hex_head_geometry",

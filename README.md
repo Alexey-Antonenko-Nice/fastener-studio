@@ -24,6 +24,12 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.4.2 — cylindrical socket-head cap screw generator: implemented (synthetic).** A cylindrical head with an internal regular-hexagonal socket, optional external head chamfers and socket entrance chamfer is supported over synthetic schema-1.3 definitions, reusing the shared body/thread builder. `simplified` and `visual` are supported; `detailed` remains deferred. No ISO 4762/DIN 912 data or conformity is claimed.
 
+**M1.4.7.2 — countersunk transition and STEP solid integrity: implemented (synthetic).** Countersunk heads now use a sharp cone-to-body junction with no under-head toroidal bead, and exports are single manifold solids. The previous fillet semantics were inappropriate for the conical head.
+
+**M1.4.7.1 — countersunk head/drive correction: implemented (synthetic).** Representative heads now use a finite rim, non-reversing junction and explicit tip chamfers; five drives are distinct: slotted, tapered Phillips-style cross, Pozidriv-style dual cross, internal hex and smooth six-lobe hexalobular.
+
+**M1.4.7 — countersunk screw generator: implemented (synthetic).** One generator covers flat countersunk heads with slotted, generic cross-recessed and internal-hex drives, simplified and basic flat-root visual external threads, including-head length, and research seating compatibility. No certified Phillips/Pozidriv or ISO/DIN conformity is claimed.
+
 **M1.4.6.2 — shared metric thread mathematics and refined external visual profile: implemented (synthetic).** A single domain module now defines the fundamental triangle, basic pitch, internal minor and external basic/design minor diameters. The external visual profile is refined to the basic flat-root 60-degree profile; simplified external and internal geometry are unchanged.
 
 **M1.4.6 — hexagonal nut generator: implemented (synthetic).** One generator covers normal (`hex`) and thin (`thin_hex`) nuts with simplified or visual non-helical internal threads, external hex chamfers and bore entrance chamfers. The simplified bore is the basic internal minor diameter; visual internal threads use the basic 60-degree internal profile and are non-functional. Simplified external bolts intentionally interfere with the nominal bore, documenting the representation limitation.

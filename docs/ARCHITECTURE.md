@@ -5,7 +5,7 @@ Web UI → configuration resolver → validated dimensional dataset → geometry
 
 The resolver is the sole authority for supported combinations. The geometry engine receives an explicit resolved specification, not arbitrary user input. Preview and STEP must share that specification and geometry revision.
 
-## Implementation status (M1.1 / M1.1.1 / M1.2 / M1.4.2 / M1.4.4.2 / M1.4.5 / M1.4.6; detailed research closed in M1.4.3)
+## Implementation status (M1.1 / M1.1.1 / M1.2 / M1.4.2 / M1.4.4.2 / M1.4.5 / M1.4.6 / M1.4.7 / M1.4.7.1 / M1.4.7.2; detailed research closed in M1.4.3)
 
 The application foundation and the domain layer are implemented and tested; fastener CAD geometry
 is not. Verified decisions:
@@ -56,7 +56,8 @@ src/fastener_studio/    # importable package (independent of Fin Studio)
   domain/               # classification, standards, dataset, catalogue, resolver, resolved
   cad/                  # protocol.py, client.py, worker.py, concurrency.py
   geometry/             # measure.py, diagnostic.py, external_body.py, hex_head.py,
-                        # socket_head.py, washer.py, hex_nut.py, visual_thread.py,
+                        # socket_head.py, countersunk_head.py, washer.py,
+                        # hex_nut.py, visual_thread.py,
                         # validation.py, options.py
   export/step.py        # STEP export, re-import, equivalence
 frontend/               # static page served by the application
@@ -272,7 +273,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-524 tests: 338 infrastructure and 186 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
+544 tests: 340 infrastructure and 204 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

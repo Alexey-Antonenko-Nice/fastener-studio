@@ -1,0 +1,1163 @@
+{
+  "schema_version": "1.6",
+  "dataset_id": "synth-countersunk-9077",
+  "dataset_revision": "2026-12-03.2",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9077",
+    "part": null,
+    "edition": "2026",
+    "form": null
+  },
+  "category": "headed_fastener",
+  "units": "mm",
+  "variants": [
+    {
+      "head": "countersunk",
+      "drive": "slotted"
+    },
+    {
+      "head": "countersunk",
+      "drive": "phillips"
+    },
+    {
+      "head": "countersunk",
+      "drive": "pozidriv"
+    },
+    {
+      "head": "countersunk",
+      "drive": "internal_hex"
+    },
+    {
+      "head": "countersunk",
+      "drive": "hexalobular"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "3",
+      "pitch": "0.5",
+      "dimensions": {
+        "head_diameter": {
+          "nominal": "6.5"
+        },
+        "head_height": {
+          "nominal": "2.2"
+        },
+        "countersink_angle_deg": {
+          "nominal": "90"
+        },
+        "head_junction_diameter": {
+          "nominal": "3"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.4"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "drive_recess_width": {
+              "nominal": "1.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.0"
+            },
+            "drive_slot_width": {
+              "nominal": "1.0"
+            },
+            "drive_slot_length": {
+              "nominal": "6.8"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "phillips"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "4.5"
+            },
+            "drive_arm_width": {
+              "nominal": "1.2"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.0"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "2.8"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "pozidriv"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "4.5"
+            },
+            "drive_arm_width": {
+              "nominal": "1.2"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.0"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "2.8"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            },
+            "drive_secondary_width": {
+              "nominal": "0.5"
+            },
+            "drive_secondary_depth": {
+              "nominal": "0.4"
+            },
+            "drive_secondary_span": {
+              "nominal": "4.0"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "2.5"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.2"
+            },
+            "socket_entrance_chamfer_diameter": {
+              "nominal": "3.0"
+            },
+            "socket_entrance_chamfer_depth": {
+              "nominal": "0.3"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "hexalobular"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "2.4"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.2"
+            },
+            "drive_lobe_major_diameter": {
+              "nominal": "3.2"
+            },
+            "drive_lobe_minor_diameter": {
+              "nominal": "2.4"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "13"
+        }
+      ]
+    },
+    {
+      "diameter": "4",
+      "pitch": "0.7",
+      "dimensions": {
+        "head_diameter": {
+          "nominal": "8.0"
+        },
+        "head_height": {
+          "nominal": "2.8"
+        },
+        "countersink_angle_deg": {
+          "nominal": "90"
+        },
+        "head_junction_diameter": {
+          "nominal": "4"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.5"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "drive_recess_width": {
+              "nominal": "1.2"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.2"
+            },
+            "drive_slot_width": {
+              "nominal": "1.2"
+            },
+            "drive_slot_length": {
+              "nominal": "8.4"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "phillips"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "5.5"
+            },
+            "drive_arm_width": {
+              "nominal": "1.4"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.2"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "3.2"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "pozidriv"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "5.5"
+            },
+            "drive_arm_width": {
+              "nominal": "1.4"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.2"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "3.2"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            },
+            "drive_secondary_width": {
+              "nominal": "0.6"
+            },
+            "drive_secondary_depth": {
+              "nominal": "0.5"
+            },
+            "drive_secondary_span": {
+              "nominal": "5.0"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "3.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.5"
+            },
+            "socket_entrance_chamfer_diameter": {
+              "nominal": "3.6"
+            },
+            "socket_entrance_chamfer_depth": {
+              "nominal": "0.3"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "hexalobular"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "3.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.5"
+            },
+            "drive_lobe_major_diameter": {
+              "nominal": "4.0"
+            },
+            "drive_lobe_minor_diameter": {
+              "nominal": "3.0"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "13"
+        }
+      ]
+    },
+    {
+      "diameter": "5",
+      "pitch": "0.8",
+      "dimensions": {
+        "head_diameter": {
+          "nominal": "9.5"
+        },
+        "head_height": {
+          "nominal": "3.4"
+        },
+        "countersink_angle_deg": {
+          "nominal": "90"
+        },
+        "head_junction_diameter": {
+          "nominal": "5"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.6"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "drive_recess_width": {
+              "nominal": "1.4"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.4"
+            },
+            "drive_slot_width": {
+              "nominal": "1.4"
+            },
+            "drive_slot_length": {
+              "nominal": "10.0"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "phillips"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "6.5"
+            },
+            "drive_arm_width": {
+              "nominal": "1.6"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.4"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "3.8"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "pozidriv"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "6.5"
+            },
+            "drive_arm_width": {
+              "nominal": "1.6"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.4"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "3.8"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            },
+            "drive_secondary_width": {
+              "nominal": "0.7"
+            },
+            "drive_secondary_depth": {
+              "nominal": "0.5"
+            },
+            "drive_secondary_span": {
+              "nominal": "5.8"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "3.5"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.8"
+            },
+            "socket_entrance_chamfer_diameter": {
+              "nominal": "4.2"
+            },
+            "socket_entrance_chamfer_depth": {
+              "nominal": "0.3"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "hexalobular"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "3.4"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.8"
+            },
+            "drive_lobe_major_diameter": {
+              "nominal": "4.5"
+            },
+            "drive_lobe_minor_diameter": {
+              "nominal": "3.4"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "13"
+        }
+      ]
+    },
+    {
+      "diameter": "6",
+      "pitch": "1.0",
+      "dimensions": {
+        "head_diameter": {
+          "nominal": "12.0"
+        },
+        "head_height": {
+          "nominal": "4.2"
+        },
+        "countersink_angle_deg": {
+          "nominal": "90"
+        },
+        "head_junction_diameter": {
+          "nominal": "6"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.7"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "drive_recess_width": {
+              "nominal": "1.6"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.8"
+            },
+            "drive_slot_width": {
+              "nominal": "1.6"
+            },
+            "drive_slot_length": {
+              "nominal": "12.8"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "phillips"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "8.0"
+            },
+            "drive_arm_width": {
+              "nominal": "1.8"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.8"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "4.5"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "pozidriv"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "8.0"
+            },
+            "drive_arm_width": {
+              "nominal": "1.8"
+            },
+            "drive_recess_depth": {
+              "nominal": "1.8"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "4.5"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            },
+            "drive_secondary_width": {
+              "nominal": "0.8"
+            },
+            "drive_secondary_depth": {
+              "nominal": "0.6"
+            },
+            "drive_secondary_span": {
+              "nominal": "7.0"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "4.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.2"
+            },
+            "socket_entrance_chamfer_diameter": {
+              "nominal": "4.8"
+            },
+            "socket_entrance_chamfer_depth": {
+              "nominal": "0.4"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "hexalobular"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "4.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.2"
+            },
+            "drive_lobe_major_diameter": {
+              "nominal": "5.0"
+            },
+            "drive_lobe_minor_diameter": {
+              "nominal": "4.0"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "13"
+        }
+      ]
+    },
+    {
+      "diameter": "8",
+      "pitch": "1.25",
+      "dimensions": {
+        "head_diameter": {
+          "nominal": "16.0"
+        },
+        "head_height": {
+          "nominal": "5.2"
+        },
+        "countersink_angle_deg": {
+          "nominal": "90"
+        },
+        "head_junction_diameter": {
+          "nominal": "8"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.8"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "drive_recess_width": {
+              "nominal": "2.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.2"
+            },
+            "drive_slot_width": {
+              "nominal": "2.0"
+            },
+            "drive_slot_length": {
+              "nominal": "16.8"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "phillips"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "10.5"
+            },
+            "drive_arm_width": {
+              "nominal": "2.2"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.2"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "5.5"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "pozidriv"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "10.5"
+            },
+            "drive_arm_width": {
+              "nominal": "2.2"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.2"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "5.5"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            },
+            "drive_secondary_width": {
+              "nominal": "1.0"
+            },
+            "drive_secondary_depth": {
+              "nominal": "0.8"
+            },
+            "drive_secondary_span": {
+              "nominal": "9.0"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "5.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.8"
+            },
+            "socket_entrance_chamfer_diameter": {
+              "nominal": "6.0"
+            },
+            "socket_entrance_chamfer_depth": {
+              "nominal": "0.4"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "hexalobular"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "5.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.8"
+            },
+            "drive_lobe_major_diameter": {
+              "nominal": "6.5"
+            },
+            "drive_lobe_minor_diameter": {
+              "nominal": "5.0"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "40",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "26"
+        }
+      ]
+    },
+    {
+      "diameter": "10",
+      "pitch": "1.5",
+      "dimensions": {
+        "head_diameter": {
+          "nominal": "20.0"
+        },
+        "head_height": {
+          "nominal": "6.5"
+        },
+        "countersink_angle_deg": {
+          "nominal": "90"
+        },
+        "head_junction_diameter": {
+          "nominal": "10"
+        },
+        "end_chamfer_length": {
+          "nominal": "1.0"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "drive_recess_width": {
+              "nominal": "2.4"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.6"
+            },
+            "drive_slot_width": {
+              "nominal": "2.4"
+            },
+            "drive_slot_length": {
+              "nominal": "21.0"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "phillips"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "13.0"
+            },
+            "drive_arm_width": {
+              "nominal": "2.6"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.6"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "7.0"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "pozidriv"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "13.0"
+            },
+            "drive_arm_width": {
+              "nominal": "2.6"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.6"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "7.0"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            },
+            "drive_secondary_width": {
+              "nominal": "1.2"
+            },
+            "drive_secondary_depth": {
+              "nominal": "0.9"
+            },
+            "drive_secondary_span": {
+              "nominal": "11.0"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "6.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "3.0"
+            },
+            "socket_entrance_chamfer_diameter": {
+              "nominal": "7.2"
+            },
+            "socket_entrance_chamfer_depth": {
+              "nominal": "0.5"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "hexalobular"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "6.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "3.0"
+            },
+            "drive_lobe_major_diameter": {
+              "nominal": "8.0"
+            },
+            "drive_lobe_minor_diameter": {
+              "nominal": "6.0"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "40",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "26"
+        }
+      ]
+    },
+    {
+      "diameter": "10.0",
+      "pitch": "1.25",
+      "dimensions": {
+        "head_diameter": {
+          "nominal": "20.0"
+        },
+        "head_height": {
+          "nominal": "6.5"
+        },
+        "countersink_angle_deg": {
+          "nominal": "90"
+        },
+        "head_junction_diameter": {
+          "nominal": "10.0"
+        },
+        "end_chamfer_length": {
+          "nominal": "1.0"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "drive_recess_width": {
+              "nominal": "2.4"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.6"
+            },
+            "drive_slot_width": {
+              "nominal": "2.4"
+            },
+            "drive_slot_length": {
+              "nominal": "21.0"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "phillips"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "13.0"
+            },
+            "drive_arm_width": {
+              "nominal": "2.6"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.6"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "7.0"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "pozidriv"
+          },
+          "dimensions": {
+            "drive_recess_diameter": {
+              "nominal": "13.0"
+            },
+            "drive_arm_width": {
+              "nominal": "2.6"
+            },
+            "drive_recess_depth": {
+              "nominal": "2.6"
+            },
+            "drive_bottom_diameter": {
+              "nominal": "7.0"
+            },
+            "drive_taper_angle_deg": {
+              "nominal": "20"
+            },
+            "drive_secondary_width": {
+              "nominal": "1.2"
+            },
+            "drive_secondary_depth": {
+              "nominal": "0.9"
+            },
+            "drive_secondary_span": {
+              "nominal": "11.0"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "6.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "3.0"
+            },
+            "socket_entrance_chamfer_diameter": {
+              "nominal": "7.2"
+            },
+            "socket_entrance_chamfer_depth": {
+              "nominal": "0.5"
+            }
+          }
+        },
+        {
+          "variant": {
+            "head": "countersunk",
+            "drive": "hexalobular"
+          },
+          "dimensions": {
+            "drive_recess_across_flats": {
+              "nominal": "6.0"
+            },
+            "drive_recess_depth": {
+              "nominal": "3.0"
+            },
+            "drive_lobe_major_diameter": {
+              "nominal": "8.0"
+            },
+            "drive_lobe_minor_diameter": {
+              "nominal": "6.0"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "40",
+          "thread_coverage": [
+            "full",
+            "partial"
+          ],
+          "threaded_length": "26"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-countersunk-fixture",
+      "description": "Artificial countersunk screw dimensions; no ISO/DIN data or conformity.",
+      "location": "tests/fixtures/datasets/synth-countersunk-9077.json"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only"
+    },
+    "notes": [
+      "All dimensions are invented.",
+      "Five drive families are synthetic approximations.",
+      "Not for production."
+    ]
+  },
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6g"
+  },
+  "rules": {
+    "length_reference": "including_head",
+    "thread_coverage": [
+      "full",
+      "partial"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  }
+}

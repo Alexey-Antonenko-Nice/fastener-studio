@@ -128,6 +128,7 @@ def test_available_standards_are_deterministically_ordered() -> None:
         "SYNTH 9050:2022",
         "SYNTH 9060:2026",
         "SYNTH 9070:2026",
+        "SYNTH 9077:2026",
     ]
 
 

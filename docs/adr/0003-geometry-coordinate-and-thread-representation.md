@@ -142,6 +142,18 @@ flanks `5P/16` and depth `5H/8`; the internal profile remains crest `P/4`, root
 `P/8`, flanks `5P/16` and depth `5H/8`. The rounded external design-root
 candidate is retained as a mathematical research option but is not the default.
 
+### 9. Countersunk extension
+
+Flat countersunk screws use the upper mounting plane as origin, `Z=0`; the tip is
+at `Z=-L`, the head extends to `Z=-k`, and nominal length includes the head. The
+below-head body length is `L-k`, so the shared body is built in its local frame
+and translated to the junction. Slotted, tapered Phillips-style, Pozidriv-style, internal-hex and
+hexalobular drives are separate drive features on the same head generator. The
+Pozidriv and hexalobular constructions are documented synthetic approximations.
+Countersunk heads use a sharp cone/body junction; generic under-head transition
+arcs are rejected because they create an annular bead on the conical envelope. No certified
+Phillips/Pozidriv geometry or ISO/DIN conformity is claimed.
+
 ## Consequences
 
 - Callers get one insertion frame for every future family; countersunk heads will

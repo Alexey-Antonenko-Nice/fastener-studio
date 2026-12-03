@@ -53,8 +53,8 @@ from .errors import DatasetValidationError
 from .standards import StandardIdentity, StandardIdentityError
 from .units import QuantityError, parse_angle_mdeg, parse_length_um
 
-SCHEMA_VERSION = "1.4"
-SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.2", "1.3", "1.4"})
+SCHEMA_VERSION = "1.6"
+SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.2", "1.3", "1.4", "1.5", "1.6"})
 
 VERIFICATION_STATUSES = frozenset({"synthetic", "unverified", "verified"})
 REUSE_STATUSES = frozenset({"internal_only", "restricted", "permitted"})
@@ -117,6 +117,26 @@ NUT_GEOMETRY_DIMENSION_KEYS = frozenset(
     }
 )
 
+COUNTERSUNK_GEOMETRY_DIMENSION_KEYS = frozenset(
+    {
+        "head_junction_diameter",
+        "head_rim_height",
+        "head_top_chamfer",
+        "drive_slot_width",
+        "drive_slot_length",
+        "drive_arm_width",
+        "drive_bottom_diameter",
+        "drive_taper_angle_deg",
+        "drive_secondary_width",
+        "drive_secondary_depth",
+        "drive_secondary_span",
+        "drive_lobe_major_diameter",
+        "drive_lobe_minor_diameter",
+        "socket_entrance_chamfer_diameter",
+        "socket_entrance_chamfer_depth",
+    }
+)
+
 SOCKET_GEOMETRY_DIMENSION_KEYS = frozenset(
     {
         "head_top_chamfer_radial",
@@ -175,6 +195,19 @@ ALL_DIMENSION_KEYS = frozenset(
         "end_chamfer_length",
         "end_chamfer_angle_deg",
         "drive_recess_across_flats",
+        "drive_slot_width",
+        "drive_slot_length",
+        "drive_arm_width",
+        "drive_bottom_diameter",
+        "drive_taper_angle_deg",
+        "drive_secondary_width",
+        "drive_secondary_depth",
+        "drive_secondary_span",
+        "drive_lobe_major_diameter",
+        "drive_lobe_minor_diameter",
+        "head_junction_diameter",
+        "head_rim_height",
+        "head_top_chamfer",
         "drive_recess_width",
         "drive_recess_diameter",
         "drive_recess_depth",
@@ -233,6 +266,7 @@ def allowed_dimension_keys(category: ComponentCategory, variant: "Variant") -> f
                 keys |= set(SOCKET_GEOMETRY_DIMENSION_KEYS)
         if variant.head in COUNTERSUNK_HEADS:
             keys.add("countersink_angle_deg")
+            keys |= set(COUNTERSUNK_GEOMETRY_DIMENSION_KEYS)
         keys |= DRIVE_RECESS_KEYS[variant.drive]
         return frozenset(keys)
     if category is ComponentCategory.SET_SCREW:

@@ -165,8 +165,7 @@ diameter and the dataset-provided threaded length (never a generic formula). Red
 enlarged shanks are supported within the head/bearing envelope. Simplified solids may be identical
 when the shank diameter equals the thread diameter; coverage semantics are recorded in metadata.
 
-Visual grooves use a truncated 60-degree included flank profile derived from the actual pitch:
-crest 0.15P, flank 0.35P, root 0.15P, depth ~0.606P. They are placed only in the nominal threaded
+Visual grooves use the shared basic metric flat-root profile: crest P/8, flanks 5P/16, root P/4, depth 5H/8, root d1, crest d. They are placed only in the nominal threaded
 region, outside the end chamfer and under-head fillet. A single revolved wire contains all grooves;
 the head is a second revolved profile intersected with the deterministic hex prism. No per-groove
 Boolean cut is used. A measured 400-groove budget raises a structured error beyond that count.
@@ -273,7 +272,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-506 tests: 322 infrastructure and 184 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, washer, nut and schema tests were added. Infrastructure tests cover the factory,
+524 tests: 338 infrastructure and 186 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

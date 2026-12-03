@@ -70,8 +70,9 @@ bearing face/head width (and transition envelope when declared). A standard's
 equal-diameter rule, if any, belongs in its verified dataset, not in the generator.
 
 The visual representation adds concentric, non-helical annular grooves derived
-only from the resolved pitch: crest 0.15P, flank 0.35P, root 0.15P and a 60-degree
-included flank angle, giving a depth of about 0.606P. It is a visual convention, not
+only from the resolved pitch: crest P/8, flanks 5P/16, root P/4, a 60-degree
+included flank angle and depth 5H/8, with root d1. The shared metric-thread
+module owns these relationships. It is a visual convention, not
 functional thread geometry; no tolerance or engagement claim is made. Grooves are
 placed only in the nominal threaded region, outside the end chamfer and under-head
 fillet. A measured 400-groove budget protects the CAD path and fails explicitly;
@@ -130,6 +131,16 @@ profiles using crest width `P/4`, root width `P/8`, flanks `5P/16`, radial depth
 `5H/8`, internal crest `D1` and root `D`. Optional external nut chamfers and bore entrance
 chamfers are explicit schema-1.4 dimensions. No functional engagement,
 manufacturing tolerance or ISO/DIN conformity is claimed.
+
+### 8. Shared metric-thread mathematics
+
+A domain-only module defines the fundamental triangle and the basic pitch,
+internal minor, external basic minor and external design minor diameters. It
+does not access catalogues or construct geometry. The selected external visual
+profile is the basic flat-root 60-degree profile with crest `P/8`, root `P/4`,
+flanks `5P/16` and depth `5H/8`; the internal profile remains crest `P/4`, root
+`P/8`, flanks `5P/16` and depth `5H/8`. The rounded external design-root
+candidate is retained as a mathematical research option but is not the default.
 
 ## Consequences
 

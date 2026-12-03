@@ -13,6 +13,7 @@ from typing import Any, Mapping
 import cadquery as cq
 
 from ..domain.classification import ComponentCategory, NutGeometry, ThreadDirection
+from ..domain.metric_thread import internal_basic_profile, metric_thread_dimensions
 from ..domain.resolved import ResolvedFastener
 from .errors import (
     CadKernelFailure,
@@ -104,11 +105,12 @@ def _bore_profile(diameter_mm: float, minor_mm: float, pitch_mm: float, height_m
     if plan is None:
         r = minor_mm / 2.0
         return [(0.0, -UNION_OVERLAP_MM), (r, -UNION_OVERLAP_MM), (r, height_mm + UNION_OVERLAP_MM), (0.0, height_mm + UNION_OVERLAP_MM)]
-    r_crest = minor_mm / 2.0
-    r_root = diameter_mm / 2.0
-    crest = pitch_mm / 4.0
-    root = pitch_mm / 8.0
-    flank = 5.0 * pitch_mm / 16.0
+    profile = internal_basic_profile(diameter_mm, pitch_mm)
+    r_crest = profile.crest_diameter_mm / 2.0
+    r_root = profile.root_diameter_mm / 2.0
+    crest = profile.crest_width_mm
+    root = profile.root_width_mm
+    flank = profile.flank_axial_mm
     points = [(0.0, -UNION_OVERLAP_MM), (r_crest, -UNION_OVERLAP_MM), (r_crest, start_mm)]
     base = start_mm
     for _ in range(plan.groove_count):
@@ -187,6 +189,7 @@ def build_hex_nut(resolved: ResolvedFastener, options: GeometryOptions | None = 
     p = micrometres_to_millimetres(resolved.thread.pitch_um)
     h_basic = math.sqrt(3.0) * p / 2.0
     d1 = d - 5.0 * h_basic / 4.0
+    metric = metric_thread_dimensions(d, p)
     s = _length(resolved, "width_across_flats")
     m = _length(resolved, "nut_height")
     assert s is not None and m is not None
@@ -237,7 +240,7 @@ def build_hex_nut(resolved: ResolvedFastener, options: GeometryOptions | None = 
         "generator": "hex_nut", "units": "mm", "coordinate_system": dict(COORDINATE_SYSTEM), "hex_orientation_deg": HEX_VERTEX_START_DEG,
         "nut_form": "thin" if resolved.variant.nut_geometry == NutGeometry.THIN_HEX.value else "normal",
         "nut_height_mm": m, "width_across_flats_mm": s, "ideal_corner_diameter_mm": 2 * s / math.sqrt(3.0),
-        "ideal_corner_diameter_basis": "regular_hexagon_from_width_across_flats", "nominal_major_diameter_mm": d, "basic_internal_minor_diameter_mm": d1, "pitch_mm": p,
+        "ideal_corner_diameter_basis": "regular_hexagon_from_width_across_flats", "nominal_major_diameter_mm": d, "basic_pitch_diameter_mm": metric.basic_pitch_diameter_mm, "basic_internal_minor_diameter_mm": d1, "external_design_minor_diameter_mm": metric.external_design_minor_diameter_mm, "pitch_mm": p,
         "thread_representation": options.thread_representation.value, "requested_thread_representation": options.thread_representation.value,
         "actual_thread_representation": options.thread_representation.value,
         "thread_envelope": "internal_basic_minor_diameter_bore" if plan is None else "internal_visual_annular_grooves", "non_helical": True, "functional_thread": False,

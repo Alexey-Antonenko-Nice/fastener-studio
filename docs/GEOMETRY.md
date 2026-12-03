@@ -32,6 +32,24 @@ The final solid is never centred and never translated away from the insertion
 origin. `from_bearing_face` is the only accepted length reference in this
 milestone.
 
+## Shared metric-thread mathematics
+
+`domain/metric_thread.py` is independent of CadQuery, OCP, catalogues and
+component families. For explicit nominal diameter `d` and pitch `P` it defines:
+
+```text
+H  = sqrt(3) P / 2
+d2 = D2 = d - 3H/4              basic pitch diameter
+D1 = d1 = d - 5H/4             internal / external basic minor
+d3 = d - 17H/12                external design-profile minor
+```
+
+The internal basic visual profile uses crest `P/4`, root `P/8`, flanks `5P/16`,
+depth `5H/8`, crest `D1`, root `d`. The selected external visual profile uses
+crest `P/8`, root `P/4`, flanks `5P/16`, depth `5H/8`, crest `d`, root `d1`.
+Both axial-width sets sum to one pitch. These are synthetic engineering
+relationships, not a production tolerance dataset or conformity claim.
+
 ## Thread representations
 
 `ThreadRepresentation` has three stable identifiers:
@@ -58,29 +76,37 @@ Visual threads are **concentric annular grooves** revolved with the body. They a
 a lightweight visual convention, not ISO/DIN thread geometry, and carry no thread
 tolerance, fit or engagement semantics.
 
-The axial profile repeats once per actual resolved pitch:
+The selected external profile is the **basic flat-root 60-degree profile**, derived
+from the shared metric-thread module. The axial profile repeats once per actual
+resolved pitch:
 
 ```text
-crest 0.15 P  ->  flank 0.35 P  ->  root 0.15 P  ->  flank 0.35 P
+crest P/8 -> flank 5P/16 -> root P/4 -> flank 5P/16
 ```
 
-With a 60 deg included flank angle, each flank rises by
-`h = 0.35 P / tan(30 deg)`, so the visual groove depth is `~ 0.606 P` and the root
-diameter is `d - 2h`. The crest and root flats are deliberately wide enough to
-avoid knife edges and zero-width roots. There are no independent depth/width knobs
-that could contradict one another: all parameters are derived from the resolved
-diameter and pitch.
+The widths sum to one pitch. The radial depth is `5H/8`, where
+`H = sqrt(3) P / 2`; the crest diameter is the nominal major diameter `d`, and the
+root diameter is the external basic-profile minor diameter `d1 = d - 5H/4`.
+There are no independent depth/width knobs.
 
 | Parameter | Value |
 |---|---|
 | Pitch | resolved `thread.pitch` |
-| Included flank angle | 60 deg (visual convention) |
-| Crest width | 0.15 P |
-| Root width | 0.15 P |
-| Each flank, axially | 0.35 P |
-| Depth | 0.35 P / tan(30 deg) ~ 0.606 P |
-| Root diameter | `d - 2 · depth`; must be positive |
+| Included flank angle | 60 deg |
+| Crest width | P/8 |
+| Root width | P/4 |
+| Each flank, axially | 5P/16 |
+| Depth | 5H/8 |
+| Root diameter | external basic minor `d1` |
 | Crest diameter | nominal major diameter `d` |
+| External design minor | `d3 = d - 17H/12` (metadata only; Alternative B deferred) |
+
+The flat-root profile is mathematically complementary to the accepted internal
+basic profile in axial width and radial endpoints, subject to phase. It was
+selected over the rounded design-root alternative because it is lightweight,
+single-revolved-profile, and independently measurable without arc tangency
+approximation. The rounded-root candidate is retained as a mathematical research
+function; it is not the default visual geometry.
 
 ## Reusable external body
 
@@ -242,7 +268,7 @@ Visual grooves occupy only the nominal threaded region:
 
 The first groove begins after a crest flat at the region start. Groove centers are
 `P/2`-independent: the first root center is
-`region_start + 0.15P + 0.35P + 0.075P` and subsequent roots are one pitch apart.
+`region_start + P/8 + 5P/16 + P/8 = region_start + 0.5625P` and subsequent roots are one pitch apart.
 Any remaining region length is a final crest flat. If that tail would be shorter
 than 2% of a pitch and at least two grooves exist, one period is merged into the
 tail so a sliver crest is not created. The adjustment is deterministic and

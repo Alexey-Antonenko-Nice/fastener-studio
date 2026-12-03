@@ -22,6 +22,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from ..domain.metric_thread import external_basic_profile
 from .errors import (
     InconsistentGeometryDimension,
     VisualThreadComplexityExceeded,
@@ -30,16 +31,14 @@ from .errors import (
 
 #: Included angle between the two flanks of the visual V.
 VISUAL_INCLUDED_FLANK_ANGLE_DEG = 60.0
-#: Fraction of the pitch occupied by the crest flat.
-VISUAL_CREST_WIDTH_RATIO = 0.15
-#: Fraction of the pitch occupied by the root flat.
-VISUAL_ROOT_WIDTH_RATIO = 0.15
-#: Fraction of the pitch occupied by each flank, measured axially.
-VISUAL_FLANK_AXIAL_RATIO = 0.35
-#: Axial flank rise ratio: depth = flank_axial / tan(half included angle).
-VISUAL_DEPTH_RATIO = VISUAL_FLANK_AXIAL_RATIO / math.tan(
-    math.radians(VISUAL_INCLUDED_FLANK_ANGLE_DEG / 2.0)
-)
+#: The external visual profile now derives from the shared basic metric profile:
+#: crest P/8, root P/4, each flank 5P/16, radial depth 5H/8, root d1.
+#: Kept as named constants for metadata/backward-compatible imports.
+VISUAL_CREST_WIDTH_RATIO = 1.0 / 8.0
+VISUAL_ROOT_WIDTH_RATIO = 1.0 / 4.0
+VISUAL_FLANK_AXIAL_RATIO = 5.0 / 16.0
+VISUAL_DEPTH_RATIO = 5.0 * math.sqrt(3.0) / 16.0
+
 #: A remaining crest shorter than this fraction of a pitch is merged into the
 #: previous period by reducing the groove count by one (documented phase policy).
 MIN_VISUAL_TAIL_RATIO = 0.02
@@ -68,7 +67,7 @@ class VisualThreadParameters:
 def visual_thread_parameters(
     diameter_mm: float, pitch_mm: float
 ) -> VisualThreadParameters:
-    """Derive the visual groove parameters from the resolved diameter and pitch."""
+    """Derive the selected external basic flat-root visual profile."""
 
     if diameter_mm <= 0 or pitch_mm <= 0:
         raise InconsistentGeometryDimension(
@@ -76,26 +75,32 @@ def visual_thread_parameters(
             field="thread.pitch",
             details={"diameter_mm": diameter_mm, "pitch_mm": pitch_mm},
         )
-    depth = pitch_mm * VISUAL_DEPTH_RATIO
-    root_diameter = diameter_mm - 2.0 * depth
-    if root_diameter <= 0:
+    try:
+        profile = external_basic_profile(diameter_mm, pitch_mm)
+    except ValueError as exc:
+        raise InconsistentGeometryDimension(
+            "The visual profile requires positive ordered thread diameters.",
+            field="thread.pitch",
+            details={"diameter_mm": diameter_mm, "pitch_mm": pitch_mm},
+        ) from exc
+    if profile.root_diameter_mm <= 0:
         raise InconsistentGeometryDimension(
             "The visual groove depth would make the thread root non-positive.",
             field="thread.pitch",
             details={
                 "pitch_mm": pitch_mm,
                 "diameter_mm": diameter_mm,
-                "depth_mm": depth,
-                "root_diameter_mm": root_diameter,
+                "depth_mm": profile.radial_depth_mm,
+                "root_diameter_mm": profile.root_diameter_mm,
             },
         )
     return VisualThreadParameters(
         pitch_mm=pitch_mm,
-        depth_mm=depth,
-        root_diameter_mm=root_diameter,
-        crest_width_mm=pitch_mm * VISUAL_CREST_WIDTH_RATIO,
-        root_width_mm=pitch_mm * VISUAL_ROOT_WIDTH_RATIO,
-        flank_axial_mm=pitch_mm * VISUAL_FLANK_AXIAL_RATIO,
+        depth_mm=profile.radial_depth_mm,
+        root_diameter_mm=profile.root_diameter_mm,
+        crest_width_mm=profile.crest_width_mm,
+        root_width_mm=profile.root_width_mm,
+        flank_axial_mm=profile.flank_axial_mm,
     )
 
 

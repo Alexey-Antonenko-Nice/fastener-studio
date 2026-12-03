@@ -27,6 +27,7 @@ from ..domain.classification import (
     ThreadCoverage,
     ThreadDirection,
 )
+from ..domain.metric_thread import metric_thread_dimensions
 from ..domain.resolved import ResolvedFastener
 from .external_body import (
     build_external_body,
@@ -657,6 +658,12 @@ def build_hex_head_fastener(
         "end_chamfer_length_mm": end_chamfer_length_mm,
         "end_chamfer_angle_deg": end_chamfer_angle_deg,
         "tip_diameter_mm": tip_diameter_mm,
+        "fundamental_height_mm": metric_thread_dimensions(diameter_mm, pitch_mm).fundamental_height_mm,
+        "basic_pitch_diameter_mm": metric_thread_dimensions(diameter_mm, pitch_mm).basic_pitch_diameter_mm,
+        "internal_minor_diameter_mm": metric_thread_dimensions(diameter_mm, pitch_mm).internal_minor_diameter_mm,
+        "external_basic_minor_diameter_mm": metric_thread_dimensions(diameter_mm, pitch_mm).external_basic_minor_diameter_mm,
+        "external_design_minor_diameter_mm": metric_thread_dimensions(diameter_mm, pitch_mm).external_design_minor_diameter_mm,
+        "visual_profile_policy": "basic_external_flat_root_60deg" if visual_plan is not None else None,
         "visual_groove_count": (
             visual_plan.groove_count if visual_plan is not None else None
         ),

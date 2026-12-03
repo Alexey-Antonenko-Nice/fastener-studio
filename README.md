@@ -24,6 +24,8 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.4.2 — cylindrical socket-head cap screw generator: implemented (synthetic).** A cylindrical head with an internal regular-hexagonal socket, optional external head chamfers and socket entrance chamfer is supported over synthetic schema-1.3 definitions, reusing the shared body/thread builder. `simplified` and `visual` are supported; `detailed` remains deferred. No ISO 4762/DIN 912 data or conformity is claimed.
 
+**M1.4.6.2 — shared metric thread mathematics and refined external visual profile: implemented (synthetic).** A single domain module now defines the fundamental triangle, basic pitch, internal minor and external basic/design minor diameters. The external visual profile is refined to the basic flat-root 60-degree profile; simplified external and internal geometry are unchanged.
+
 **M1.4.6 — hexagonal nut generator: implemented (synthetic).** One generator covers normal (`hex`) and thin (`thin_hex`) nuts with simplified or visual non-helical internal threads, external hex chamfers and bore entrance chamfers. The simplified bore is the basic internal minor diameter; visual internal threads use the basic 60-degree internal profile and are non-functional. Simplified external bolts intentionally interfere with the nominal bore, documenting the representation limitation.
 
 **M1.4.5 — plain washer generator: implemented (synthetic).** One shared generator covers normal-series (`flat`) and large-series (`large_flat`) plain washers over existing schema dimensions, with an open concentric bore, exact thickness, analytical volume validation and STEP round-trip. Spring, split, toothed and other specialized washers remain unsupported.

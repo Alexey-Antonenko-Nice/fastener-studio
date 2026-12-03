@@ -25,6 +25,7 @@ from ..domain.classification import (
     ThreadCoverage,
     ThreadDirection,
 )
+from ..domain.metric_thread import metric_thread_dimensions
 from ..domain.resolved import ResolvedFastener
 from .errors import (
     CadKernelFailure,
@@ -616,6 +617,12 @@ def _metadata(**kwargs: Any) -> dict[str, Any]:
         "end_chamfer_length_mm": kwargs["end_length_mm"],
         "end_chamfer_angle_deg": kwargs["end_angle_deg"],
         "tip_diameter_mm": kwargs["tip_diameter_mm"],
+        "fundamental_height_mm": metric_thread_dimensions(kwargs["diameter_mm"], kwargs["pitch_mm"]).fundamental_height_mm,
+        "basic_pitch_diameter_mm": metric_thread_dimensions(kwargs["diameter_mm"], kwargs["pitch_mm"]).basic_pitch_diameter_mm,
+        "internal_minor_diameter_mm": metric_thread_dimensions(kwargs["diameter_mm"], kwargs["pitch_mm"]).internal_minor_diameter_mm,
+        "external_basic_minor_diameter_mm": metric_thread_dimensions(kwargs["diameter_mm"], kwargs["pitch_mm"]).external_basic_minor_diameter_mm,
+        "external_design_minor_diameter_mm": metric_thread_dimensions(kwargs["diameter_mm"], kwargs["pitch_mm"]).external_design_minor_diameter_mm,
+        "visual_profile_policy": "basic_external_flat_root_60deg" if visual_plan is not None else None,
         "visual_groove_count": visual_plan.groove_count if visual_plan is not None else None,
         "visual_groove_pitch_mm": kwargs["pitch_mm"] if visual_plan is not None else None,
         "visual_crest_diameter_mm": kwargs["diameter_mm"] if visual_plan is not None else None,

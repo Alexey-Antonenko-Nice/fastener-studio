@@ -46,7 +46,7 @@ pytestmark = pytest.mark.cad
 MM = parse_length_um
 VISUAL = GeometryOptions(thread_representation=ThreadRepresentation.VISUAL)
 SIMPLIFIED = GeometryOptions()
-EXPECTED_VISUAL_DEPTH_RATIO = 0.35 / math.tan(math.radians(30.0))
+EXPECTED_VISUAL_DEPTH_RATIO = 5.0 * math.sqrt(3.0) / 16.0
 
 
 @pytest.fixture(scope="module")
@@ -126,9 +126,9 @@ def test_visual_profile_parameters_follow_the_pitch() -> None:
     parameters = visual_thread_parameters(6.0, 1.0)
     assert parameters.depth_mm == pytest.approx(EXPECTED_VISUAL_DEPTH_RATIO)
     assert parameters.root_diameter_mm == pytest.approx(6.0 - 2 * EXPECTED_VISUAL_DEPTH_RATIO)
-    assert parameters.crest_width_mm == pytest.approx(0.15)
-    assert parameters.root_width_mm == pytest.approx(0.15)
-    assert parameters.flank_axial_mm == pytest.approx(0.35)
+    assert parameters.crest_width_mm == pytest.approx(0.125)
+    assert parameters.root_width_mm == pytest.approx(0.25)
+    assert parameters.flank_axial_mm == pytest.approx(0.3125)
     assert parameters.included_flank_angle_deg == 60.0
 
     finer = visual_thread_parameters(6.0, 0.75)
@@ -156,8 +156,8 @@ def test_visual_metadata_and_groove_count(catalogue) -> None:
     )
     assert metadata["visual_region_start_mm"] == pytest.approx(-29.2)
     assert metadata["visual_region_end_mm"] == pytest.approx(-15.0)
-    assert metadata["visual_first_groove_center_mm"] == pytest.approx(-28.625)
-    assert metadata["visual_last_groove_center_mm"] == pytest.approx(-15.625)
+    assert metadata["visual_first_groove_center_mm"] == pytest.approx(-28.6375)
+    assert metadata["visual_last_groove_center_mm"] == pytest.approx(-15.6375)
     assert metadata["visual_tail_length_mm"] == pytest.approx(0.2)
     assert metadata["fully_formed_thread_length_mm"] is None
     assert metadata["incomplete_thread_length_mm"] is None
@@ -498,3 +498,66 @@ def test_m4_head_chamfer_is_conical_for_both_representations(catalogue) -> None:
         assert top["xlen"] == pytest.approx(metadata["width_across_flats_mm"], abs=5e-3)
         assert metadata["width_across_flats_mm"] < mid["ylen"] < metadata["ideal_corner_diameter_mm"]
         assert validate_hex_head_geometry(geometry, resolved)["ok"]
+
+
+def test_refined_external_visual_profile_actual_faces(catalogue) -> None:
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.GeomAbs import GeomAbs_SurfaceType
+
+    resolved = resolved_hex(catalogue, "6.0", "1.0", "30", "partial")
+    geometry = build_hex_head_fastener(resolved, VISUAL)
+    meta = geometry.metadata
+    start = meta["visual_region_start_mm"]; end = meta["visual_region_end_mm"]
+    root_r = meta["visual_root_diameter_mm"] / 2.0
+    crest_r = meta["visual_crest_diameter_mm"] / 2.0
+    roots = []; crests = []; flanks = []; angles = []
+    for face in geometry.solid.Faces():
+        box = face.BoundingBox()
+        if box.zmin < start - 0.01 or box.zmax > end + 0.01:
+            continue
+        adaptor = BRepAdaptor_Surface(face.wrapped)
+        kind = adaptor.GetType()
+        if kind == GeomAbs_SurfaceType.GeomAbs_Cylinder:
+            radius = adaptor.Cylinder().Radius()
+            if abs(radius - root_r) < 0.01:
+                roots.append(box.zlen)
+            elif abs(radius - crest_r) < 0.01:
+                crests.append(box.zlen)
+        elif kind == GeomAbs_SurfaceType.GeomAbs_Cone:
+            radius = adaptor.Cone().RefRadius()
+            if root_r - 0.01 <= radius <= crest_r + 0.01:
+                flanks.append(box.zlen)
+                angles.append(2.0 * (90.0 - abs(math.degrees(adaptor.Cone().SemiAngle()))))
+    assert roots and crests and flanks
+    assert all(w == pytest.approx(0.25, abs=0.01) for w in roots)
+    assert all(w == pytest.approx(0.125, abs=0.01) for w in crests)
+    assert all(w == pytest.approx(0.3125, abs=0.01) for w in flanks)
+    assert sum(angles) / len(angles) == pytest.approx(60.0, abs=0.2)
+
+
+def test_external_visual_removed_volume_matches_exact_segment_integration(catalogue) -> None:
+    resolved = resolved_hex(catalogue, "6.0", "1.0", "30", "partial")
+    simplified = build_hex_head_fastener(resolved, SIMPLIFIED)
+    visual = build_hex_head_fastener(resolved, VISUAL)
+    meta = visual.metadata
+    pitch = meta["visual_groove_pitch_mm"]
+    start = meta["visual_region_start_mm"]; end = meta["visual_region_end_mm"]
+    crest_r = meta["visual_crest_diameter_mm"] / 2.0
+    root_r = meta["visual_root_diameter_mm"] / 2.0
+    crest = pitch / 8.0; root = pitch / 4.0; flank = 5.0 * pitch / 16.0
+    points = [(crest_r, start)]
+    base = start
+    for _ in range(meta["visual_groove_count"]):
+        points += [(crest_r, base + crest), (root_r, base + crest + flank),
+                   (root_r, base + crest + flank + root), (crest_r, base + pitch)]
+        base += pitch
+    if meta["visual_tail_length_mm"] > 0:
+        points.append((crest_r, end))
+    removed = 0.0
+    for (r1, z1), (r2, z2) in zip(points, points[1:]):
+        dz = z2 - z1
+        if dz <= 0:
+            continue
+        removed += math.pi * dz * (crest_r * crest_r - (r1 * r1 + r1 * r2 + r2 * r2) / 3.0)
+    measured = simplified.solid.Volume() - visual.solid.Volume()
+    assert measured == pytest.approx(removed, rel=1e-8, abs=1e-7)

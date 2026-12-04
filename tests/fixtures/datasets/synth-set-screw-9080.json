@@ -1,7 +1,7 @@
 {
   "schema_version": "1.7",
   "dataset_id": "synth-set-screw-9080",
-  "dataset_revision": "2026-12-04.1",
+  "dataset_revision": "2026-12-04.2",
   "standard": {
     "system": "SYNTH",
     "number": "9080",
@@ -61,7 +61,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "1.0"
+              "nominal": "2.4"
             }
           }
         },
@@ -175,7 +175,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "1.4"
+              "nominal": "3.2"
             }
           }
         },
@@ -289,7 +289,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "1.8"
+              "nominal": "4.0"
             }
           }
         },
@@ -403,7 +403,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "2.2"
+              "nominal": "4.8"
             }
           }
         },
@@ -517,7 +517,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "2.8"
+              "nominal": "6.4"
             }
           }
         },
@@ -631,7 +631,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "3.5"
+              "nominal": "8.0"
             }
           }
         },
@@ -745,7 +745,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "4.2"
+              "nominal": "9.6"
             }
           }
         },
@@ -859,7 +859,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "3.5"
+              "nominal": "8.0"
             }
           }
         },

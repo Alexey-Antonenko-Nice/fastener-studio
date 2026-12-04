@@ -236,6 +236,21 @@ bearing areas. No hidden defaults or normative data are used. Synthetic schema
 1.4 dimensions are documented in DATASET_SCHEMA.md.
 
 ## Set screws (synthetic)
+### Synthetic flat-point correction (M1.4.8.3)
+
+The synthetic `SYNTH 9080` / `SYNTH 9081` flat-point variants use a broad
+distal contact face (0.8 × nominal diameter) with a 45° peripheral chamfer
+(0.1 × nominal diameter axial extent). This is an explicitly synthetic
+illustration of the intended flat family, not a DIN/ISO dimensional claim.
+The generator already implemented the intended flat construction; only the
+synthetic fixture dimensions needed correction. Cone dimensions remain
+unchanged: M6 uses a 3.2 mm truncated tip, 90° included angle and 1.4 mm axial
+extent. Dataset revisions were bumped to `2026-12-04.2` (9080) and
+`2026-12-04.3` (9081), so canonical cache identities change and old cached
+flat artifacts are not eligible for the corrected configuration. No generator
+compatibility revision change was needed because construction semantics did not
+change.
+
 
 `geometry/set_screw.py` builds headless set screws with flat, cone, dog or cup
 points and either an internal-hex or a slotted drive. Coordinates: Z axis, drive entrance at `Z=0`,

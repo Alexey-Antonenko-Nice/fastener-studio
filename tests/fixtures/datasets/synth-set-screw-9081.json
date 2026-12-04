@@ -1,7 +1,7 @@
 {
   "schema_version": "1.7",
   "dataset_id": "synth-set-screw-9081",
-  "dataset_revision": "2026-12-04.2",
+  "dataset_revision": "2026-12-04.3",
   "standard": {
     "system": "SYNTH",
     "number": "9081",
@@ -55,7 +55,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "1.8"
+              "nominal": "3.2"
             }
           }
         },
@@ -163,7 +163,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "2.2"
+              "nominal": "4.8"
             }
           }
         },
@@ -271,7 +271,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "3.5"
+              "nominal": "8.0"
             }
           }
         },

@@ -299,6 +299,18 @@ threads reuse the basic flat-root external profile and existing planner. Drive
 depths are checked against the actual tapering head envelope and positive
 remaining material. Synthetic only; no ISO/DIN conformity.
 
+## Scalability range (synthetic verification)
+
+The geometry engine is dimension-driven with no minimum or maximum nominal-diameter
+table. Synthetic resolved-model probes cover M1, M1.2, M2.5, M16 and M36 for all six
+families, with fractional diameters preserved in integer micrometres. M24 was an
+exploratory standalone probe and one supplementary simplified sample; it is not in
+the automated CAD matrix. This is an
+engine-range verification, not evidence that any standard dataset covers those sizes.
+Actual CAD stress specimens completed 100, 200 and 400 visual periods with one closed manifold solid each; 401 remains structurally rejected. The 400-period visual limit, 0.1 µm union overlap, 1 µm socket-cone inset, 2 µm
+section slab and absolute validation tolerances were preserved; no tolerance was
+inflated for small sizes. M1.5 (STEP generation service) remains future work.
+
 ## Construction algorithm
 
 One continuous revolved profile contains the entire body, including all visual

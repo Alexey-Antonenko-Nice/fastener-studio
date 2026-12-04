@@ -94,7 +94,7 @@ def build_set_screw(r:ResolvedFastener,options:GeometryOptions|None=None)->SetSc
         dim=r.dimensions.get("drive_end_chamfer_angle_deg"); chamfer_angle=millidegrees_to_degrees(dim.value_mdeg) if dim is not None and dim.value_mdeg is not None else 45.0
     if chamfer is not None and chamfer>0:
         if chamfer>=depth: raise InconsistentGeometryDimension("Drive-end chamfer overlaps the socket.",field="drive_end_chamfer_length",dataset_id=r.standard.dataset_id)
-        top_r=R-chamfer*math.tan(math.radians(chamfer_angle)); 
+        top_r=R-chamfer*math.tan(math.radians(chamfer_angle))
         if top_r<=0: raise InconsistentGeometryDimension("Drive-end chamfer removes the body.",field="drive_end_chamfer_length",dataset_id=r.standard.dataset_id)
         points=[(0.0,0.0),(top_r,0.0),(R,-chamfer)]
     else:

@@ -26,7 +26,13 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.8.1 — set screw thread coverage and cup-point correction: implemented (synthetic).** Visual grooves now cover the socket region wherever wall material remains, and cup points use a coordinated external cone plus narrow annular contact face.
 
-**M1.4.8 — set screw generator: implemented (synthetic).** One generator covers flat, cone, dog and cup point set screws with internal-hex or slotted drives, simplified or visual external threads, manifold solids and research-only placement checks. M1.4.9 (extended range up to M36) is planned but not implemented.
+**M1.4.8 — set screw generator: implemented (synthetic).** One generator covers flat, cone, dog and cup point set screws with internal-hex or slotted drives, simplified or visual external threads, manifold solids and research-only placement checks. M1.4.9 scalability is documented separately; M1.5 (STEP generation service) is the next planned milestone.
+
+**M1.4.9.1 — final scalability boundary verification: complete.** Actual CAD coverage is M1, M1.2, M2.5, M16 and M36; M24 is exploratory plus one supplementary sample. 100/200/400-period specimens are research-only, not routine CI. M1.5 (STEP generation service) is next.
+
+**M1.4.9 — M1–M36 dimensional scalability verification: complete.** Synthetic resolved-model matrix covers all six families; this is engine-range verification, not production catalogue coverage.
+
+**M1.4.8.2 — slotted set screws and final visual-thread verification: implemented (synthetic).** Slotted drives are supported for flat, cone, dog and cup points.
 
 **M1.4.7.2 — countersunk transition and STEP solid integrity: implemented (synthetic).** Countersunk heads now use a sharp cone-to-body junction with no under-head toroidal bead, and exports are single manifold solids. The previous fillet semantics were inappropriate for the conical head.
 

@@ -164,6 +164,14 @@ because of socket depth; they are excluded only where the actual wall cannot
 support them. Cup points use a separate external cone and internal cup cavity
 with a positive annular contact face.
 
+### 11. Dimensional range and scalability
+
+The geometry engine is not restricted to a hardcoded fastener-size table. Synthetic
+verification covers the target M1–M36 range at representative small, reference and
+large diameters. Availability remains dataset-driven; synthetic scalability does not
+imply production catalogue coverage. Existing absolute kernel/measurement safeguards
+and the 400-period visual limit are retained.
+
 ## Consequences
 
 - Callers get one insertion frame for every future family; countersunk heads will

@@ -259,6 +259,10 @@ directory is deleted afterwards and the slot is released.
 launches untrusted code, so this is a robustness boundary rather than an exposed attack surface.
 The worker's working directory is a per-request scratch directory, not a security sandbox.
 
+## Configurator workspace (M1.6.1)
+
+The frontend is a dependency-free native ES-module application served by Flask from `frontend/`. `index.html` defines the permanent three-column workspace (family selection, viewport placeholder, dependent configuration), `app.js` renders family tiles and controls, `state.js` separates selections/options/resolved/artifact/preview/request slices and invalidates downstream state, and `mock-data.js` is explicitly illustrative. Family tiles use original static raster renders generated from the accepted CAD models. Countersunk drive and set-screw point selectors use separate orthographic HLR line SVGs; the point SVGs are axial-section drawings. These are illustrations, not the interactive generated model. The central viewport is clearly labelled as a placeholder and no JavaScript geometry engine is used. The combined Thread length dropdown maps full/specific values conceptually to coverage/partial-thread inputs, but API v1 does not yet accept a specific threaded length; that is a documented M1.6.3 extension. A responsive CSS system supports desktop 22/50/28 proportions and collapses on smaller screens. On desktop (≥1181 px) the shell is constrained to 100vh, the workspace to `minmax(0,1fr)` rows, and `.config-controls` scrolls independently under a stationary heading; the central Selection Summary has a fixed minimum height so family changes do not move it. On narrower breakpoints the page returns to normal stacked scrolling. Countersunk drives use orthographic HLR SVG line art and point selectors use per-geometry axial-section crops. The frontend has no build bundle; `npm run build` is syntax validation and `npm test` uses Node's built-in runner.
+
 ## Generation API and artifact services (M1.5.1-M1.5.4)
 
 The CAD-bearing modules remain behind the application boundary:

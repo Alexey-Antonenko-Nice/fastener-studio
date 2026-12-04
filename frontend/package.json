@@ -1,0 +1,11 @@
+{
+  "name": "fastener-studio-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Static ES-module configurator for Fastener Studio",
+  "scripts": {
+    "build": "node --check app.js && node --check state.js && node --check mock-data.js",
+    "test": "node --test tests/state.test.mjs tests/shell.test.mjs"
+  }
+}

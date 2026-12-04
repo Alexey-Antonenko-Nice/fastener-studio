@@ -28,6 +28,10 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.8 — set screw generator: implemented (synthetic).** One generator covers flat, cone, dog and cup point set screws with internal-hex or slotted drives, simplified or visual external threads, manifold solids and research-only placement checks. M1.4.9 scalability is documented separately; M1.5 (STEP generation service) is the next planned milestone.
 
+**M1.6.1.3 — point illustration and independent panel scrolling: implemented.** Point sections are cropped per geometry so flat/conical/dog/cup remain visually distinct; the desktop workspace is viewport-height constrained and the configuration parameters scroll independently while the central Selection Summary stays fixed. Countersunk drive selectors use orthographic SVG line art. M1.6.2 remains next.
+
+**M1.6.1 — graphical configurator workspace: implemented.** A dependency-free ES-module frontend provides the accepted permanent three-column layout, six original CAD-derived family tiles, a placeholder model viewport, family-dependent controls, one combined Thread length dropdown and a disabled STEP download placeholder. Data is explicitly illustrative until M1.6.3. Start at `http://127.0.0.1:8771/`; frontend tests use `cd frontend; npm test`. M1.6.2 is next.
+
 **M1.5.4 — versioned generation API and integration testing: implemented.** `/api/v1` exposes dataset-driven catalogue discovery, dependent options, controlled resolution, cached generation, signed artifact metadata and leased STEP download. Production is the default; development is an explicit server-side mode restricted to development/test environments and loopback binding. See `docs/API_V1.md`. M1.6 (configurator and 3D viewer) is next.
 
 **M1.5.3 — persistent STEP artifact management and deterministic caching: implemented.** The CAD-boundary cache uses versioned canonical SHA-256 identities, production/development namespaces, integrity-verified manifests, atomic directory publication, process-wide per-root coordination, bounded retention/eviction, bounded quarantine cleanup, and installed-version kernel compatibility. A warm cache hit does not start a CAD subprocess. M1.5.4 (generation API and integration testing) is next.
@@ -117,10 +121,13 @@ targeting `main`, and on manual `workflow_dispatch`.
 | Tests | infrastructure (`-m "not cad"`) **and** the full CadQuery suite on both platforms |
 | Bounds | job `timeout-minutes: 30`, `fail-fast: false` so both platforms report |
 | Permissions | `contents: read` only; no secrets, no deployment |
+| Frontend | separate Ubuntu job, Node.js **22.19.0** (pinned LTS), `npm run build` and `npm test` in `frontend/` |
+| Frontend scope | 22 Node tests; no CadQuery, VTK, Pillow or asset regeneration required |
+| Frontend bounds | job `timeout-minutes: 10` |
 
-The workflow has **not been executed on GitHub** as part of M1.1.1 — it was validated locally for
-syntax and against the locked dependency set, and the same commands pass on Windows. Its first real
-run is the acceptance check for the Linux half of the matrix.
+The backend matrix remains Windows + Linux. Frontend verification is intentionally
+a separate Ubuntu job so it cannot be blocked by CAD provisioning and does not
+require the asset-generation tooling.
 
 ## Endpoints
 
@@ -182,7 +189,7 @@ Environment variables use the `FS_` prefix; all have development defaults.
 src/fastener_studio/   application, API, domain (classification, datasets, resolver),
                        CAD client/worker/gate, geometry (diagnostic, reusable external body/thread,
                        hex-head, socket-head, plain-washer and hex-nut generators) and STEP export
-frontend/              one static page: index.html, styles.css, app.js
+frontend/              ES-module configurator: index.html, styles.css, app/state modules, static CAD-derived assets
 tests/                 infrastructure, domain and CadQuery-marked tests;
                        fixtures/datasets/ holds synthetic datasets;
                        support/ holds worker, process-tree and domain helpers

@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "note": "Original illustrative renders of accepted synthetic CAD models; not normative drawings.",
+  "assets": {
+    "hex-bolt.png": {
+      "kind": "family",
+      "source": "SYNTH 9060",
+      "point": null
+    },
+    "socket-cap.png": {
+      "kind": "family",
+      "source": "SYNTH 9070",
+      "point": null
+    },
+    "countersunk.png": {
+      "kind": "family",
+      "source": "SYNTH 9077",
+      "point": null
+    },
+    "set-screw.png": {
+      "kind": "family",
+      "source": "SYNTH 9080",
+      "point": "cup"
+    },
+    "hex-nut.png": {
+      "kind": "family",
+      "source": "SYNTH 9076",
+      "point": null
+    },
+    "washer.png": {
+      "kind": "family",
+      "source": "SYNTH 9075",
+      "point": null
+    },
+    "drive-set-internal_hex.png": {
+      "kind": "drive",
+      "source": "SYNTH 9080",
+      "drive": "internal_hex"
+    },
+    "drive-set-slotted.png": {
+      "kind": "drive",
+      "source": "SYNTH 9081",
+      "drive": "slotted"
+    },
+    "drive-countersunk-slotted.svg": {
+      "kind": "drive",
+      "source": "SYNTH 9077",
+      "drive": "slotted"
+    },
+    "drive-countersunk-phillips.svg": {
+      "kind": "drive",
+      "source": "SYNTH 9077",
+      "drive": "phillips"
+    },
+    "drive-countersunk-pozidriv.svg": {
+      "kind": "drive",
+      "source": "SYNTH 9077",
+      "drive": "pozidriv"
+    },
+    "drive-countersunk-internal_hex.svg": {
+      "kind": "drive",
+      "source": "SYNTH 9077",
+      "drive": "internal_hex"
+    },
+    "drive-countersunk-hexalobular.svg": {
+      "kind": "drive",
+      "source": "SYNTH 9077",
+      "drive": "hexalobular"
+    },
+    "point-flat.svg": {
+      "kind": "point",
+      "source": "SYNTH 9080",
+      "point": "flat"
+    },
+    "point-cone.svg": {
+      "kind": "point",
+      "source": "SYNTH 9080",
+      "point": "cone"
+    },
+    "point-dog.svg": {
+      "kind": "point",
+      "source": "SYNTH 9080",
+      "point": "dog"
+    },
+    "point-cup.svg": {
+      "kind": "point",
+      "source": "SYNTH 9080",
+      "point": "cup"
+    },
+    "nut-normal.png": {
+      "kind": "form",
+      "source": "SYNTH 9076",
+      "form": "hex"
+    },
+    "nut-thin.png": {
+      "kind": "form",
+      "source": "SYNTH 9076",
+      "form": "thin_hex"
+    },
+    "washer-normal.png": {
+      "kind": "form",
+      "source": "SYNTH 9075",
+      "form": "flat"
+    },
+    "washer-large.png": {
+      "kind": "form",
+      "source": "SYNTH 9075",
+      "form": "large_flat"
+    }
+  }
+}

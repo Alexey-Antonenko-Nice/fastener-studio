@@ -1,0 +1,160 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, stat as statFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "..");
+const read = (name) => readFile(path.join(root, name), "utf8");
+
+test("workspace shell has three explicit column regions", async () => {
+  const html = await read("index.html");
+  assert.match(html, /class="workspace"/);
+  assert.match(html, /family-panel/);
+  assert.match(html, /viewport-region/);
+  assert.match(html, /config-panel/);
+  assert.match(html, /role="radiogroup"/);
+});
+
+test("family tiles are generated for all six accepted families", async () => {
+  const app = await read("app.js");
+  const mock = await read("mock-data.js");
+  for (const label of [
+    "Hexagonal bolts",
+    "Socket-head cap screws",
+    "Countersunk screws",
+    "Set screws",
+    "Hexagonal nuts",
+    "Plain washers",
+  ]) {
+    assert.match(mock, new RegExp(label));
+  }
+  assert.match(app, /family-tile/);
+  assert.match(app, /aria-checked/);
+});
+
+test("combined thread-length control exists and redundant coverage control does not", async () => {
+  const app = await read("app.js");
+  const html = await read("index.html");
+  assert.match(app, /Thread length/);
+  assert.doesNotMatch(html, /id="thread-coverage"/);
+  assert.doesNotMatch(html, /Thread coverage/i);
+  assert.match(app, /thread-length-control/);
+});
+
+test("download is disabled and no fake success path is implemented", async () => {
+  const html = await read("index.html");
+  const app = await read("app.js");
+  assert.match(html, /id="download-step"[^>]*disabled/);
+  assert.match(app, /canDownload/);
+  assert.doesNotMatch(app, /fetch\s*\(/);
+});
+
+test("responsive three-column styling and focus treatment exist", async () => {
+  const css = await read("styles.css");
+  assert.match(css, /22fr/);
+  assert.match(css, /50fr/);
+  assert.match(css, /28fr/);
+  assert.match(css, /@media \(max-width: 820px\)/);
+  assert.match(css, /focus-visible/);
+});
+
+test("viewport is clearly marked as a schematic placeholder", async () => {
+  const html = await read("index.html");
+  const app = await read("app.js");
+  assert.match(html, /SCHEMATIC PLACEHOLDER/);
+  assert.match(html, /not a generated model/i);
+  assert.match(app, /Schematic placeholder/);
+  assert.doesNotMatch(app, /from "three"/);
+});
+
+
+test("graphical drive, point and form selectors use original raster assets", async () => {
+  const app = await read("app.js");
+  for (const needle of [
+    "makeGraphicChoice",
+    "point-${value}.svg",
+    "drive-set-${drive}.png",
+    "drive-countersunk-${drive}.svg",
+    "nut-normal.png",
+    "washer-normal.png",
+  ]) {
+    assert.match(app, new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+  for (const file of [
+    "hex-bolt.png",
+    "socket-cap.png",
+    "countersunk.png",
+    "set-screw.png",
+    "hex-nut.png",
+    "washer.png",
+    "drive-set-internal_hex.png",
+    "drive-set-slotted.png",
+    "drive-countersunk-slotted.svg",
+    "drive-countersunk-phillips.svg",
+    "drive-countersunk-pozidriv.svg",
+    "drive-countersunk-internal_hex.svg",
+    "drive-countersunk-hexalobular.svg",
+    "point-cup.svg",
+    "point-flat.svg",
+    "point-cone.svg",
+    "point-dog.svg",
+    "nut-thin.png",
+    "washer-large.png",
+  ]) {
+    const stat = await statFile(path.join(root, "assets", "fasteners", file));
+    assert.ok(stat.size > 1000, file);
+  }
+});
+
+test("set screws have no specific thread-length option in the UI model", async () => {
+  const stateSource = await read("state.js");
+  assert.match(stateSource, /set-screw.*threadLength|threadLength.*set-screw/);
+  const mock = await read("mock-data.js");
+  const start = mock.indexOf('"set-screw"');
+  const end = mock.indexOf('"hex-nut"', start);
+  assert.ok(start >= 0 && end > start);
+  assert.equal(mock.slice(start, end).includes("threadLengths"), false);
+});
+
+test("selection summary and download control live under the central viewport", async () => {
+  const html = await read("index.html");
+  const viewport = html.indexOf("viewport-region");
+  const summary = html.indexOf("central-summary");
+  const config = html.indexOf("config-panel");
+  assert.ok(viewport >= 0 && summary > viewport && config > summary);
+  const configSlice = html.slice(config);
+  assert.equal(configSlice.includes('id="summary-list"'), false);
+  assert.equal(configSlice.includes('id="download-step"'), false);
+  const summarySlice = html.slice(summary, config);
+  assert.match(summarySlice, /id="summary-list"/);
+  assert.match(summarySlice, /id="download-step"/);
+});
+
+test("engineering variant images are large enough for desktop inspection", async () => {
+  const css = await read("styles.css");
+  assert.match(css, /height: 92px/);
+  assert.match(css, /graphic-grid/);
+});
+
+
+test("point and drive illustrations declare the correct source semantics", async () => {
+  const manifest = JSON.parse(await read("assets/fasteners/manifest.json"));
+  for (const point of ["flat", "cone", "dog", "cup"]) {
+    assert.equal(manifest.assets[`point-${point}.svg`].point, point);
+  }
+  for (const drive of ["slotted", "phillips", "pozidriv", "internal_hex", "hexalobular"]) {
+    assert.equal(manifest.assets[`drive-countersunk-${drive}.svg`].drive, drive);
+  }
+});
+
+
+test("desktop layout constrains workspace height and scrolls parameters independently", async () => {
+  const css = await read("styles.css");
+  assert.match(css, /@media \(min-width: 1181px\)/);
+  assert.match(css, /height: 100vh/);
+  assert.match(css, /grid-auto-rows: minmax\(0, 1fr\)/);
+  assert.match(css, /config-controls[\s\S]*overflow-y: auto/);
+  assert.match(css, /central-summary[\s\S]*min-height: 215px/);
+});

@@ -99,6 +99,17 @@ compatibility or representation has changed. Identifiers are
 process/configuration scoped; a server restart may invalidate them. Expired, corrupted, evicted or ineligible artifacts return 404 and are not
 regenerated automatically.
 
+## Thread-length integration gap
+
+API v1 currently accepts `thread_coverage` (`full` or `partial`) but has no
+`threaded_length_mm` request field. Resolution returns nominal diameter, pitch,
+coverage and nominal length, but does not expose a resolved specific threaded
+length. The M1.6.1 combined **Thread length** control therefore remains mock-only:
+a specific UI value conceptually maps to `thread_coverage: "partial"` plus a
+future `threaded_length_mm`, while full maps to `thread_coverage: "full"`.
+M1.6.3 must extend the selection/resolution contract before this control drives
+real generation. No such backend support is claimed now.
+
 ## Errors
 
 Structured envelope:

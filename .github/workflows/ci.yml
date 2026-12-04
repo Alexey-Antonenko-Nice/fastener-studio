@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -59,3 +59,25 @@ jobs:
 
       - name: Full test suite including CadQuery
         run: uv run --frozen pytest --basetemp .pytest-tmp
+
+  frontend:
+    name: Ubuntu · Node.js 22.19.0 · frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up pinned Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+
+      - name: Verify frontend ES modules
+        working-directory: frontend
+        run: npm run build
+
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npm test

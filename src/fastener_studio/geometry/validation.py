@@ -967,6 +967,32 @@ def validate_countersunk_geometry(geometry: Any, resolved: ResolvedFastener) -> 
                     problems.append("drive recess extends below its declared depth")
     return {"ok": not problems, "problems": problems, "checks": checks, "measured": measured, "metadata": dict(meta)}
 
+def validate_set_screw_geometry(geometry: Any, resolved: ResolvedFastener) -> dict[str, Any]:
+    """Validate a set screw from actual B-rep and topology measurements."""
+    meta=geometry.metadata; solid=geometry.solid; measured=measure_shape(solid); problems=[]
+    if measured["solid_count"]!=1: problems.append("expected exactly one solid")
+    if measured["volume_mm3"]<=0: problems.append("volume is not positive")
+    if len(solid.Shells())!=1: problems.append("expected exactly one shell")
+    L=meta["overall_length_mm"]
+    if abs(measured["bbox_mm"]["zmax"])>BOUNDING_TOLERANCE_MM: problems.append("drive entrance plane is not at Z=0")
+    if abs(measured["bbox_mm"]["zmin"]+L)>BOUNDING_TOLERANCE_MM: problems.append("tip is not at Z=-L")
+    if meta.get("drive_form") == "slotted":
+        depth=meta["slot_depth_mm"]
+        if solid.isInside(__import__("cadquery").Vector(0,0,-depth/2.0)): problems.append("slotted drive is missing at mid-depth")
+        if not solid.isInside(__import__("cadquery").Vector(0,0,-depth-0.01)): problems.append("slotted drive extends below its declared depth")
+    else:
+        socket=inner_section_extents(solid,-meta["socket_depth_mm"]/2.0)
+        if socket is None: problems.append("socket cavity is missing")
+        else:
+            if abs(socket["xlen"]-meta["socket_across_flats_mm"])>0.01: problems.append("socket across-flats is incorrect")
+            if abs(socket["ylen"]-meta["socket_corner_diameter_mm"])>0.01: problems.append("socket across-corners is incorrect")
+    if meta["thread_representation"]=="visual":
+        if meta.get("visual_groove_count",0)<1: problems.append("visual thread has no grooves")
+    if meta["point"]=="dog":
+        section=slice_extents(solid,-L+meta["point_axial_extent_mm"]/2.0)
+        if section is None: problems.append("dog point section is missing")
+    return {"ok":not problems,"problems":problems,"measured":measured,"metadata":dict(meta)}
+
 def validate_step_round_trip(
     solid: Any, path: Path | str
 ) -> dict[str, Any]:
@@ -1005,6 +1031,7 @@ __all__ = [
     "validate_external_body",
     "validate_socket_head_geometry",
     "validate_countersunk_geometry",
+    "validate_set_screw_geometry",
     "validate_hex_nut_geometry",
     "validate_washer_geometry",
     "validate_hex_head_geometry",

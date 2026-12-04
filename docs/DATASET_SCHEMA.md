@@ -1,4 +1,4 @@
-# Dimensional dataset schema (version 1.6)
+# Dimensional dataset schema (version 1.7)
 
 A dataset is one JSON file describing **one standard edition** and **one component
 category**. It contains explicit numbers only: no formulas, no expressions, no
@@ -35,7 +35,7 @@ in `tests/fixtures/datasets/` and are never loaded by the application loader.
 
 | Field | Required | Notes |
 |---|---|---|
-| `schema_version` | yes | `"1.2"`, `"1.3"`, `"1.4"`, `"1.5"` or `"1.6"`; other versions are refused |
+| `schema_version` | yes | `"1.2"`–`"1.7"`; other versions are refused |
 | `dataset_id` | yes | lower-case ASCII, 3–64 chars, unique across the catalogue |
 | `dataset_revision` | yes | revision of this dataset (`"2026-11-27.1"`) |
 | `standard` | yes | standard identity, see below |
@@ -206,6 +206,13 @@ generator's responsibility.
 socket across-corners diameter is `2 * drive_recess_across_flats / sqrt(3)` and is
 **not** a substitute for the across-flats width. The socket bottom is planar in
 this synthetic generator.
+
+### Set-screw dimensions (schema 1.7)
+
+Slotted set screws use `drive_recess_width` and `drive_recess_depth`; internal-hex set screws additionally use the socket/drive fields. Optional set-screw fields include `drive_end_chamfer_length`,
+`drive_end_chamfer_angle_deg`, `point_base_diameter`, `cup_opening_diameter`,
+`cup_depth` and `cup_angle_deg`, in addition to the established point and
+internal-hex drive dimensions. Schema 1.7 is additive; 1.2–1.6 remain valid.
 
 ### Countersunk dimensions (schema 1.5)
 

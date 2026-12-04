@@ -1,0 +1,388 @@
+{
+  "schema_version": "1.7",
+  "dataset_id": "synth-set-screw-9081",
+  "dataset_revision": "2026-12-04.2",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9081",
+    "part": null,
+    "edition": "2026",
+    "form": null
+  },
+  "category": "set_screw",
+  "units": "mm",
+  "variants": [
+    {
+      "point": "flat",
+      "drive": "slotted"
+    },
+    {
+      "point": "cone",
+      "drive": "slotted"
+    },
+    {
+      "point": "dog",
+      "drive": "slotted"
+    },
+    {
+      "point": "cup",
+      "drive": "slotted"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "4",
+      "pitch": "0.7",
+      "dimensions": {
+        "drive_recess_width": {
+          "nominal": "1.2"
+        },
+        "drive_recess_depth": {
+          "nominal": "1.2"
+        },
+        "drive_end_chamfer_length": {
+          "nominal": "0.3"
+        },
+        "drive_end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "flat",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "1.8"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.4"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "4"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "1.4"
+            },
+            "point_length": {
+              "nominal": "0.7"
+            },
+            "point_base_diameter": {
+              "nominal": "4"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.8"
+            },
+            "point_base_diameter": {
+              "nominal": "4"
+            },
+            "point_length": {
+              "nominal": "0.6"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "cup_opening_diameter": {
+              "nominal": "1.4"
+            },
+            "cup_depth": {
+              "nominal": "0.7"
+            },
+            "cup_angle_deg": {
+              "nominal": "90"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "8",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "6",
+      "pitch": "1.0",
+      "dimensions": {
+        "drive_recess_width": {
+          "nominal": "1.6"
+        },
+        "drive_recess_depth": {
+          "nominal": "1.8"
+        },
+        "drive_end_chamfer_length": {
+          "nominal": "0.35"
+        },
+        "drive_end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "flat",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.2"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "3.2"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "6"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.1"
+            },
+            "point_length": {
+              "nominal": "1.05"
+            },
+            "point_base_diameter": {
+              "nominal": "6"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "4.2"
+            },
+            "point_base_diameter": {
+              "nominal": "6"
+            },
+            "point_length": {
+              "nominal": "0.9"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "cup_opening_diameter": {
+              "nominal": "2.1"
+            },
+            "cup_depth": {
+              "nominal": "1.05"
+            },
+            "cup_angle_deg": {
+              "nominal": "90"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "8",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "10",
+      "pitch": "1.5",
+      "dimensions": {
+        "drive_recess_width": {
+          "nominal": "2.4"
+        },
+        "drive_recess_depth": {
+          "nominal": "2.6"
+        },
+        "drive_end_chamfer_length": {
+          "nominal": "0.5"
+        },
+        "drive_end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "flat",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "3.5"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "4.8"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "10"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "3.5"
+            },
+            "point_length": {
+              "nominal": "1.75"
+            },
+            "point_base_diameter": {
+              "nominal": "10"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "slotted"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "7.0"
+            },
+            "point_base_diameter": {
+              "nominal": "10"
+            },
+            "point_length": {
+              "nominal": "1.5"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "cup_opening_diameter": {
+              "nominal": "3.5"
+            },
+            "cup_depth": {
+              "nominal": "1.75"
+            },
+            "cup_angle_deg": {
+              "nominal": "90"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "16",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-slotted-set-screw-fixture",
+      "description": "Artificial slotted set screw dimensions; no ISO/DIN data.",
+      "location": "tests/fixtures/datasets/synth-set-screw-9081.json"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only"
+    },
+    "notes": [
+      "All dimensions invented.",
+      "Slotted drive only."
+    ]
+  },
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6g"
+  },
+  "rules": {
+    "length_reference": "including_head",
+    "thread_coverage": [
+      "full"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  }
+}

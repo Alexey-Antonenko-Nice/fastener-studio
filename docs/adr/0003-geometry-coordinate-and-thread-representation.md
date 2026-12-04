@@ -154,6 +154,16 @@ Countersunk heads use a sharp cone/body junction; generic under-head transition
 arcs are rejected because they create an annular bead on the conical envelope. No certified
 Phillips/Pozidriv geometry or ISO/DIN conformity is claimed.
 
+### 10. Set-screw extension
+
+Set screws are headless, use the drive entrance plane at `Z=0` and tip at
+`Z=-L`, and occupy negative Z. Flat, cone, dog and cup point finishes share one
+continuous external-profile path and one internal-hex drive. The dog-point
+shoulder and cup cavity are intentional geometry. Individual manifold solid export is mandatory. Visual grooves are not excluded merely
+because of socket depth; they are excluded only where the actual wall cannot
+support them. Cup points use a separate external cone and internal cup cavity
+with a positive annular contact face.
+
 ## Consequences
 
 - Callers get one insertion frame for every future family; countersunk heads will

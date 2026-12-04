@@ -53,8 +53,8 @@ from .errors import DatasetValidationError
 from .standards import StandardIdentity, StandardIdentityError
 from .units import QuantityError, parse_angle_mdeg, parse_length_um
 
-SCHEMA_VERSION = "1.6"
-SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.2", "1.3", "1.4", "1.5", "1.6"})
+SCHEMA_VERSION = "1.7"
+SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.2", "1.3", "1.4", "1.5", "1.6", "1.7"})
 
 VERIFICATION_STATUSES = frozenset({"synthetic", "unverified", "verified"})
 REUSE_STATUSES = frozenset({"internal_only", "restricted", "permitted"})
@@ -96,6 +96,8 @@ HEX_GEOMETRY_DIMENSION_KEYS = frozenset(
         "transition_envelope_diameter",
         "end_chamfer_length",
         "end_chamfer_angle_deg",
+        "drive_end_chamfer_angle_deg",
+        "cup_angle_deg",
     }
 )
 
@@ -114,6 +116,27 @@ NUT_GEOMETRY_DIMENSION_KEYS = frozenset(
         "bore_upper_entrance_depth",
         "bore_lower_entrance_diameter",
         "bore_lower_entrance_depth",
+    }
+)
+
+SET_SCREW_GEOMETRY_DIMENSION_KEYS = frozenset(
+    {
+        "drive_end_chamfer_length",
+        "drive_end_chamfer_angle_deg",
+        "point_base_diameter",
+        "cup_opening_diameter",
+        "cup_depth",
+        "cup_angle_deg",
+        "drive_recess_across_flats",
+        "drive_end_chamfer_length",
+        "drive_end_chamfer_angle_deg",
+        "point_base_diameter",
+        "cup_opening_diameter",
+        "cup_depth",
+        "cup_angle_deg",
+        "drive_recess_depth",
+        "socket_entrance_chamfer_diameter",
+        "socket_entrance_chamfer_depth",
     }
 )
 
@@ -160,10 +183,10 @@ DRIVE_RECESS_KEYS: dict[DriveType, frozenset[str]] = {
     DriveType.POZIDRIV: frozenset({"drive_recess_diameter", "drive_recess_depth"}),
 }
 POINT_DIMENSION_KEYS: dict[PointGeometry, frozenset[str]] = {
-    PointGeometry.FLAT: frozenset(),
-    PointGeometry.CONE: frozenset({"point_angle_deg", "point_diameter"}),
-    PointGeometry.DOG: frozenset({"point_diameter", "point_length"}),
-    PointGeometry.CUP: frozenset({"point_diameter"}),
+    PointGeometry.FLAT: frozenset({"point_diameter"}),
+    PointGeometry.CONE: frozenset({"point_angle_deg", "point_diameter", "point_base_diameter"}),
+    PointGeometry.DOG: frozenset({"point_diameter", "point_length", "point_base_diameter"}),
+    PointGeometry.CUP: frozenset({"point_diameter", "point_base_diameter", "point_length", "point_angle_deg", "cup_opening_diameter", "cup_depth", "cup_angle_deg"}),
 }
 
 ALL_DIMENSION_KEYS = frozenset(
@@ -194,7 +217,15 @@ ALL_DIMENSION_KEYS = frozenset(
         "transition_envelope_diameter",
         "end_chamfer_length",
         "end_chamfer_angle_deg",
+        "drive_end_chamfer_angle_deg",
+        "cup_angle_deg",
         "drive_recess_across_flats",
+        "drive_end_chamfer_length",
+        "drive_end_chamfer_angle_deg",
+        "point_base_diameter",
+        "cup_opening_diameter",
+        "cup_depth",
+        "cup_angle_deg",
         "drive_slot_width",
         "drive_slot_length",
         "drive_arm_width",
@@ -235,6 +266,8 @@ ANGLE_KEYS = frozenset(
         "point_angle_deg",
         "head_chamfer_angle_deg",
         "end_chamfer_angle_deg",
+        "drive_end_chamfer_angle_deg",
+        "cup_angle_deg",
     }
 )
 
@@ -261,6 +294,8 @@ def allowed_dimension_keys(category: ComponentCategory, variant: "Variant") -> f
                 "transition_envelope_diameter",
                 "end_chamfer_length",
                 "end_chamfer_angle_deg",
+        "drive_end_chamfer_angle_deg",
+        "cup_angle_deg",
             }
             if variant.head in {HeadGeometry.CYLINDRICAL, HeadGeometry.LOW_CYLINDRICAL}:
                 keys |= set(SOCKET_GEOMETRY_DIMENSION_KEYS)
@@ -271,7 +306,12 @@ def allowed_dimension_keys(category: ComponentCategory, variant: "Variant") -> f
         return frozenset(keys)
     if category is ComponentCategory.SET_SCREW:
         assert variant.point is not None
-        return frozenset(THREAD_DIMENSION_KEYS | POINT_DIMENSION_KEYS[variant.point])
+        keys = set(THREAD_DIMENSION_KEYS | POINT_DIMENSION_KEYS[variant.point])
+        if variant.drive is DriveType.INTERNAL_HEX:
+            keys |= set(SET_SCREW_GEOMETRY_DIMENSION_KEYS)
+        elif variant.drive is DriveType.SLOTTED:
+            keys |= {"drive_recess_width", "drive_recess_depth", "drive_end_chamfer_length", "drive_end_chamfer_angle_deg"}
+        return frozenset(keys)
     if category is ComponentCategory.NUT:
         assert variant.nut_geometry is not None
         keys = {"width_across_flats", "nut_height", "thread_pitch_diameter", "thread_minor_diameter"}
@@ -1435,6 +1475,8 @@ class _Parser:
             if not (0 < angle_deg < 90):
                 fail(
                     "end_chamfer_angle_deg",
+        "drive_end_chamfer_angle_deg",
+        "cup_angle_deg",
                     "the end chamfer angle must be strictly between 0 and 90 degrees "
                     "from the fastener axis.",
                 )

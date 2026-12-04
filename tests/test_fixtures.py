@@ -90,7 +90,7 @@ def test_fixtures_demonstrate_required_coverage() -> None:
 
 def test_fixture_files_live_under_tests_and_are_documented_as_synthetic() -> None:
     files = sorted(FIXTURE_DIR.glob("*.json"))
-    assert len(files) == 16
+    assert len(files) == 18
     for path in files:
         document = json.loads(path.read_text(encoding="utf-8"))
         description = document["provenance"]["source"]["description"].lower()

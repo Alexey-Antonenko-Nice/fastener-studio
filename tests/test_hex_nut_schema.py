@@ -33,8 +33,8 @@ def test_schema_versions_1_2_1_3_1_4_are_accepted() -> None:
     assert versions["synth-hex-9060"] == "1.2"
     assert versions["synth-socket-9070"] == "1.3"
     assert versions["synth-nut-9076"] == "1.4"
-    assert SCHEMA_VERSION == "1.6"
-    assert SUPPORTED_SCHEMA_VERSIONS == frozenset({"1.2", "1.3", "1.4", "1.5", "1.6"})
+    assert SCHEMA_VERSION == "1.7"
+    assert SUPPORTED_SCHEMA_VERSIONS == frozenset({"1.2", "1.3", "1.4", "1.5", "1.6", "1.7"})
 
 
 def test_nut_resolution_has_normal_and_thin_heights() -> None:

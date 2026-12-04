@@ -235,6 +235,30 @@ feature intersections are checked for positive remaining wall and positive
 bearing areas. No hidden defaults or normative data are used. Synthetic schema
 1.4 dimensions are documented in DATASET_SCHEMA.md.
 
+## Set screws (synthetic)
+
+`geometry/set_screw.py` builds headless set screws with flat, cone, dog or cup
+points and either an internal-hex or a slotted drive. Coordinates: Z axis, drive entrance at `Z=0`,
+tip at `Z=-L`, body in negative Z.
+
+The external blank is a continuous revolved profile with an explicit drive-end
+chamfer, simplified or basic flat-root visual thread region, and point-specific
+termination. Four points are supported on one construction path:
+
+- flat: flat distal face with a short radial transition;
+- cone: truncated or sharp conical point from the resolved angle/tip diameter;
+- dog: intentional reduced-diameter cylindrical extension with a shoulder;
+- cup: external conical termination plus a concentric conical cup cavity and a
+  narrow positive annular contact face at `Z=-L`; cup depth is consistent with
+  opening and included angle, and socket/cup axial web must remain positive.
+
+Slotted drives use one flat-bottom cutter wider than the head diameter with a numerical overshoot at both open ends; the slot intentionally intersects the external visual thread surface. The socket uses six planar walls, deterministic orientation, optional entrance
+cone terminating inside the inscribed radius, and a flat bottom. The socket is
+checked against the actual threaded envelope; the cup and socket must not form a
+communicating cavity. Visual grooves now start immediately below the drive-end chamfer and cover the
+socket region wherever positive wall material remains; socket depth alone is not
+an exclusion. Grooves stop before the point transition. All models are synthetic; no ISO/DIN conformity or locking claim.
+
 ## Countersunk screws (synthetic)
 
 `geometry/countersunk_head.py` builds flat countersunk screws with slotted,

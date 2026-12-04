@@ -24,6 +24,10 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.4.2 — cylindrical socket-head cap screw generator: implemented (synthetic).** A cylindrical head with an internal regular-hexagonal socket, optional external head chamfers and socket entrance chamfer is supported over synthetic schema-1.3 definitions, reusing the shared body/thread builder. `simplified` and `visual` are supported; `detailed` remains deferred. No ISO 4762/DIN 912 data or conformity is claimed.
 
+**M1.4.8.1 — set screw thread coverage and cup-point correction: implemented (synthetic).** Visual grooves now cover the socket region wherever wall material remains, and cup points use a coordinated external cone plus narrow annular contact face.
+
+**M1.4.8 — set screw generator: implemented (synthetic).** One generator covers flat, cone, dog and cup point set screws with internal-hex or slotted drives, simplified or visual external threads, manifold solids and research-only placement checks. M1.4.9 (extended range up to M36) is planned but not implemented.
+
 **M1.4.7.2 — countersunk transition and STEP solid integrity: implemented (synthetic).** Countersunk heads now use a sharp cone-to-body junction with no under-head toroidal bead, and exports are single manifold solids. The previous fillet semantics were inappropriate for the conical head.
 
 **M1.4.7.1 — countersunk head/drive correction: implemented (synthetic).** Representative heads now use a finite rim, non-reversing junction and explicit tip chamfers; five drives are distinct: slotted, tapered Phillips-style cross, Pozidriv-style dual cross, internal hex and smooth six-lobe hexalobular.

@@ -27,6 +27,7 @@ from .errors import (
 from .external_body import build_external_body
 from .countersunk_head import CountersunkHeadGeometry, build_countersunk_fastener
 from .hex_nut import HexNutGeometry, build_hex_nut
+from .set_screw import SetScrewGeometry, build_set_screw
 from .hex_head import (
     COORDINATE_SYSTEM,
     GEOMETRY_CHECK_TOLERANCE_MM,
@@ -57,6 +58,7 @@ __all__ = [
     "HexHeadGeometry",
     "CountersunkHeadGeometry",
     "HexNutGeometry",
+    "SetScrewGeometry",
     "InconsistentGeometryDimension",
     "InvalidGeometry",
     "MissingGeometryDimension",
@@ -76,6 +78,7 @@ __all__ = [
     "build_hex_head_fastener",
     "build_countersunk_fastener",
     "build_hex_nut",
+    "build_set_screw",
     "build_plain_washer",
     "build_socket_head_fastener",
     "evaluate_diagnostic",

@@ -1,0 +1,971 @@
+{
+  "schema_version": "1.7",
+  "dataset_id": "synth-set-screw-9080",
+  "dataset_revision": "2026-12-04.1",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9080",
+    "part": null,
+    "edition": "2026",
+    "form": null
+  },
+  "category": "set_screw",
+  "units": "mm",
+  "variants": [
+    {
+      "point": "flat",
+      "drive": "internal_hex"
+    },
+    {
+      "point": "cone",
+      "drive": "internal_hex"
+    },
+    {
+      "point": "dog",
+      "drive": "internal_hex"
+    },
+    {
+      "point": "cup",
+      "drive": "internal_hex"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "3",
+      "pitch": "0.5",
+      "dimensions": {
+        "drive_recess_across_flats": {
+          "nominal": "1.5"
+        },
+        "drive_recess_depth": {
+          "nominal": "2.0"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "nominal": "2.4"
+        },
+        "socket_entrance_chamfer_depth": {
+          "nominal": "0.3"
+        },
+        "drive_end_chamfer_length": {
+          "nominal": "0.2"
+        },
+        "drive_end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "flat",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "1.0"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.0"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "3"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "1.4"
+            },
+            "point_length": {
+              "nominal": "0.8"
+            },
+            "point_base_diameter": {
+              "nominal": "3"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.1"
+            },
+            "cup_opening_diameter": {
+              "nominal": "1.05"
+            },
+            "cup_depth": {
+              "nominal": "0.53"
+            },
+            "cup_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "3.0"
+            },
+            "point_length": {
+              "nominal": "0.45"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "8",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "4",
+      "pitch": "0.7",
+      "dimensions": {
+        "drive_recess_across_flats": {
+          "nominal": "2.0"
+        },
+        "drive_recess_depth": {
+          "nominal": "2.5"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "nominal": "3.2"
+        },
+        "socket_entrance_chamfer_depth": {
+          "nominal": "0.3"
+        },
+        "drive_end_chamfer_length": {
+          "nominal": "0.25"
+        },
+        "drive_end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "flat",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "1.4"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.4"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "4"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "1.8"
+            },
+            "point_length": {
+              "nominal": "0.9"
+            },
+            "point_base_diameter": {
+              "nominal": "4"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.8"
+            },
+            "cup_opening_diameter": {
+              "nominal": "1.4"
+            },
+            "cup_depth": {
+              "nominal": "0.7"
+            },
+            "cup_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "4.0"
+            },
+            "point_length": {
+              "nominal": "0.6"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "8",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "5",
+      "pitch": "0.8",
+      "dimensions": {
+        "drive_recess_across_flats": {
+          "nominal": "2.5"
+        },
+        "drive_recess_depth": {
+          "nominal": "3.0"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "nominal": "4.0"
+        },
+        "socket_entrance_chamfer_depth": {
+          "nominal": "0.3"
+        },
+        "drive_end_chamfer_length": {
+          "nominal": "0.3"
+        },
+        "drive_end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "flat",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "1.8"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.8"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "5"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.2"
+            },
+            "point_length": {
+              "nominal": "1.0"
+            },
+            "point_base_diameter": {
+              "nominal": "5"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "3.5"
+            },
+            "cup_opening_diameter": {
+              "nominal": "1.75"
+            },
+            "cup_depth": {
+              "nominal": "0.88"
+            },
+            "cup_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "5.0"
+            },
+            "point_length": {
+              "nominal": "0.75"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "8",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "6",
+      "pitch": "1.0",
+      "dimensions": {
+        "drive_recess_across_flats": {
+          "nominal": "3.0"
+        },
+        "drive_recess_depth": {
+          "nominal": "3.5"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "nominal": "4.8"
+        },
+        "socket_entrance_chamfer_depth": {
+          "nominal": "0.3"
+        },
+        "drive_end_chamfer_length": {
+          "nominal": "0.35"
+        },
+        "drive_end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "flat",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.2"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "3.2"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "6"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.6"
+            },
+            "point_length": {
+              "nominal": "1.2"
+            },
+            "point_base_diameter": {
+              "nominal": "6"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "4.2"
+            },
+            "cup_opening_diameter": {
+              "nominal": "2.1"
+            },
+            "cup_depth": {
+              "nominal": "1.05"
+            },
+            "cup_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "6.0"
+            },
+            "point_length": {
+              "nominal": "0.9"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "8",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "8",
+      "pitch": "1.25",
+      "dimensions": {
+        "drive_recess_across_flats": {
+          "nominal": "4.0"
+        },
+        "drive_recess_depth": {
+          "nominal": "4.5"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "nominal": "6.0"
+        },
+        "socket_entrance_chamfer_depth": {
+          "nominal": "0.3"
+        },
+        "drive_end_chamfer_length": {
+          "nominal": "0.4"
+        },
+        "drive_end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "flat",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "2.8"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "4.0"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "8"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "3.2"
+            },
+            "point_length": {
+              "nominal": "1.4"
+            },
+            "point_base_diameter": {
+              "nominal": "8"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "5.6"
+            },
+            "cup_opening_diameter": {
+              "nominal": "2.8"
+            },
+            "cup_depth": {
+              "nominal": "1.4"
+            },
+            "cup_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "8.0"
+            },
+            "point_length": {
+              "nominal": "1.2"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "16",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "10",
+      "pitch": "1.5",
+      "dimensions": {
+        "drive_recess_across_flats": {
+          "nominal": "5.0"
+        },
+        "drive_recess_depth": {
+          "nominal": "5.5"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "nominal": "7.2"
+        },
+        "socket_entrance_chamfer_depth": {
+          "nominal": "0.3"
+        },
+        "drive_end_chamfer_length": {
+          "nominal": "0.5"
+        },
+        "drive_end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "flat",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "3.5"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "4.8"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "10"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "4.0"
+            },
+            "point_length": {
+              "nominal": "1.6"
+            },
+            "point_base_diameter": {
+              "nominal": "10"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "7.0"
+            },
+            "cup_opening_diameter": {
+              "nominal": "3.5"
+            },
+            "cup_depth": {
+              "nominal": "1.75"
+            },
+            "cup_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "10.0"
+            },
+            "point_length": {
+              "nominal": "1.5"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "16",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "12",
+      "pitch": "1.75",
+      "dimensions": {
+        "drive_recess_across_flats": {
+          "nominal": "6.0"
+        },
+        "drive_recess_depth": {
+          "nominal": "6.5"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "nominal": "8.5"
+        },
+        "socket_entrance_chamfer_depth": {
+          "nominal": "0.3"
+        },
+        "drive_end_chamfer_length": {
+          "nominal": "0.6"
+        },
+        "drive_end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "flat",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "4.2"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "5.6"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "12"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "4.8"
+            },
+            "point_length": {
+              "nominal": "1.8"
+            },
+            "point_base_diameter": {
+              "nominal": "12"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "8.4"
+            },
+            "cup_opening_diameter": {
+              "nominal": "4.2"
+            },
+            "cup_depth": {
+              "nominal": "2.1"
+            },
+            "cup_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "12.0"
+            },
+            "point_length": {
+              "nominal": "1.8"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "16",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "10.0",
+      "pitch": "1.25",
+      "dimensions": {
+        "drive_recess_across_flats": {
+          "nominal": "5.0"
+        },
+        "drive_recess_depth": {
+          "nominal": "5.5"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "nominal": "7.2"
+        },
+        "socket_entrance_chamfer_depth": {
+          "nominal": "0.3"
+        },
+        "drive_end_chamfer_length": {
+          "nominal": "0.5"
+        },
+        "drive_end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "variant_dimensions": [
+        {
+          "variant": {
+            "point": "flat",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "3.5"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cone",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "4.8"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "10"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "dog",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "4.0"
+            },
+            "point_length": {
+              "nominal": "1.6"
+            },
+            "point_base_diameter": {
+              "nominal": "10"
+            }
+          }
+        },
+        {
+          "variant": {
+            "point": "cup",
+            "drive": "internal_hex"
+          },
+          "dimensions": {
+            "point_diameter": {
+              "nominal": "7.0"
+            },
+            "cup_opening_diameter": {
+              "nominal": "3.5"
+            },
+            "cup_depth": {
+              "nominal": "1.75"
+            },
+            "cup_angle_deg": {
+              "nominal": "90"
+            },
+            "point_base_diameter": {
+              "nominal": "10.0"
+            },
+            "point_length": {
+              "nominal": "1.5"
+            },
+            "point_angle_deg": {
+              "nominal": "90"
+            }
+          }
+        }
+      ],
+      "lengths": [
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-set-screw-fixture",
+      "description": "Artificial set screw dimensions; no ISO/DIN data or conformity.",
+      "location": "tests/fixtures/datasets/synth-set-screw-9080.json"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only"
+    },
+    "notes": [
+      "All dimensions are invented.",
+      "Internal-hex drive only.",
+      "Not for production."
+    ]
+  },
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6g"
+  },
+  "rules": {
+    "length_reference": "including_head",
+    "thread_coverage": [
+      "full"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  }
+}

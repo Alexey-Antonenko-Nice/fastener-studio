@@ -40,21 +40,21 @@ npm test        # Node built-in test runner, 22 focused tests
 
 ## Illustration generation
 
-The family and form assets in `assets/fasteners/` are original CAD-derived raster renders
-and orthographic line drawings of accepted synthetic CAD models. Regenerate them with the separate manual tool (requires the local
+The family assets are original shaded CAD-derived raster renders. All 15 parameter selectors are uniform HLR line assets: five countersunk drives, two set-screw drives, four point sections, two nut forms and two washer forms. Regenerate them with the separate manual tool (requires the local
 development environment with CadQuery/VTK and Pillow; not a runtime dependency):
 
 ```powershell
 .\.venv\Scripts\python.exe tools\render_frontend_assets.py
 ```
 
-Family/form assets are VTK-shaded raster renders. Countersunk drive assets are
-top-view HLR line SVGs; point assets are HLR axial-section line SVGs focused on
-the point. Source models: SYNTH 9060 hex bolt, SYNTH 9070 socket cap, SYNTH 9077
+Family assets are VTK-shaded raster renders. Countersunk drives, set-screw drives,
+nut/washer forms and set-screw point sections are HLR line SVGs. The point
+sections use the corrected SYNTH 9080/9081 revisions and a common scale/orientation. Source models: SYNTH 9060 hex bolt, SYNTH 9070 socket cap, SYNTH 9077
 countersunk (all five drives), SYNTH 9080/9081 set screws (four points, two
 drives), SYNTH 9076 hex nuts (normal/thin) and SYNTH 9075 washers (normal/large).
-The asset normalizer uses local headless Chrome for ink-bounds cropping; this is
-asset tooling only, never a runtime dependency.
+The asset generator uses local HLR tooling; this is asset tooling only, never a
+runtime dependency. `manifest.json` records source dataset/revision, variant,
+dimensions, representation, projection, sectioning, style and scale group.
 These are illustrative UI assets, not normative drawings.
 
 ## Layout behavior
@@ -68,7 +68,7 @@ The desktop workspace is constrained to the browser viewport. The configuration 
 - `app.js` — family tiles, viewport placeholder, family-dependent controls.
 - `state.js` — selections, options, resolution, artifact/preview/request slices.
 - `mock-data.js` — explicitly illustrative data; not a production catalogue.
-- `assets/fasteners/` — original raster renders generated from accepted CAD models.
+- `assets/fasteners/` — accepted shaded family rasters and uniform HLR parameter line SVGs generated from accepted CAD models.
 - `tests/` — Node state and shell tests.
 
 ## Thread-length API gap

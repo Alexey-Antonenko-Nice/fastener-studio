@@ -70,15 +70,15 @@ test("viewport is clearly marked as a schematic placeholder", async () => {
 });
 
 
-test("graphical drive, point and form selectors use original raster assets", async () => {
+test("all fifteen parameter selectors use uniform CAD line assets", async () => {
   const app = await read("app.js");
   for (const needle of [
     "makeGraphicChoice",
     "point-${value}.svg",
-    "drive-set-${drive}.png",
+    "drive-set-${drive}.svg",
     "drive-countersunk-${drive}.svg",
-    "nut-normal.png",
-    "washer-normal.png",
+    "nut-normal.svg",
+    "washer-normal.svg",
   ]) {
     assert.match(app, new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
@@ -89,8 +89,8 @@ test("graphical drive, point and form selectors use original raster assets", asy
     "set-screw.png",
     "hex-nut.png",
     "washer.png",
-    "drive-set-internal_hex.png",
-    "drive-set-slotted.png",
+    "drive-set-internal_hex.svg",
+    "drive-set-slotted.svg",
     "drive-countersunk-slotted.svg",
     "drive-countersunk-phillips.svg",
     "drive-countersunk-pozidriv.svg",
@@ -100,8 +100,10 @@ test("graphical drive, point and form selectors use original raster assets", asy
     "point-flat.svg",
     "point-cone.svg",
     "point-dog.svg",
-    "nut-thin.png",
-    "washer-large.png",
+    "nut-normal.svg",
+    "nut-thin.svg",
+    "washer-normal.svg",
+    "washer-large.svg",
   ]) {
     const stat = await statFile(path.join(root, "assets", "fasteners", file));
     assert.ok(stat.size > 1000, file);
@@ -142,10 +144,29 @@ test("engineering variant images are large enough for desktop inspection", async
 test("point and drive illustrations declare the correct source semantics", async () => {
   const manifest = JSON.parse(await read("assets/fasteners/manifest.json"));
   for (const point of ["flat", "cone", "dog", "cup"]) {
-    assert.equal(manifest.assets[`point-${point}.svg`].point, point);
+    const entry = manifest.assets[`point-${point}.svg`];
+    assert.equal(entry.source_variant.point, point);
+    assert.equal(entry.dataset_revision, "2026-12-04.2");
+    assert.equal(entry.scale_group, "set-screw-points");
   }
   for (const drive of ["slotted", "phillips", "pozidriv", "internal_hex", "hexalobular"]) {
-    assert.equal(manifest.assets[`drive-countersunk-${drive}.svg`].drive, drive);
+    assert.equal(manifest.assets[`drive-countersunk-${drive}.svg`].source_variant.drive, drive);
+    assert.equal(manifest.assets[`drive-countersunk-${drive}.svg`].scale_group, "countersunk-drives");
+  }
+  assert.equal(manifest.assets["drive-set-internal_hex.svg"].dataset_revision, "2026-12-04.2");
+  assert.equal(manifest.assets["drive-set-slotted.svg"].dataset_revision, "2026-12-04.3");
+  for (const name of ["nut-normal.svg", "nut-thin.svg"]) {
+    assert.equal(manifest.assets[name].scale_group, "nut-forms");
+  }
+  for (const name of ["washer-normal.svg", "washer-large.svg"]) {
+    assert.equal(manifest.assets[name].scale_group, "washer-forms");
+  }
+  for (const name of ["hex-bolt.png", "socket-cap.png", "countersunk.png", "set-screw.png", "hex-nut.png", "washer.png"]) {
+    assert.equal(manifest.assets[name].rendering_style, "VTK shaded raster");
+  }
+  assert.equal(Object.keys(manifest.assets).length, 21);
+  for (const name of ["nut-normal.svg", "nut-thin.svg", "washer-normal.svg", "washer-large.svg"]) {
+    assert.equal(manifest.assets[name].rendering_style, "HLR visible-edge SVG");
   }
 });
 

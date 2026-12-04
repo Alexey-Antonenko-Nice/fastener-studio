@@ -186,7 +186,7 @@ function makeGraphicChoice(label, name, options, value, onChange, help, columns 
 }
 
 function driveImage(familyId, drive) {
-  if (familyId === "set-screw") return `assets/fasteners/drive-set-${drive}.png`;
+  if (familyId === "set-screw") return `assets/fasteners/drive-set-${drive}.svg`;
   if (familyId === "countersunk") return `assets/fasteners/drive-countersunk-${drive}.svg`;
   return null;
 }
@@ -273,7 +273,7 @@ function renderControls() {
       state.availableOptions.nutForms.map((value) => ({
         value,
         label: optionLabel("nutForm", value),
-        image: value === "thin_hex" ? "assets/fasteners/nut-thin.png" : "assets/fasteners/nut-normal.png",
+        image: value === "thin_hex" ? "assets/fasteners/nut-thin.svg" : "assets/fasteners/nut-normal.svg",
       })),
       s.nutForm,
       (value) => {
@@ -291,7 +291,7 @@ function renderControls() {
       state.availableOptions.washerForms.map((value) => ({
         value,
         label: optionLabel("washerForm", value),
-        image: value === "large_flat" ? "assets/fasteners/washer-large.png" : "assets/fasteners/washer-normal.png",
+        image: value === "large_flat" ? "assets/fasteners/washer-large.svg" : "assets/fasteners/washer-normal.svg",
       })),
       s.washerForm,
       (value) => {

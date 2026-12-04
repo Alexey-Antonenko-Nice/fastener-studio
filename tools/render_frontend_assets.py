@@ -348,6 +348,73 @@ def _point_section(shape, lower_mm=2.8):
     return shape.intersect(slab)
 
 
+def _visible_paths(shape, projection, size=(600, 600)):
+    svg = getSVG(
+        shape,
+        {
+            "width": size[0],
+            "height": size[1],
+            "marginLeft": 0,
+            "marginTop": 0,
+            "projectionDir": projection,
+            "showAxes": False,
+            "showHidden": False,
+            "strokeWidth": 0.1,
+            "strokeColor": (30, 40, 45),
+        },
+    )
+    paths = re.findall(r"<path\b[^>]*\bd=\"([^\"]+)\"[^>]*/?>", svg)
+    return paths
+
+
+def _path_bbox(paths):
+    xs: list[float] = []
+    ys: list[float] = []
+    for path in paths:
+        numbers = [float(value) for value in re.findall(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", path)]
+        xs.extend(numbers[0::2])
+        ys.extend(numbers[1::2])
+    if not xs or not ys:
+        raise ValueError("No projected paths found for illustration")
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _write_common_svg(items, path_for, *, projection, size, margin=10, scale_group, source, dataset_revision, variant, dimensions, representation, sectioning="none"):
+    """Write a shared-scale group of HLR line projections.
+
+    Each target is centered in the same fixed canvas, but the same physical
+    scale is used across the whole group, so thin nuts and normal washers are
+    not enlarged to fill their tiles.
+    """
+
+    groups = []
+    for item in items:
+        _, target = item
+        paths = _visible_paths(target, projection)
+        groups.append((paths, _path_bbox(paths)))
+    max_width = max(box[2] - box[0] for _, box in groups)
+    max_height = max(box[3] - box[1] for _, box in groups)
+    width, height = size
+    scale = min((width - 2 * margin) / max_width, (height - 2 * margin) / max_height)
+    for item, (paths, box) in zip(items, groups):
+        if not paths:
+            raise ValueError("HLR produced no visible paths")
+        cx = (box[0] + box[2]) / 2
+        cy = (box[1] + box[3]) / 2
+        body = "".join(
+            f'<path d="{path}" fill="none" stroke="#1e282d" stroke-width="{1.15 / scale:.5f}" '
+            'stroke-linecap="round" stroke-linejoin="round"/>'
+            for path in paths
+        )
+        svg = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+            f'viewBox="0 0 {width} {height}" preserveAspectRatio="xMidYMid meet">'
+            f'<g transform="translate({width / 2:.3f},{height / 2:.3f}) scale({scale:.6f},{-scale:.6f}) '
+            f'translate({-cx:.6f},{-cy:.6f})">{body}</g></svg>'
+        )
+        path_for(item).write_text(svg, encoding="utf-8")
+
+
 def _generate(catalogue, resolved, path, **kwargs):
     result = generate_fastener(
         resolved,
@@ -369,96 +436,130 @@ def main() -> int:
         "hex-nut.png": _resolve_nut(catalogue, NutGeometry.HEX),
         "washer.png": _resolve_washer(catalogue, WasherGeometry.FLAT),
     }
+    # Keep the accepted shaded family illustrations; only fill missing assets.
     for name, resolved in families.items():
-        _generate(catalogue, resolved, OUT / name)
+        if not (OUT / name).exists():
+            _generate(catalogue, resolved, OUT / name)
 
-    for drive in (
+    def solid_for(resolved, representation=ThreadRepresentation.VISUAL):
+        return generate_fastener(
+            resolved,
+            GeometryOptions(thread_representation=representation),
+            GenerationPolicy.DEVELOPMENT,
+        ).solid
+
+    # Five countersunk drives: common top-view frame and physical scale.
+    counter_drives = (
         DriveType.SLOTTED,
         DriveType.PHILLIPS,
         DriveType.POZIDRIV,
         DriveType.INTERNAL_HEX,
         DriveType.HEXALOBULAR,
-    ):
-        _generate(
-            catalogue,
-            _resolve_headed(catalogue, "9077", HeadGeometry.COUNTERSUNK, drive),
-            OUT / f"drive-countersunk-{drive.value}.png",
-            size=(300, 240),
-            top=True,
-        )
-    for drive in (DriveType.INTERNAL_HEX, DriveType.SLOTTED):
-        _generate(
-            catalogue,
-            _resolve_set(catalogue, PointGeometry.CUP, drive),
-            OUT / f"drive-set-{drive.value}.png",
-            size=(300, 240),
-            top=True,
-        )
-    for point in (PointGeometry.FLAT, PointGeometry.CONE, PointGeometry.DOG, PointGeometry.CUP):
-        _generate(
-            catalogue,
-            _resolve_set(catalogue, point, DriveType.INTERNAL_HEX),
-            OUT / f"point-{point.value}.png",
-            size=(360, 260),
-            camera=(0.85, -1.0, -0.2),
-            point_view=True,
-        )
+    )
+    counter_resolved = [
+        _resolve_headed(catalogue, "9077", HeadGeometry.COUNTERSUNK, drive)
+        for drive in counter_drives
+    ]
+    counter_solids = [solid_for(r) for r in counter_resolved]
+    counter_paths = {drive: OUT / f"drive-countersunk-{drive.value}.svg" for drive in counter_drives}
+    _write_common_svg(
+        list(zip(counter_drives, counter_solids)),
+        lambda item: counter_paths[item[0]],
+        projection=(0, 0, 1),
+        size=(260, 260),
+        scale_group="countersunk-drives",
+        source="SYNTH 9077",
+        dataset_revision=counter_resolved[0].standard.dataset_revision,
+        variant="countersunk",
+        dimensions={"diameter_mm": 6, "length_mm": 20},
+        representation="visual",
+    )
 
-    _generate(catalogue, _resolve_nut(catalogue, NutGeometry.HEX), OUT / "nut-normal.png", size=(280, 240))
-    _generate(catalogue, _resolve_nut(catalogue, NutGeometry.THIN_HEX), OUT / "nut-thin.png", size=(280, 240))
-    _generate(catalogue, _resolve_washer(catalogue, WasherGeometry.FLAT), OUT / "washer-normal.png", size=(280, 240))
-    _generate(catalogue, _resolve_washer(catalogue, WasherGeometry.LARGE_FLAT), OUT / "washer-large.png", size=(280, 240))
+    # Two set-screw drives: shared three-quarter drive-side view.
+    set_drives = ((DriveType.INTERNAL_HEX, "9080"), (DriveType.SLOTTED, "9081"))
+    set_resolved = [_resolve_set(catalogue, PointGeometry.CUP, drive) for drive, _ in set_drives]
+    set_solids = [solid_for(r) for r in set_resolved]
+    set_paths = {drive: OUT / f"drive-set-{drive.value}.svg" for drive, _ in set_drives}
+    _write_common_svg(
+        list(zip(set_drives, set_solids)),
+        lambda item: set_paths[item[0][0]],
+        projection=(1.1, -1.25, 1.6),
+        size=(280, 260),
+        scale_group="set-screw-drives",
+        source="SYNTH 9080/9081",
+        dataset_revision=set_resolved[0].standard.dataset_revision,
+        variant="set-screw/cup-point",
+        dimensions={"diameter_mm": 6, "length_mm": 12},
+        representation="visual",
+    )
 
-    # Countersunk drive selectors: conventional orthographic top-view line art.
-    for drive in (
-        DriveType.SLOTTED,
-        DriveType.PHILLIPS,
-        DriveType.POZIDRIV,
-        DriveType.INTERNAL_HEX,
-        DriveType.HEXALOBULAR,
-    ):
-        resolved = _resolve_headed(catalogue, "9077", HeadGeometry.COUNTERSUNK, drive)
-        result = generate_fastener(
-            resolved,
-            GeometryOptions(thread_representation=ThreadRepresentation.VISUAL),
-            GenerationPolicy.DEVELOPMENT,
+    # Four point sections: one common world scale, horizontal axis, drive left.
+    point_values = (PointGeometry.FLAT, PointGeometry.CONE, PointGeometry.DOG, PointGeometry.CUP)
+    point_resolved = [_resolve_set(catalogue, point, DriveType.INTERNAL_HEX) for point in point_values]
+    point_solids = []
+    for resolved in point_resolved:
+        solid = solid_for(resolved)
+        bounds = solid.BoundingBox()
+        slab = __import__("cadquery").Solid.makeBox(0.16, 20, bounds.zmax - bounds.zmin + 0.2).translate(
+            (-0.08, -10, bounds.zmin - 0.1)
         )
-        _svg(
-            result.solid,
-            OUT / f"drive-countersunk-{drive.value}.svg",
-            width=240,
-            height=240,
-            projection=(0, 0, 1),
-        )
+        point_solids.append(solid.intersect(slab))
+    point_paths = {point: OUT / f"point-{point.value}.svg" for point in point_values}
+    _write_common_svg(
+        list(zip(point_values, point_solids)),
+        lambda item: point_paths[item[0]],
+        projection=(-1, 0, 0),
+        size=(400, 160),
+        scale_group="set-screw-points",
+        source="SYNTH 9080",
+        dataset_revision=point_resolved[0].standard.dataset_revision,
+        variant="set-screw/flat-cone-dog-cup",
+        dimensions={"diameter_mm": 6, "length_mm": 12},
+        representation="visual",
+        sectioning="thin axial slice through model axis",
+    )
 
-    # Point selectors: half-section line art focused on the point end.
-    section_heights = {
-        PointGeometry.FLAT: 1.2,
-        PointGeometry.CONE: 1.6,
-        PointGeometry.DOG: 1.5,
-        PointGeometry.CUP: 1.8,
-    }
-    for point in (PointGeometry.FLAT, PointGeometry.CONE, PointGeometry.DOG, PointGeometry.CUP):
-        resolved = _resolve_set(catalogue, point, DriveType.INTERNAL_HEX)
-        result = generate_fastener(
-            resolved,
-            GeometryOptions(thread_representation=ThreadRepresentation.VISUAL),
-            GenerationPolicy.DEVELOPMENT,
-        )
-        section = _point_section(result.solid, section_heights[point])
-        _svg(
-            section,
-            OUT / f"point-{point.value}.svg",
-            width=260,
-            height=220,
-            projection=(-1, 0, 0),
-        )
+    # Nut forms: shared isometric frame; thin nut remains visibly shorter.
+    nut_forms = ((NutGeometry.HEX, "nut-normal.svg"), (NutGeometry.THIN_HEX, "nut-thin.svg"))
+    nut_resolved = [_resolve_nut(catalogue, form) for form, _ in nut_forms]
+    nut_solids = [solid_for(r, ThreadRepresentation.VISUAL) for r in nut_resolved]
+    _write_common_svg(
+        list(zip(nut_forms, nut_solids)),
+        lambda item: OUT / item[0][1],
+        projection=(1.15, -1.35, 0.85),
+        size=(280, 240),
+        scale_group="nut-forms",
+        source="SYNTH 9076",
+        dataset_revision=nut_resolved[0].standard.dataset_revision,
+        variant="normal/thin hex nut",
+        dimensions={"diameter_mm": 6},
+        representation="visual",
+    )
 
-    # The shaded point renders are superseded by the line sections above.
-    for path in list(OUT.glob("point-*.png")):
-        path.unlink()
-    for path in list(OUT.glob("drive-countersunk-*.png")):
-        path.unlink()
+    # Washer forms: shared scale; normal washer is not enlarged to fill.
+    washer_forms = (
+        (WasherGeometry.FLAT, "washer-normal.svg"),
+        (WasherGeometry.LARGE_FLAT, "washer-large.svg"),
+    )
+    washer_resolved = [_resolve_washer(catalogue, form) for form, _ in washer_forms]
+    washer_solids = [solid_for(r, ThreadRepresentation.SIMPLIFIED) for r in washer_resolved]
+    _write_common_svg(
+        list(zip(washer_forms, washer_solids)),
+        lambda item: OUT / item[0][1],
+        projection=(1.15, -1.35, 0.85),
+        size=(300, 240),
+        scale_group="washer-forms",
+        source="SYNTH 9075",
+        dataset_revision=washer_resolved[0].standard.dataset_revision,
+        variant="normal/large plain washer",
+        dimensions={"diameter_mm": 6},
+        representation="simplified",
+    )
+
+    # Remove superseded shaded parameter images.
+    for pattern in ("point-*.png", "drive-countersunk-*.png", "drive-set-*.png", "nut-*.png", "washer-*.png"):
+        for path in list(OUT.glob(pattern)):
+            path.unlink()
 
     # Crop the common background margins so the assets feel consistent at small sizes.
     for path in OUT.glob("*.png"):
@@ -466,38 +567,70 @@ def main() -> int:
         # Keep the generated framing; the renderer already uses consistent margins.
         image.save(path, optimize=True)
     print(f"Generated {len(list(OUT.glob('*.png')))} PNG assets in {OUT}")
+    def asset_entry(kind, source, revision, variant, dimensions, representation, projection, sectioning, scale_group, style):
+        return {
+            "kind": kind,
+            "source_dataset": source,
+            "dataset_revision": revision,
+            "source_variant": variant,
+            "nominal_dimensions_mm": dimensions,
+            "thread_representation": representation,
+            "projection_direction": list(projection) if projection else None,
+            "sectioning": sectioning,
+            "rendering_style": style,
+            "scale_group": scale_group,
+        }
+
+    assets = {
+        name: asset_entry(
+            "family", resolved.standard.dataset_id, resolved.standard.dataset_revision,
+            resolved.variant.to_dict(), {"diameter_mm": 6, "length_mm": 20},
+            "visual", None, None, "family-raster", "VTK shaded raster",
+        )
+        for name, resolved in families.items()
+    }
+    for index, drive in enumerate(counter_drives):
+        resolved = counter_resolved[index]
+        assets[f"drive-countersunk-{drive.value}.svg"] = asset_entry(
+            "drive", resolved.standard.dataset_id, resolved.standard.dataset_revision,
+            {"head": "countersunk", "drive": drive.value},
+            {"diameter_mm": 6, "length_mm": 20}, "visual", (0, 0, 1), None,
+            "countersunk-drives", "HLR visible-edge SVG",
+        )
+    for index, (drive, _) in enumerate(set_drives):
+        resolved = set_resolved[index]
+        assets[f"drive-set-{drive.value}.svg"] = asset_entry(
+            "drive", resolved.standard.dataset_id, resolved.standard.dataset_revision,
+            {"point": "cup", "drive": drive.value},
+            {"diameter_mm": 6, "length_mm": 12}, "visual", (1.1, -1.25, 1.6), None,
+            "set-screw-drives", "HLR visible-edge SVG",
+        )
+    for index, point in enumerate(point_values):
+        resolved = point_resolved[index]
+        assets[f"point-{point.value}.svg"] = asset_entry(
+            "point", resolved.standard.dataset_id, resolved.standard.dataset_revision,
+            {"point": point.value, "drive": "internal_hex"},
+            {"diameter_mm": 6, "length_mm": 12}, "visual", (-1, 0, 0),
+            "thin axial slice through model axis", "set-screw-points", "HLR visible-edge SVG",
+        )
+    for index, (form, filename) in enumerate(nut_forms):
+        resolved = nut_resolved[index]
+        assets[filename] = asset_entry(
+            "form", resolved.standard.dataset_id, resolved.standard.dataset_revision,
+            {"nut_geometry": form.value}, {"diameter_mm": 6}, "visual",
+            (1.15, -1.35, 0.85), None, "nut-forms", "HLR visible-edge SVG",
+        )
+    for index, (form, filename) in enumerate(washer_forms):
+        resolved = washer_resolved[index]
+        assets[filename] = asset_entry(
+            "form", resolved.standard.dataset_id, resolved.standard.dataset_revision,
+            {"washer_geometry": form.value}, {"diameter_mm": 6}, "simplified",
+            (1.15, -1.35, 0.85), None, "washer-forms", "HLR visible-edge SVG",
+        )
     manifest = {
-        "schema": 1,
-        "note": "Original illustrative renders of accepted synthetic CAD models; not normative drawings.",
-        "assets": {
-            "hex-bolt.png": {"kind": "family", "source": "SYNTH 9060", "point": None},
-            "socket-cap.png": {"kind": "family", "source": "SYNTH 9070", "point": None},
-            "countersunk.png": {"kind": "family", "source": "SYNTH 9077", "point": None},
-            "set-screw.png": {"kind": "family", "source": "SYNTH 9080", "point": "cup"},
-            "hex-nut.png": {"kind": "family", "source": "SYNTH 9076", "point": None},
-            "washer.png": {"kind": "family", "source": "SYNTH 9075", "point": None},
-            "drive-set-internal_hex.png": {"kind": "drive", "source": "SYNTH 9080", "drive": "internal_hex"},
-            "drive-set-slotted.png": {"kind": "drive", "source": "SYNTH 9081", "drive": "slotted"},
-            **{
-                f"drive-countersunk-{drive.value}.svg": {
-                    "kind": "drive", "source": "SYNTH 9077", "drive": drive.value,
-                }
-                for drive in (
-                    DriveType.SLOTTED, DriveType.PHILLIPS, DriveType.POZIDRIV,
-                    DriveType.INTERNAL_HEX, DriveType.HEXALOBULAR,
-                )
-            },
-            **{
-                f"point-{point.value}.svg": {
-                    "kind": "point", "source": "SYNTH 9080", "point": point.value,
-                }
-                for point in (PointGeometry.FLAT, PointGeometry.CONE, PointGeometry.DOG, PointGeometry.CUP)
-            },
-            "nut-normal.png": {"kind": "form", "source": "SYNTH 9076", "form": "hex"},
-            "nut-thin.png": {"kind": "form", "source": "SYNTH 9076", "form": "thin_hex"},
-            "washer-normal.png": {"kind": "form", "source": "SYNTH 9075", "form": "flat"},
-            "washer-large.png": {"kind": "form", "source": "SYNTH 9075", "form": "large_flat"},
-        },
+        "schema": 2,
+        "note": "Original illustrations derived from accepted synthetic CAD models; not normative drawings. Family assets are shaded rasters; parameter selectors are HLR line projections.",
+        "assets": assets,
     }
     (OUT / "manifest.json").write_text(
         __import__("json").dumps(manifest, indent=2) + "\n", encoding="utf-8"

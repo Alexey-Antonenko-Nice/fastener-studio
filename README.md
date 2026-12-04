@@ -44,6 +44,8 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.9 — M1–M36 dimensional scalability verification: complete.** Synthetic resolved-model matrix covers all six families; this is engine-range verification, not production catalogue coverage.
 
+**M1.4.8.3 — flat-point geometry correction: implemented.** Synthetic `SYNTH 9080`/`9081` flat-point variants now use a broad 0.8 d distal face with a short 45° peripheral chamfer; Cone, Dog and Cup construction is unchanged. Dataset revisions were bumped so canonical cache identities change. This remains synthetic, non-normative data. M1.6.1.4 (frontend asset regeneration) remains separate.
+
 **M1.4.8.2 — slotted set screws and final visual-thread verification: implemented (synthetic).** Slotted drives are supported for flat, cone, dog and cup points.
 
 **M1.4.7.2 — countersunk transition and STEP solid integrity: implemented (synthetic).** Countersunk heads now use a sharp cone-to-body junction with no under-head toroidal bead, and exports are single manifold solids. The previous fillet semantics were inappropriate for the conical head.

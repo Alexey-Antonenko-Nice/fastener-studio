@@ -259,6 +259,18 @@ directory is deleted afterwards and the slot is released.
 launches untrusted code, so this is a robustness boundary rather than an exposed attack surface.
 The worker's working directory is a per-request scratch directory, not a security sandbox.
 
+## Generation API and artifact services (M1.5.1-M1.5.4)
+
+The CAD-bearing modules remain behind the application boundary:
+
+- `geometry/generation.py` is the unified CAD entry point and is worker-only.
+- `cad/client.py` runs the isolated subprocess with bounded request/response/stderr capture.
+- `cad/cache.py` is application-side and stores integrity-verified STEP/manifest entries with deterministic SHA-256 identities, production/development namespaces, atomic directory publication and bounded retention.
+- `api/v1.py` is a thin HTTP layer over `api/catalogue_service.py`, the cache service and the signed artifact-id service. Catalogue discovery, dependent options and resolution never import CadQuery/OCP or start a worker.
+- `api/artifacts.py` issues HMAC-signed selection/representation/namespace/cache-key/artifact-checksum tokens with an expiration; lookup recomputes the canonical identity and compares it with the token before leasing an entry. Downloads re-resolve, recheck eligibility, acquire a cache lease and hold it through streaming.
+
+Production is the default API mode and exposes only production-eligible, generator-supported catalogue entries. Development mode is an explicit server configuration restricted to development/test environments and a loopback host, and is never selectable by a request parameter. The supported cache deployment is one application process per cache root; cross-process single-flight and active leases are deferred.
+
 ## Testing
 
 Planned: every supported dimensional combination at resolver level; representative boundary
@@ -273,7 +285,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-716 tests: 387 infrastructure and 329 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
+750 tests: 419 infrastructure and 331 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

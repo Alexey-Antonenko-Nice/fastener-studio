@@ -15,9 +15,13 @@ from flask import Flask, Response, g, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 
 from .api import api_bp
+from .api.artifacts import ArtifactIdService
+from .api.v1 import v1_bp
+from .cad.cache import CacheService
 from .cad.client import WorkerClient
 from .config import Settings
-from .domain.errors import ApiError, error_payload
+from .domain.catalogue import Catalogue, load_catalogue
+from .domain.errors import ApiError, DomainError, error_payload
 
 STATIC_CONTENT_TYPES = {
     ".css": "text/css",
@@ -38,7 +42,7 @@ HTTP_ERROR_CODES = {
 }
 
 
-def create_app(settings: Settings | None = None, worker_client: WorkerClient | None = None) -> Flask:
+def create_app(settings: Settings | None = None, worker_client: WorkerClient | None = None, cache_service: CacheService | None = None) -> Flask:
     """Build a Flask application.
 
     :param settings: runtime settings; read from the environment when omitted.
@@ -56,7 +60,18 @@ def create_app(settings: Settings | None = None, worker_client: WorkerClient | N
     )
     app.json.sort_keys = False
     app.extensions["fastener_studio.settings"] = settings
-    app.extensions["fastener_studio.worker"] = worker_client or WorkerClient(settings)
+    worker = worker_client or WorkerClient(settings)
+    app.extensions["fastener_studio.worker"] = worker
+    catalogue = (
+        load_catalogue(settings.catalogue_dir)
+        if settings.catalogue_dir.is_dir()
+        else Catalogue(())
+    )
+    app.extensions["fastener_studio.catalogue"] = catalogue
+    app.extensions["fastener_studio.cache"] = cache_service or CacheService(settings, worker)
+    app.extensions["fastener_studio.artifact_signer"] = ArtifactIdService(
+        settings.artifact_id_secret, settings.artifact_id_ttl_seconds
+    )
 
     @app.before_request
     def assign_request_id() -> None:
@@ -73,6 +88,7 @@ def create_app(settings: Settings | None = None, worker_client: WorkerClient | N
         return response
 
     app.register_blueprint(api_bp)
+    app.register_blueprint(v1_bp)
 
     @app.get("/")
     def index() -> Response:
@@ -99,6 +115,26 @@ def _register_error_handlers(app: Flask) -> None:
         if exc.headers:
             response.headers.update(exc.headers)
         return response, exc.status
+
+    @app.errorhandler(DomainError)
+    def handle_domain_error(exc: DomainError) -> tuple[Response, int]:
+        status = 422
+        if exc.code in {"no_matching_dataset", "standard_not_available"}:
+            status = 404
+        elif exc.code == "ambiguous_standard":
+            status = 409
+        elif exc.code == "dataset_not_production_eligible":
+            status = 403
+        elif exc.code in {"resolution_failed", "missing_modelling_decision"}:
+            status = 422
+        payload = ApiError(
+            exc.message,
+            code=exc.code,
+            status=status,
+            fields=[exc.field] if exc.field else None,
+            details=exc.details,
+        )
+        return jsonify(error_payload(payload)), status
 
     @app.errorhandler(HTTPException)
     def handle_http_error(exc: HTTPException) -> tuple[Response, int]:

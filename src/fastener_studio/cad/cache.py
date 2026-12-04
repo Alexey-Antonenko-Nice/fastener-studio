@@ -768,6 +768,34 @@ class CacheService:
                 details={"entries": len(entries), "bytes": usage},
             )
 
+    def get_cached(
+        self,
+        resolved: ResolvedFastener,
+        options: Any = None,
+        trusted_policy: GenerationPolicy | str = GenerationPolicy.PRODUCTION,
+    ) -> ArtifactResult | None:
+        """Return a verified cached artifact without generating or retrying."""
+
+        policy = _normalise_policy(trusted_policy)
+        opts = _normalise_options(options)
+        if policy is GenerationPolicy.PRODUCTION and not resolved.production_supported:
+            raise DatasetNotProductionEligible(
+                "Production generation rejected a dataset that is not production eligible.",
+                field="production_supported",
+                dataset_id=resolved.standard.dataset_id,
+                details={"blockers": list(resolved.production_blockers)},
+            )
+        key, namespace = cache_identity(resolved, opts, policy)
+        self._maintenance()
+        found = self._lookup(key, namespace, resolved, opts, acquire=True)
+        if found is None:
+            return None
+        manifest, artifact_path = found
+        return self._result_from_entry(
+            key, namespace, manifest, artifact_path.parent,
+            hit=True, lookup_ms=0.0, generation_ms=None, lease_acquired=True,
+        )
+
     def get_or_generate(
         self,
         resolved: ResolvedFastener,

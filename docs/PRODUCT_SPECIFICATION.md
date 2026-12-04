@@ -88,6 +88,7 @@ datasets; no dimensional tables are implemented yet.
   interfere with the nominal minor bore; this is a representation limitation,
   not a fit claim.
 - Shared `domain/metric_thread.py` mathematics defines the fundamental triangle, basic pitch diameter, internal minor diameter and external basic/design minor diameters. Visual thread profiles are non-helical synthetic profiles derived from these relationships; no tolerance or conformity claim is made.
+- **Worker generation:** the internal CAD worker supports a bounded `generate_fastener` operation and returns STEP artifact metadata; production policy is enforced in the worker, and development generation is available only through a trusted internal request path. No public endpoint or caching exists yet.
 - **Internal generation entry point:** the dispatcher accepts plain `cylindrical` socket heads, not `low_cylindrical`; unsupported heads/drives are rejected explicitly.
 - **Internal generation entry point:** a unified CAD-only service dispatches the six accepted families, enforces production eligibility before construction and returns a typed result with family metadata and common manifold validation. It is not a public API.
 - Nominal length uses the applicable standard's measurement convention, not necessarily overall

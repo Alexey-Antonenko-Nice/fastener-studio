@@ -27,9 +27,16 @@ from . import protocol
 
 
 def _emit(payload: dict[str, Any]) -> None:
-    json.dump(payload, sys.stdout, separators=(",", ":"))
-    sys.stdout.write("\n")
-    sys.stdout.flush()
+    raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    if len(raw) > protocol.MAX_RESPONSE_BYTES:
+        payload = protocol.error_response(
+            "response_too_large",
+            "The CAD worker response exceeded the response size limit.",
+            op=payload.get("op", "unknown"),
+        )
+        raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    sys.stdout.buffer.write(raw + b"\n")
+    sys.stdout.buffer.flush()
 
 
 def _work_directory(value: str) -> Path:
@@ -102,6 +109,66 @@ def _diagnostic_box(work_dir: Path) -> dict[str, Any]:
     }
 
 
+def _generate_fastener(work_dir: Path, params: dict[str, Any]) -> dict[str, Any]:
+    from ..domain.wire import resolved_from_wire
+    from ..geometry.errors import InvalidGeometry
+    from ..geometry.generation import GenerationPolicy, generate_fastener
+    from ..geometry.options import GeometryOptions
+    from ..export.step import compare_shapes, export_step, import_step, sha256_file
+
+    started = time.perf_counter()
+    request_id = params.get("request_id")
+    if not isinstance(request_id, str) or not (1 <= len(request_id) <= 128):
+        raise protocol.WorkerRequestError("request_id must be a 1-128 character string.")
+    trusted = params.get("trusted_development", False)
+    if not isinstance(trusted, bool):
+        raise protocol.WorkerRequestError("trusted_development must be a boolean.")
+    resolved = resolved_from_wire(params.get("resolved"))
+    raw_options = params.get("options", {"thread_representation": "simplified"})
+    if not isinstance(raw_options, dict):
+        raise protocol.WorkerRequestError("options must be an object.")
+    if set(raw_options) - {"thread_representation"}:
+        raise protocol.WorkerRequestError("options contains unsupported fields.")
+    options = GeometryOptions(thread_representation=raw_options.get("thread_representation", "simplified"))
+    policy = GenerationPolicy.DEVELOPMENT if trusted else GenerationPolicy.PRODUCTION
+    result = generate_fastener(resolved, options, policy)
+    step_path = work_dir / "generated.step"
+    export_step(result.solid, step_path)
+    if step_path.stat().st_size > protocol.MAX_STEP_ARTIFACT_BYTES:
+        raise InvalidGeometry(
+            "Generated STEP artifact exceeds the accepted artifact size limit.",
+            details={"bytes": step_path.stat().st_size, "limit": protocol.MAX_STEP_ARTIFACT_BYTES},
+        )
+    reimported = import_step(step_path)
+    comparison = compare_shapes(result.solid, reimported)
+    metadata = result.metadata
+    return {
+        "operation": "generate_fastener",
+        "request_id": request_id,
+        "family": result.family,
+        "generator": result.generator,
+        "category": result.category,
+        "dataset_id": result.dataset_id,
+        "dataset_revision": result.dataset_revision,
+        "standard_designation": result.standard_designation,
+        "standard_edition": result.standard_edition,
+        "production_supported": result.production_supported,
+        "requested_representation": result.requested_representation,
+        "actual_representation": result.actual_representation,
+        "resolved_identity": result.resolved_identity,
+        "geometry_metadata": metadata,
+        "measurements": result.measurements,
+        "validation": result.validation,
+        "artifact": {
+            "filename": step_path.name,
+            "bytes": step_path.stat().st_size,
+            "sha256": sha256_file(step_path),
+        },
+        "reimport": comparison,
+        "duration_ms": round((time.perf_counter() - started) * 1000),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="fastener-studio-cad-worker",
@@ -122,12 +189,22 @@ def main(argv: list[str] | None = None) -> int:
             result = _ping()
         elif op == "diagnostic_box":
             result = _diagnostic_box(args.work_dir)
+        elif op == "generate_fastener":
+            result = _generate_fastener(args.work_dir, _params)
         else:  # pragma: no cover - decode_request already restricts operations
             raise protocol.WorkerRequestError(f"Unsupported operation {op!r}.")
     except protocol.WorkerRequestError as exc:
         _emit(protocol.error_response("invalid_request", str(exc), op=op))
         return 2
-    except Exception:
+    except (ValueError, KeyError, TypeError) as exc:
+        _emit(protocol.error_response("invalid_request", str(exc), op=op))
+        return 2
+    except Exception as exc:
+        from ..domain.errors import DomainError
+        from ..geometry.errors import GeometryError
+        if isinstance(exc, (DomainError, GeometryError)):
+            _emit(protocol.error_response(exc.code, str(exc), op=op))
+            return 3
         traceback.print_exc(file=sys.stderr)
         _emit(
             protocol.error_response(

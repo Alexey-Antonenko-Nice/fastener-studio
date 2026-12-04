@@ -9,15 +9,18 @@ every exit path, including spawn failure.
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
+import stat
+import threading
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from ..config import Settings
 from ..domain.errors import ApiError
@@ -98,6 +101,8 @@ class WorkerClient:
         *,
         timeout: float | None = None,
         params: dict[str, Any] | None = None,
+        artifact_destination: Path | None = None,
+        max_artifact_bytes: int | None = None,
     ) -> dict[str, Any]:
         effective_timeout = (
             self._settings.worker_timeout_seconds if timeout is None else float(timeout)
@@ -116,9 +121,97 @@ class WorkerClient:
             job_root = str(self._settings.job_root) if self._settings.job_root else None
             job_dir = Path(tempfile.mkdtemp(prefix="fastener-studio-job-", dir=job_root))
             try:
-                return self._run_in_job(op, payload, job_dir, effective_timeout)
+                result = self._run_in_job(op, payload, job_dir, effective_timeout)
+                if op == "generate_fastener":
+                    expected_id = (params or {}).get("request_id")
+                    if result.get("request_id") != expected_id:
+                        raise WorkerProtocolError("Worker response correlation identity does not match the request.")
+                if artifact_destination is not None:
+                    artifact = result.get("artifact")
+                    if not isinstance(artifact, dict):
+                        raise WorkerProtocolError("Worker result is missing artifact information.")
+                    filename = artifact.get("filename")
+                    if filename != "generated.step":
+                        raise WorkerProtocolError("Worker returned an invalid fixed artifact filename.")
+                    source = job_dir / filename
+                    if source.is_symlink() or not source.is_file():
+                        raise WorkerProtocolError("Worker artifact is not a regular file in the owned job directory.")
+                    if source.resolve().parent != job_dir.resolve():
+                        raise WorkerProtocolError("Worker artifact resolves outside the owned job directory.")
+                    try:
+                        mode = source.lstat().st_mode
+                    except OSError as exc:
+                        raise WorkerProtocolError("Worker artifact could not be inspected.") from exc
+                    if not stat.S_ISREG(mode):
+                        raise WorkerProtocolError("Worker artifact is not a regular file.")
+                    artifact_bytes = artifact.get("bytes")
+                    artifact_sha = artifact.get("sha256")
+                    if not isinstance(artifact_bytes, int) or isinstance(artifact_bytes, bool) or artifact_bytes <= 0:
+                        raise WorkerProtocolError("Worker artifact byte count is invalid.")
+                    if not isinstance(artifact_sha, str) or len(artifact_sha) != 64:
+                        raise WorkerProtocolError("Worker artifact SHA-256 is invalid.")
+                    limit = protocol.MAX_STEP_ARTIFACT_BYTES if max_artifact_bytes is None else int(max_artifact_bytes)
+                    if limit <= 0:
+                        raise ValueError("max_artifact_bytes must be greater than zero")
+                    actual_bytes = source.stat().st_size
+                    if actual_bytes <= 0 or actual_bytes > limit:
+                        raise WorkerProtocolError("Worker artifact size is outside the accepted bounds.")
+                    if actual_bytes != artifact_bytes:
+                        raise WorkerProtocolError("Worker artifact size does not match its metadata.")
+                    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+                    if digest != artifact_sha:
+                        raise WorkerProtocolError("Worker artifact SHA-256 does not match its metadata.")
+                    destination = Path(artifact_destination)
+                    try:
+                        destination.parent.mkdir(parents=True, exist_ok=True)
+                    except OSError as exc:
+                        raise WorkerProtocolError("Artifact destination directory could not be created.") from exc
+                    created = False
+                    try:
+                        fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                        created = True
+                        with os.fdopen(fd, "wb") as target, source.open("rb") as stream:
+                            shutil.copyfileobj(stream, target, length=1024 * 1024)
+                    except FileExistsError as exc:
+                        raise WorkerProtocolError("Artifact destination already exists; refusing to overwrite.") from exc
+                    except OSError as exc:
+                        if created:
+                            try:
+                                destination.unlink(missing_ok=True)
+                            except OSError:
+                                pass
+                        raise WorkerProtocolError("Artifact destination could not be published.") from exc
+                    result = dict(result)
+                    result["artifact"] = {**artifact, "path": str(destination)}
+                return result
             finally:
                 shutil.rmtree(job_dir, ignore_errors=True)
+
+    def generate_fastener(
+        self,
+        resolved: Any,
+        *,
+        options: Mapping[str, Any] | None = None,
+        request_id: str,
+        trusted_development: bool = False,
+        timeout: float | None = None,
+        artifact_destination: Path | None = None,
+        max_artifact_bytes: int | None = None,
+    ) -> dict[str, Any]:
+        from ..domain.wire import resolved_to_wire
+
+        return self.run(
+            "generate_fastener",
+            timeout=timeout,
+            params={
+                "resolved": resolved_to_wire(resolved),
+                "options": dict(options or {"thread_representation": "simplified"}),
+                "request_id": request_id,
+                "trusted_development": bool(trusted_development),
+            },
+            artifact_destination=artifact_destination,
+            max_artifact_bytes=max_artifact_bytes,
+        )
 
     # -- internals ---------------------------------------------------------
 
@@ -133,6 +226,68 @@ class WorkerClient:
             "--work-dir",
             str(job_dir),
         ]
+
+    @staticmethod
+    def _read_bounded(stream: Any, limit: int, sink: dict[str, Any]) -> None:
+        data = bytearray()
+        total = 0
+        while True:
+            try:
+                chunk = stream.read(8192)
+            except (OSError, ValueError):
+                break
+            if not chunk:
+                break
+            total += len(chunk)
+            if len(data) < limit:
+                data.extend(chunk[: limit - len(data)])
+        sink["data"] = bytes(data)
+        sink["total"] = total
+
+    def _communicate_bounded(
+        self, proc: subprocess.Popen[bytes], payload: bytes, timeout: float
+    ) -> tuple[bytes, bytes, int, int]:
+        out: dict[str, Any] = {"data": b"", "total": 0}
+        err: dict[str, Any] = {"data": b"", "total": 0}
+
+        def write_stdin() -> None:
+            try:
+                assert proc.stdin is not None
+                proc.stdin.write(payload)
+                proc.stdin.close()
+            except (BrokenPipeError, OSError, ValueError):
+                pass
+
+        assert proc.stdout is not None and proc.stderr is not None
+        readers = [
+            threading.Thread(
+                target=self._read_bounded,
+                args=(proc.stdout, protocol.MAX_RESPONSE_BYTES, out),
+                daemon=True,
+            ),
+            threading.Thread(
+                target=self._read_bounded,
+                args=(proc.stderr, protocol.MAX_STDERR_CAPTURE_BYTES, err),
+                daemon=True,
+            ),
+        ]
+        writer = threading.Thread(target=write_stdin, daemon=True)
+        for thread in readers:
+            thread.start()
+        writer.start()
+        try:
+            proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            self._stop(proc)
+            raise WorkerTimeout(timeout) from None
+        except BaseException:
+            self._stop(proc)
+            raise
+        finally:
+            writer.join(timeout=5)
+            for thread in readers:
+                thread.join(timeout=10)
+        return out["data"], err["data"], int(out["total"]), int(err["total"])
 
     def _run_in_job(
         self, op: str, payload: bytes, job_dir: Path, timeout: float
@@ -171,21 +326,22 @@ class WorkerClient:
             ) from exc
         self.last_process = proc
 
-        stdout = b""
-        stderr = b""
         try:
-            try:
-                stdout, stderr = proc.communicate(payload, timeout=timeout)
-            except subprocess.TimeoutExpired:
-                self._stop(proc)
-                raise WorkerTimeout(timeout) from None
-            except BaseException:
-                self._stop(proc)
-                raise
+            stdout, stderr, stdout_total, stderr_total = self._communicate_bounded(
+                proc, payload, timeout
+            )
         finally:
             # A worker that outlives its request is a defect, never a leftover.
             if proc.poll() is None:
                 self._stop(proc)
+        if stdout_total > protocol.MAX_RESPONSE_BYTES:
+            raise WorkerProtocolError("CAD worker response exceeded the response size limit.")
+        if stderr_total > protocol.MAX_STDERR_CAPTURE_BYTES:
+            logger.warning(
+                "CAD worker stderr exceeded capture limit (%s bytes); captured the first %s bytes.",
+                stderr_total,
+                len(stderr),
+            )
 
         if stderr.strip():
             logger.info(
@@ -233,7 +389,9 @@ class WorkerClient:
             proc.wait(timeout=10)
         except subprocess.TimeoutExpired:
             logger.error("CAD worker pid %s did not exit after being killed.", proc.pid)
-        try:
-            proc.communicate(timeout=5)
-        except (subprocess.SubprocessError, ValueError, OSError):
-            pass
+        for stream in (proc.stdin, proc.stdout, proc.stderr):
+            try:
+                if stream is not None:
+                    stream.close()
+            except OSError:
+                pass

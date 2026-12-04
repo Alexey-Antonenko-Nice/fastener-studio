@@ -16,13 +16,18 @@ PROTOCOL_VERSION = 1
 # The diagnostic solid is fixed and deliberately not configurable.
 DIAGNOSTIC_BOX_MM: tuple[float, float, float] = (40.0, 20.0, 10.0)
 
-MAX_REQUEST_BYTES = 4096
-MAX_RESPONSE_BYTES = 65536
+MAX_REQUEST_BYTES = 65536
+MAX_RESPONSE_BYTES = 1_048_576
+MAX_STDERR_CAPTURE_BYTES = 65_536
+MAX_STEP_ARTIFACT_BYTES = 16 * 1024 * 1024
 
 # Operation name -> accepted parameter names (empty for every M1.1 operation).
 OPERATIONS: dict[str, frozenset[str]] = {
     "ping": frozenset(),
     "diagnostic_box": frozenset(),
+    "generate_fastener": frozenset(
+        {"resolved", "options", "request_id", "trusted_development"}
+    ),
 }
 
 
@@ -41,7 +46,7 @@ def encode_request(op: str, params: dict[str, Any] | None = None) -> bytes:
     unknown = sorted(set(params) - OPERATIONS[op])
     if unknown:
         raise WorkerRequestError(
-            f"Operation {op!r} accepts no parameters; got {', '.join(unknown)}."
+            f"Operation {op!r} does not accept parameter(s): {', '.join(unknown)}."
         )
     payload = {"protocol": PROTOCOL_VERSION, "op": op, "params": params}
     raw = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
@@ -83,7 +88,7 @@ def decode_request(raw: bytes) -> tuple[str, dict[str, Any]]:
     extra = sorted(set(params) - OPERATIONS[op])
     if extra:
         raise WorkerRequestError(
-            f"Operation {op!r} accepts no parameters; got {', '.join(extra)}."
+            f"Operation {op!r} does not accept parameter(s): {', '.join(extra)}."
         )
     return op, dict(params)
 

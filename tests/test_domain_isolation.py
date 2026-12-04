@@ -101,3 +101,20 @@ def test_resolution_does_not_spawn_a_process(monkeypatch) -> None:
     resolved = resolve(catalogue, WasherSelection(geometry="flat", diameter_um=parse_length_um("8")))
     assert resolved.standard.designation == "SYNTH 9040:2019"
     assert spawned == []
+
+
+def test_app_import_does_not_load_cad_or_generation_service() -> None:
+    script = textwrap.dedent(
+        """
+        import sys
+        sys.path.insert(0, sys.argv[1])
+        import fastener_studio.app
+        assert "fastener_studio.geometry.generation" not in sys.modules
+        assert "cadquery" not in sys.modules
+        assert "OCP" not in sys.modules
+        print("app-import-ok")
+        """
+    )
+    completed = subprocess.run([sys.executable, "-c", script, str(SRC)], capture_output=True, text=True, timeout=120)
+    assert completed.returncode == 0, completed.stderr
+    assert "app-import-ok" in completed.stdout

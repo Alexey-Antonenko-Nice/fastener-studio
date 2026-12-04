@@ -23,6 +23,11 @@ DEFAULT_MAX_REQUEST_BYTES = 8192
 DEFAULT_MAX_CONCURRENT_WORKERS = 1
 MAX_CONCURRENT_WORKERS = 8
 ENVIRONMENTS = ("development", "test")
+DEFAULT_CACHE_ROOT = PROJECT_ROOT / "var" / "cache" / "fasteners"
+DEFAULT_CACHE_MAX_BYTES = 512 * 1024 * 1024
+DEFAULT_CACHE_MAX_ENTRIES = 1000
+DEFAULT_CACHE_RETENTION_DAYS = 30
+DEFAULT_CACHE_WAIT_SECONDS = 130.0
 
 
 class ConfigurationError(ValueError):
@@ -83,6 +88,11 @@ class Settings:
     max_concurrent_workers: int = DEFAULT_MAX_CONCURRENT_WORKERS
     frontend_dir: Path = PROJECT_ROOT / "frontend"
     job_root: Path | None = None
+    cache_root: Path = DEFAULT_CACHE_ROOT
+    cache_max_bytes: int = DEFAULT_CACHE_MAX_BYTES
+    cache_max_entries: int = DEFAULT_CACHE_MAX_ENTRIES
+    cache_retention_days: int = DEFAULT_CACHE_RETENTION_DAYS
+    cache_wait_seconds: float = DEFAULT_CACHE_WAIT_SECONDS
 
     def __post_init__(self) -> None:
         if not self.host:
@@ -112,6 +122,14 @@ class Settings:
             raise ConfigurationError(f"Frontend directory not found: {self.frontend_dir}.")
         if self.job_root is not None and not self.job_root.exists():
             raise ConfigurationError(f"FS_JOB_ROOT does not exist: {self.job_root}.")
+        if self.cache_max_bytes < 1:
+            raise ConfigurationError("FS_CACHE_MAX_BYTES must be greater than zero.")
+        if self.cache_max_entries < 1:
+            raise ConfigurationError("FS_CACHE_MAX_ENTRIES must be greater than zero.")
+        if self.cache_retention_days < 0:
+            raise ConfigurationError("FS_CACHE_RETENTION_DAYS must not be negative.")
+        if self.cache_wait_seconds <= 0:
+            raise ConfigurationError("FS_CACHE_WAIT_SECONDS must be greater than zero.")
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -130,6 +148,11 @@ class Settings:
                 "FS_MAX_CONCURRENT_WORKERS", DEFAULT_MAX_CONCURRENT_WORKERS
             ),
             job_root=Path(job_root) if job_root else None,
+            cache_root=Path(_env_text("FS_CACHE_ROOT", str(DEFAULT_CACHE_ROOT))),
+            cache_max_bytes=_env_int("FS_CACHE_MAX_BYTES", DEFAULT_CACHE_MAX_BYTES),
+            cache_max_entries=_env_int("FS_CACHE_MAX_ENTRIES", DEFAULT_CACHE_MAX_ENTRIES),
+            cache_retention_days=_env_int("FS_CACHE_RETENTION_DAYS", DEFAULT_CACHE_RETENTION_DAYS),
+            cache_wait_seconds=_env_float("FS_CACHE_WAIT_SECONDS", DEFAULT_CACHE_WAIT_SECONDS),
         )
 
     @property

@@ -17,6 +17,7 @@ from OCP.TopExp import TopExp
 from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape
 
 from ..domain.classification import ComponentCategory, HeadGeometry
+from ..domain.policy import GenerationPolicy
 from ..domain.errors import DatasetNotProductionEligible
 from ..domain.resolved import ResolvedFastener
 from .countersunk_head import build_countersunk_fastener
@@ -35,13 +36,6 @@ from .validation import (
     validate_socket_head_geometry,
     validate_washer_geometry,
 )
-
-
-class GenerationPolicy(StrEnum):
-    """Internal policy for production versus trusted development generation."""
-
-    PRODUCTION = "production"
-    DEVELOPMENT = "development"
 
 
 @dataclass(frozen=True, slots=True)

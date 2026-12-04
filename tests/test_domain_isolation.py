@@ -118,3 +118,19 @@ def test_app_import_does_not_load_cad_or_generation_service() -> None:
     completed = subprocess.run([sys.executable, "-c", script, str(SRC)], capture_output=True, text=True, timeout=120)
     assert completed.returncode == 0, completed.stderr
     assert "app-import-ok" in completed.stdout
+
+
+def test_cache_service_import_does_not_load_cad() -> None:
+    script = textwrap.dedent(
+        """
+        import sys
+        sys.path.insert(0, sys.argv[1])
+        import fastener_studio.cad.cache
+        assert "cadquery" not in sys.modules
+        assert "OCP" not in sys.modules
+        print("cache-import-ok")
+        """
+    )
+    completed = subprocess.run([sys.executable, "-c", script, str(SRC)], capture_output=True, text=True, timeout=120)
+    assert completed.returncode == 0, completed.stderr
+    assert "cache-import-ok" in completed.stdout

@@ -28,7 +28,9 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.8 — set screw generator: implemented (synthetic).** One generator covers flat, cone, dog and cup point set screws with internal-hex or slotted drives, simplified or visual external threads, manifold solids and research-only placement checks. M1.4.9 scalability is documented separately; M1.5 (STEP generation service) is the next planned milestone.
 
-**M1.5.2 — CAD worker integration and resource safeguards: implemented.** The isolated worker has a versioned `generate_fastener` operation, typed resolved-definition wire transport, trusted development/production policy, STEP artifact transfer and cleanup, structured failures, existing timeout/concurrency safeguards and a verified 400-period benchmark. M1.5.3 (STEP artifact management and deterministic caching) is next.
+**M1.5.3 — persistent STEP artifact management and deterministic caching: implemented.** The CAD-boundary cache uses versioned canonical SHA-256 identities, production/development namespaces, integrity-verified manifests, atomic directory publication, process-wide per-root coordination, bounded retention/eviction, bounded quarantine cleanup, and installed-version kernel compatibility. A warm cache hit does not start a CAD subprocess. M1.5.4 (generation API and integration testing) is next.
+
+**M1.5.2 — CAD worker integration and resource safeguards: implemented.** The isolated worker has a versioned `generate_fastener` operation, typed resolved-definition wire transport, trusted development/production policy, STEP artifact transfer and cleanup, structured failures, existing timeout/concurrency safeguards and a verified 400-period benchmark. M1.5.3 artifact caching is complete; M1.5.4 is next.
 
 **M1.5.1 — unified geometry dispatcher and generation service: implemented.** One internal CAD entry point dispatches all six families, enforces production eligibility before construction, preserves family metadata and applies a common manifold-solid validation boundary. Worker integration is deferred to M1.5.2.
 

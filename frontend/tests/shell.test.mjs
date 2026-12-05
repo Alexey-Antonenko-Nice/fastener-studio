@@ -22,7 +22,7 @@ test("family tiles are generated for all six accepted families", async () => {
   const mock = await read("mock-data.js");
   for (const label of [
     "Hexagonal bolts",
-    "Socket-head cap screws",
+    "Hex socket screws",
     "Countersunk screws",
     "Set screws",
     "Hexagonal nuts",
@@ -79,6 +79,12 @@ test("all eighteen parameter selectors use uniform CAD line assets", async () =>
     "drive-countersunk-${drive}.svg",
     "head-bolt-standard.svg",
     "head-bolt-flanged.svg",
+    "head-socket-cylindrical.svg",
+    "head-socket-button.svg",
+    "head-socket-flanged-button.svg",
+    "head-socket-cylindrical.svg",
+    "head-socket-button.svg",
+    "head-socket-flanged-button.svg",
     "nut-normal.svg",
     "nut-flanged.svg",
     "washer-normal.svg",
@@ -105,6 +111,9 @@ test("all eighteen parameter selectors use uniform CAD line assets", async () =>
     "point-dog.svg",
     "head-bolt-standard.svg",
     "head-bolt-flanged.svg",
+    "head-socket-cylindrical.svg",
+    "head-socket-button.svg",
+    "head-socket-flanged-button.svg",
     "nut-normal.svg",
     "nut-thin.svg",
     "nut-flanged.svg",
@@ -161,6 +170,11 @@ test("point and drive illustrations declare the correct source semantics", async
   }
   assert.equal(manifest.assets["drive-set-internal_hex.svg"].dataset_revision, "2026-12-04.2");
   assert.equal(manifest.assets["drive-set-slotted.svg"].dataset_revision, "2026-12-04.3");
+  for (const name of ["head-socket-cylindrical.svg", "head-socket-button.svg", "head-socket-flanged-button.svg"]) {
+    assert.equal(manifest.assets[name].scale_group, "hex-socket-head-forms");
+    assert.equal(manifest.assets[name].rendering_style, "HLR visible-edge SVG");
+    assert.equal(manifest.assets[name].display_orientation, "head at top; body extending downward");
+  }
   for (const name of ["nut-normal.svg", "nut-thin.svg", "nut-flanged.svg"]) {
     assert.equal(manifest.assets[name].scale_group, "nut-forms");
   }
@@ -169,6 +183,11 @@ test("point and drive illustrations declare the correct source semantics", async
     assert.equal(manifest.assets[name].rendering_style, "HLR visible-edge SVG");
     assert.equal(manifest.assets[name].display_orientation, "head at top; body extending downward");
     assert.deepEqual(manifest.assets[name].projection_direction, [1.2, -1.4, 1.0]);
+  }
+  for (const name of ["head-socket-cylindrical.svg", "head-socket-button.svg", "head-socket-flanged-button.svg"]) {
+    assert.equal(manifest.assets[name].scale_group, "hex-socket-head-forms");
+    assert.equal(manifest.assets[name].rendering_style, "HLR visible-edge SVG");
+    assert.equal(manifest.assets[name].display_orientation, "head at top; body extending downward");
   }
   for (const name of ["nut-normal.svg", "nut-thin.svg", "nut-flanged.svg"]) {
     assert.equal(manifest.assets[name].display_orientation, "bearing face at bottom; bore visible from above");
@@ -180,7 +199,7 @@ test("point and drive illustrations declare the correct source semantics", async
   for (const name of ["hex-bolt.png", "socket-cap.png", "countersunk.png", "set-screw.png", "hex-nut.png", "washer.png"]) {
     assert.equal(manifest.assets[name].rendering_style, "VTK shaded raster");
   }
-  assert.equal(Object.keys(manifest.assets).length, 24);
+  assert.equal(Object.keys(manifest.assets).length, 27);
   for (const name of ["nut-normal.svg", "nut-thin.svg", "washer-normal.svg", "washer-large.svg"]) {
     assert.equal(manifest.assets[name].rendering_style, "HLR visible-edge SVG");
   }

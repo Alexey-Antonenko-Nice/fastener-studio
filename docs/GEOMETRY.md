@@ -452,8 +452,9 @@ positive material below the bottom and retain positive crown/socket wall.
 Coordinate convention is unchanged: axis Z, bearing plane Z=0, head positive Z,
 body negative Z, nominal length excludes the head. The synthetic fixture is
 `synth-button-9095`, revision `2026-12-05.6` (development-only, production-ineligible). It is intentionally
-not registered in the public catalogue/API support maps; public integration is
-deferred to M1.4.11.3.
+registered in the development catalogue/API support maps and unified worker path;
+production catalogue exposure remains unavailable. Public graphical integration
+uses the existing Hex socket screws family.
 
 Standard-family context: ISO 7380-1 covers hexagon socket button head screws
 without a collar. ISO 7380-2 covers button head screws **with a collar**, product
@@ -491,7 +492,9 @@ must exceed crown diameter.
 
 The fixture is `synth-flanged-button-9096`, revision `2026-12-05.2`, synthetic
 and production-ineligible. It is not exposed through the public catalogue, API,
-worker endpoint or frontend; public integration remains deferred to M1.4.11.3.
+worker endpoint and mock frontend; production catalogue exposure remains
+unavailable. The existing Hex socket screws family exposes cylindrical, button
+and flanged button forms through one graphical head-form selector.
 ISO 7380-2 is the standard-family context (integral collar, product grade A,
 reduced loadability); no ISO table or drawing is reproduced. The corrected
 overall head heights are M3 1.65, M4 2.2, M5 2.75, M6 3.3, M8 4.4, M10 5.5 and

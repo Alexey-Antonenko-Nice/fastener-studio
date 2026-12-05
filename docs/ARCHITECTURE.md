@@ -157,6 +157,14 @@ variant. The synthetic fixture remains absent from public catalogue/API support
 maps; public integration is deferred to M1.4.11.3. Standard button-head geometry
 and all other families are unchanged.
 
+## Hex socket family integration (M1.4.11.3)
+
+Development catalogue support now includes `button` and `flanged_button` with
+`internal_hex`, alongside `cylindrical`. All three resolve through explicit
+datasets and generate through the same unified worker/cache/API path. Production
+catalogue remains empty. The frontend retains the `socket-cap` internal family id
+but presents **Hex socket screws** with three graphical head forms.
+
 ## Geometry (M1.4.2)
 
 **Implemented:** one independent, generic generator for external-hexagonal headed fasteners,
@@ -330,7 +338,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-851 tests: 437 infrastructure and 414 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
+857 tests: 437 infrastructure and 420 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

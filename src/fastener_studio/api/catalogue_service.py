@@ -34,6 +34,8 @@ HEAD_DRIVE_SUPPORT: dict[HeadGeometry, frozenset[DriveType]] = {
     HeadGeometry.HEX: frozenset({DriveType.EXTERNAL_HEX}),
     HeadGeometry.FLANGED_HEX: frozenset({DriveType.EXTERNAL_HEX}),
     HeadGeometry.CYLINDRICAL: frozenset({DriveType.INTERNAL_HEX}),
+    HeadGeometry.BUTTON: frozenset({DriveType.INTERNAL_HEX}),
+    HeadGeometry.FLANGED_BUTTON: frozenset({DriveType.INTERNAL_HEX}),
     HeadGeometry.COUNTERSUNK: frozenset(
         {
             DriveType.SLOTTED,

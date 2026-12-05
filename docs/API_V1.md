@@ -45,12 +45,18 @@ selection, classification, standard/edition, nominal dimensions, resolved
 coverage, representations and coordinate conventions. It never invokes CAD.
 
 Development catalogue support includes the accepted synthetic `flanged_hex`
-headed variant and `flanged` nut variant. They resolve through the existing
+headed variant, `flanged` nut variant, and the `button` / `flanged_button`
+internal-hex socket head forms (`synth-button-9095`, `synth-flanged-button-9096`). They resolve through the existing
 selection/standard contracts and generate through the existing worker/cache
 path. They are not production catalogue offerings. Generation responses expose
 the selected classification; nut/washer classification includes the resolved
 `nut_geometry`/`washer_geometry` alias while preserving existing selection
 identifiers.
+
+For `flanged_button`, `head_diameter` is the crown diameter above the collar,
+`head_height` includes the integral collar, `flange_diameter` is the collar
+outside diameter and `flange_thickness` is its axial thickness. For `button`,
+the same crown fields apply without flange fields.
 
 ### `POST /api/v1/generate`
 

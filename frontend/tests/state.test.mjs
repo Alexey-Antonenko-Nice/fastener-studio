@@ -26,7 +26,7 @@ test("six permanent family choices are defined", () => {
     FAMILIES.map((family) => family.label),
     [
       "Hexagonal bolts",
-      "Socket-head cap screws",
+      "Hex socket screws",
       "Countersunk screws",
       "Set screws",
       "Hexagonal nuts",
@@ -49,6 +49,7 @@ test("family-specific controls remain relevant", () => {
   assert.equal(visibleControls("hex-nut").includes("length"), false);
   assert.equal(visibleControls("hex-nut").includes("appearance"), true);
   assert.equal(visibleControls("hex-bolt").includes("headForm"), true);
+  assert.equal(visibleControls("socket-cap").includes("headForm"), true);
   assert.equal(visibleControls("set-screw").includes("point"), true);
   assert.equal(visibleControls("set-screw").includes("threadLength"), false);
   assert.equal(visibleControls("countersunk").includes("threadLength"), true);
@@ -224,4 +225,30 @@ test("mock length coverage is fixture-backed and omits unsupported flange M4 x 2
   assert.deepEqual(optionsForSelection("set-screw", { diameterMm: "6" }).lengths, ["8", "12"]);
   assert.equal(MOCK_OPTIONS["hex-bolt"].diameters.includes("3"), false);
   assert.equal(mockDimensionsFor("hex-bolt", { headForm: "hex", diameterMm: "3" }), null);
+});
+
+
+test("hex socket screws expose cylindrical, button and flanged button forms", () => {
+  let state = createInitialState("socket-cap");
+  assert.equal(state.familyId, "socket-cap");
+  assert.deepEqual(state.availableOptions.headForms, ["cylindrical", "button", "flanged_button"]);
+  assert.equal(state.selections.headForm, "cylindrical");
+  assert.equal(mockDimensions(state).headDiameter, 10);
+  assert.equal(mockDimensions(state).k, 6);
+  assert.equal(mockDimensions(state).recess, 5);
+  state = updateSelection(state, { headForm: "button" });
+  assert.equal(state.selections.headForm, "button");
+  assert.equal(mockDimensions(state).headDiameter, 10.5);
+  assert.equal(mockDimensions(state).k, 3.5);
+  assert.equal(mockDimensions(state).recess, 4);
+  assert.equal(mockDimensions(state).flangeDiameter, undefined);
+  state = updateSelection(state, { headForm: "flanged_button" });
+  assert.equal(mockDimensions(state).k, 3.3);
+  assert.equal(mockDimensions(state).flangeDiameter, 14.5);
+  assert.equal(mockDimensions(state).flangeThickness, 1.2);
+  assert.equal(mockDimensions(state).recess, 4);
+  state = updateSelection(state, { headForm: "cylindrical" });
+  assert.equal(mockDimensions(state).flangeDiameter, undefined);
+  assert.equal(mockDimensions(state).flangeThickness, undefined);
+  assert.equal(mockDimensions(state).recess, 5);
 });

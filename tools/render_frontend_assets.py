@@ -472,6 +472,31 @@ def main() -> int:
         flip_vertical=False,
     )
 
+    # Three socket head forms: M6 x 20 simplified, common head-up scale.
+    socket_forms = (
+        (HeadGeometry.CYLINDRICAL, "head-socket-cylindrical.svg", "9070"),
+        (HeadGeometry.BUTTON, "head-socket-button.svg", "9095"),
+        (HeadGeometry.FLANGED_BUTTON, "head-socket-flanged-button.svg", "9096"),
+    )
+    socket_form_resolved = [
+        _resolve_headed(catalogue, standard, head, DriveType.INTERNAL_HEX)
+        for head, _, standard in socket_forms
+    ]
+    socket_form_solids = [solid_for(r, ThreadRepresentation.SIMPLIFIED) for r in socket_form_resolved]
+    _write_common_svg(
+        list(zip(socket_forms, socket_form_solids)),
+        lambda item: OUT / item[0][1],
+        projection=(1.2, -1.4, 1.0),
+        size=(300, 240),
+        scale_group="hex-socket-head-forms",
+        source="SYNTH 9070/9095/9096",
+        dataset_revision=socket_form_resolved[0].standard.dataset_revision,
+        variant="cylindrical/button/flanged button",
+        dimensions={"diameter_mm": 6, "length_mm": 20},
+        representation="simplified",
+        flip_vertical=False,
+    )
+
     # Five countersunk drives: common top-view frame and physical scale.
     counter_drives = (
         DriveType.SLOTTED,
@@ -649,6 +674,15 @@ def main() -> int:
             {"head": head.value, "drive": "external_hex"},
             {"diameter_mm": 6, "length_mm": 20}, "simplified",
             (1.2, -1.4, 1.0), None, "hex-bolt-head-forms", "HLR visible-edge SVG",
+        )
+        assets[filename]["display_orientation"] = "head at top; body extending downward"
+    for index, (head, filename, standard) in enumerate(socket_forms):
+        resolved = socket_form_resolved[index]
+        assets[filename] = asset_entry(
+            "head-form", resolved.standard.dataset_id, resolved.standard.dataset_revision,
+            {"head": head.value, "drive": "internal_hex"},
+            {"diameter_mm": 6, "length_mm": 20}, "simplified",
+            (1.2, -1.4, 1.0), None, "hex-socket-head-forms", "HLR visible-edge SVG",
         )
         assets[filename]["display_orientation"] = "head at top; body extending downward"
     for index, (form, filename, standard, pitch) in enumerate(nut_forms):

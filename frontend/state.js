@@ -17,7 +17,7 @@ const DEFAULT_SET_LENGTH = "8";
 
 const FAMILY_CONTROLS = {
   "hex-bolt": ["headForm", "drive", "diameter", "length", "pitch", "threadLength", "appearance"],
-  "socket-cap": ["drive", "diameter", "length", "pitch", "threadLength", "appearance"],
+  "socket-cap": ["headForm", "drive", "diameter", "length", "pitch", "threadLength", "appearance"],
   countersunk: ["drive", "diameter", "length", "pitch", "threadLength", "appearance"],
   "set-screw": ["point", "drive", "diameter", "length", "pitch", "appearance"],
   "hex-nut": ["nutForm", "diameter", "pitch", "appearance"],
@@ -188,7 +188,8 @@ export function selectionDescription(state) {
   const s = state.selections;
   const diameter = s.diameterMm ? `M${s.diameterMm}` : "";
   const length = HEADED.has(state.familyId) && s.lengthMm ? ` × ${s.lengthMm} mm` : "";
-  return `${family.label}${diameter ? ` ${diameter}${length}` : ""}`;
+  const form = s.headForm ? ` · ${headFormLabel(s.headForm)}` : "";
+  return `${family.label}${form}${diameter ? ` ${diameter}${length}` : ""}`;
 }
 
 export function headLabel(familyId) {
@@ -202,7 +203,13 @@ export function isHeaded(familyId) {
 }
 
 export function headFormLabel(value) {
-  return { hex: "Standard hex", flanged_hex: "Flanged hex" }[value] ?? value;
+  return {
+    hex: "Standard hex",
+    flanged_hex: "Flanged hex",
+    cylindrical: "Cylindrical",
+    button: "Button",
+    flanged_button: "Flanged button",
+  }[value] ?? value;
 }
 
 export function nutFormLabel(value) {

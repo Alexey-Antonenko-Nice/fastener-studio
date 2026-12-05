@@ -152,11 +152,15 @@ def test_invalid_button_profiles_are_rejected_with_structured_errors():
         build_button_head_fastener(dimension(base, "head_height", 0), GeometryOptions())
 
 
-def test_button_is_not_exposed_through_catalogue_support():
+def test_button_is_exposed_in_development_and_excluded_from_production():
     cat = catalogue()
-    payload = __import__("fastener_studio.api.catalogue_service", fromlist=["catalogue_payload"]).catalogue_payload(cat, development=True)
-    assert not any(family.get("head") == "button" for family in payload["families"])
-    assert not any(standard.get("dataset_id") == "synth-button-9095" for standard in payload["standards"])
+    from fastener_studio.api.catalogue_service import catalogue_payload
+
+    development = catalogue_payload(cat, development=True)
+    assert any(family.get("head") == "button" for family in development["families"])
+    assert any(standard.get("dataset_id") == "synth-button-9095" for standard in development["standards"])
+    production = catalogue_payload(cat, development=False)
+    assert production["empty"] is True
     with pytest.raises(ResolutionError):
         resolve(cat, dataclasses.replace(selection(), standard_preference=StandardPreference("SYNTH", "9999")))
 

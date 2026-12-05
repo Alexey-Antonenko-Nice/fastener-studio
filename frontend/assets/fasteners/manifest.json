@@ -397,6 +397,75 @@
       "scale_group": "hex-bolt-head-forms",
       "display_orientation": "head at top; body extending downward"
     },
+    "head-socket-cylindrical.svg": {
+      "kind": "head-form",
+      "source_dataset": "synth-socket-9070",
+      "dataset_revision": "2026-12-02.1",
+      "source_variant": {
+        "head": "cylindrical",
+        "drive": "internal_hex"
+      },
+      "nominal_dimensions_mm": {
+        "diameter_mm": 6,
+        "length_mm": 20
+      },
+      "thread_representation": "simplified",
+      "projection_direction": [
+        1.2,
+        -1.4,
+        1.0
+      ],
+      "sectioning": null,
+      "rendering_style": "HLR visible-edge SVG",
+      "scale_group": "hex-socket-head-forms",
+      "display_orientation": "head at top; body extending downward"
+    },
+    "head-socket-button.svg": {
+      "kind": "head-form",
+      "source_dataset": "synth-button-9095",
+      "dataset_revision": "2026-12-05.6",
+      "source_variant": {
+        "head": "button",
+        "drive": "internal_hex"
+      },
+      "nominal_dimensions_mm": {
+        "diameter_mm": 6,
+        "length_mm": 20
+      },
+      "thread_representation": "simplified",
+      "projection_direction": [
+        1.2,
+        -1.4,
+        1.0
+      ],
+      "sectioning": null,
+      "rendering_style": "HLR visible-edge SVG",
+      "scale_group": "hex-socket-head-forms",
+      "display_orientation": "head at top; body extending downward"
+    },
+    "head-socket-flanged-button.svg": {
+      "kind": "head-form",
+      "source_dataset": "synth-flanged-button-9096",
+      "dataset_revision": "2026-12-05.2",
+      "source_variant": {
+        "head": "flanged_button",
+        "drive": "internal_hex"
+      },
+      "nominal_dimensions_mm": {
+        "diameter_mm": 6,
+        "length_mm": 20
+      },
+      "thread_representation": "simplified",
+      "projection_direction": [
+        1.2,
+        -1.4,
+        1.0
+      ],
+      "sectioning": null,
+      "rendering_style": "HLR visible-edge SVG",
+      "scale_group": "hex-socket-head-forms",
+      "display_orientation": "head at top; body extending downward"
+    },
     "nut-normal.svg": {
       "kind": "form",
       "source_dataset": "synth-nut-9076",

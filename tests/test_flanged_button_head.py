@@ -189,8 +189,9 @@ def test_flanged_button_public_exclusion_and_cache_identity():
     from fastener_studio.api.catalogue_service import catalogue_payload
 
     payload = catalogue_payload(cat, development=True)
-    assert not any(family.get("head") == "flanged_button" for family in payload["families"])
-    assert not any(standard.get("dataset_id") == "synth-flanged-button-9096" for standard in payload["standards"])
+    assert any(family.get("head") == "flanged_button" for family in payload["families"])
+    assert any(standard.get("dataset_id") == "synth-flanged-button-9096" for standard in payload["standards"])
+    assert catalogue_payload(cat, development=False)["empty"] is True
     with pytest.raises(ResolutionError):
         resolve(cat, dataclasses.replace(selection(), standard_preference=StandardPreference("SYNTH", "9999")))
     key = lambda fastener: cache_identity(

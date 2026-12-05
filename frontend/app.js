@@ -252,22 +252,29 @@ function renderControls() {
   }
 
   if (controls.includes("headForm")) {
+    const headFormImages = {
+      hex: "assets/fasteners/head-bolt-standard.svg",
+      flanged_hex: "assets/fasteners/head-bolt-flanged.svg",
+      cylindrical: "assets/fasteners/head-socket-cylindrical.svg",
+      button: "assets/fasteners/head-socket-button.svg",
+      flanged_button: "assets/fasteners/head-socket-flanged-button.svg",
+    };
     container.append(makeGraphicChoice(
       "Head form",
       "head-form",
       state.availableOptions.headForms.map((value) => ({
         value,
         label: headFormLabel(value),
-        image: value === "flanged_hex"
-          ? "assets/fasteners/head-bolt-flanged.svg"
-          : "assets/fasteners/head-bolt-standard.svg",
+        image: headFormImages[value],
       })),
       s.headForm,
       (value) => {
         state = updateSelection(state, { headForm: value });
         render();
       },
-      "Standard and flanged forms share the same nominal thread and drive; flange dimensions are illustrative mock values.",
+      state.familyId === "socket-cap"
+        ? "Cylindrical, button and flanged button forms all use the internal hex drive. Dimensions are illustrative fixture-derived mock values."
+        : "Standard and flanged forms share the same nominal thread and drive; flange dimensions are illustrative mock values.",
       2,
     ));
   }
@@ -449,14 +456,20 @@ function summaryGroups() {
   if (internalHex) {
     form.push(["Allen key size (SW)", dimensions?.recess != null ? `${dimensions.recess} mm` : "Unavailable"]);
   }
+  if (dimensions?.headDiameter != null) {
+    form.push(["Head diameter", `${dimensions.headDiameter} mm`]);
+  }
   if (s.headForm || isHeaded(state.familyId)) {
     form.push(["Head height", dimensions?.k != null ? `${dimensions.k} mm` : "Unavailable"]);
   }
   if (s.nutForm) {
     form.push(["Nut height", dimensions?.m != null ? `${dimensions.m} mm` : "Unavailable"]);
   }
-  if (s.headForm === "flanged_hex" || s.nutForm === "flanged") {
+  if (s.headForm === "flanged_hex" || s.headForm === "flanged_button" || s.nutForm === "flanged") {
     form.push(["Flange diameter", dimensions?.flangeDiameter != null ? `${dimensions.flangeDiameter} mm` : "Unavailable"]);
+    if (dimensions?.flangeThickness != null) {
+      form.push(["Flange thickness", `${dimensions.flangeThickness} mm`]);
+    }
   }
 
   // Standard and dataset identity are deliberately last; the summary badge

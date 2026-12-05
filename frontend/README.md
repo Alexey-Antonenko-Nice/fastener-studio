@@ -1,7 +1,8 @@
 # Fastener Studio frontend (M1.6.1)
 
 The frontend is a dependency-free set of native ES modules served directly by
-Flask. There is no bundler, runtime framework or JavaScript geometry engine.
+Flask. The six-family workspace presents the `socket-cap` internal family as
+**Hex socket screws**, containing cylindrical, button and flanged button forms. There is no bundler, runtime framework or JavaScript geometry engine.
 
 ## Local visual startup
 
@@ -35,12 +36,12 @@ Development mode requires a loopback host.
 ```powershell
 cd frontend
 npm run build   # syntax validation only; no bundle is generated
-npm test        # Node built-in test runner, 31 focused tests
+npm test        # Node built-in test runner, 32 focused tests
 ```
 
 ## Illustration generation
 
-The selection summary exposes fixture-derived wrench sizes for external hex forms and Allen key sizes for internal hex drives. The family assets are original shaded CAD-derived raster renders. All 18 parameter selectors are uniform HLR line assets: five countersunk drives, two set-screw drives, four point sections, three nut forms, two washer forms and two bolt head forms. Regenerate them with the separate manual tool (requires the local
+The selection summary exposes fixture-derived wrench sizes for external hex forms and Allen key sizes for internal hex drives. The family assets are original shaded CAD-derived raster renders. All 21 parameter selectors are uniform HLR line assets: five countersunk drives, two set-screw drives, four point sections, three nut forms, two washer forms, two bolt head forms and three hex-socket head forms. Regenerate them with the separate manual tool (requires the local
 development environment with CadQuery/VTK and Pillow; not a runtime dependency):
 
 ```powershell
@@ -49,7 +50,7 @@ development environment with CadQuery/VTK and Pillow; not a runtime dependency):
 
 Family assets are VTK-shaded raster renders. Countersunk drives, set-screw drives,
 nut/washer forms and set-screw point sections are HLR line SVGs. The point
-sections use the corrected SYNTH 9080/9081 revisions and a common scale/orientation. Source models: SYNTH 9060 hex bolt, SYNTH 9070 socket cap, SYNTH 9077
+sections use the corrected SYNTH 9080/9081 revisions and a common scale/orientation. Source models: SYNTH 9060 hex bolt, SYNTH 9070 cylindrical socket cap, SYNTH 9095 button, SYNTH 9096 flanged button, SYNTH 9077
 countersunk (all five drives), SYNTH 9080/9081 set screws (four points, two
 drives), SYNTH 9076 hex nuts (normal/thin) and SYNTH 9075 washers (normal/large).
 The asset generator uses local HLR tooling; this is asset tooling only, never a

@@ -50,6 +50,8 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.11.1.1 - continuous rounded button-head profile: implemented (synthetic internal geometry).** Replaced the 48-station polyline crown with one exact revolved elliptical `REVOLUTION` surface, reduced the rim/plateau proportions, and preserved the socket and accepted dimensions. The synthetic fixture revision is now `2026-12-05.6`; public integration remains deferred.
 
+**M1.4.11.3 - button head catalogue, API and graphical selector integration: implemented (synthetic development availability).** The existing `socket-cap` family is now **Hex socket screws** with Cylindrical, Button and Flanged button head forms. Development catalogue, resolution, real CAD worker, STEP/cache and API v1 support are enabled for `synth-button-9095` and `synth-flanged-button-9096`; production remains unavailable. M1.6.2 is next.
+
 **M1.4.11.2.1 - flanged button-head height correction: implemented (synthetic internal geometry).** Reduced all seven overall head heights to the accepted synthetic targets (M3 1.65 … M12 6.6 mm) and allowed the socket to extend into the integral collar while remaining strictly above the bearing plane. The fixture revision is `2026-12-05.2`; M1.4.11.3 is next.
 
 **M1.4.11.2 - flanged hexagon socket button head screw geometry: implemented (synthetic internal geometry).** Adds an integral flat collar to the accepted rounded button head, reusing the exact elliptical crown, internal hex socket and external body. The synthetic `synth-flanged-button-9096` dataset is development-only and is not yet exposed through the public catalogue, API or frontend; M1.4.11.3 is next.

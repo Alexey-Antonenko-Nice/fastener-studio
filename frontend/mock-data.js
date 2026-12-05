@@ -23,11 +23,12 @@ export const FAMILIES = [
   {
     id: "socket-cap",
     asset: "assets/fasteners/socket-cap.png",
-    label: "Socket-head cap screws",
-    short: "Socket cap",
+    label: "Hex socket screws",
+    short: "Hex socket",
     category: "headed_fastener",
     head: "cylindrical",
     defaultDrive: "internal_hex",
+    defaultHeadForm: "cylindrical",
   },
   {
     id: "countersunk",
@@ -90,12 +91,32 @@ const FLANGE_BOLT_RECORDS = {
 };
 
 const SOCKET_RECORDS = {
-  3: { k: 3, recess: 2.5, lengths: ["8"], dataset: "SYNTH 9070" },
-  4: { k: 4, recess: 3, lengths: ["12"], dataset: "SYNTH 9070" },
-  5: { k: 5, recess: 4, lengths: ["16"], dataset: "SYNTH 9070" },
-  6: { k: 6, recess: 5, lengths: ["20", "30"], dataset: "SYNTH 9070" },
-  8: { k: 8, recess: 6, lengths: ["40"], dataset: "SYNTH 9070" },
-  10: { k: 10, recess: 8, lengths: ["60"], dataset: "SYNTH 9070" },
+  3: { headDiameter: 5.5, k: 3, recess: 2.5, lengths: ["8"], dataset: "SYNTH 9070" },
+  4: { headDiameter: 7, k: 4, recess: 3, lengths: ["12"], dataset: "SYNTH 9070" },
+  5: { headDiameter: 8.5, k: 5, recess: 4, lengths: ["16"], dataset: "SYNTH 9070" },
+  6: { headDiameter: 10, k: 6, recess: 5, lengths: ["20", "30"], dataset: "SYNTH 9070" },
+  8: { headDiameter: 13, k: 8, recess: 6, lengths: ["40"], dataset: "SYNTH 9070" },
+  10: { headDiameter: 16, k: 10, recess: 8, lengths: ["60"], dataset: "SYNTH 9070" },
+};
+
+const SOCKET_BUTTON_RECORDS = {
+  3: { headDiameter: 5.7, k: 2.0, recess: 2.0, rim: 0.3, plateau: 3.6, lengths: ["8", "12"], dataset: "SYNTH 9095" },
+  4: { headDiameter: 7.6, k: 2.5, recess: 2.5, rim: 0.4, plateau: 4.6, lengths: ["10", "16"], dataset: "SYNTH 9095" },
+  5: { headDiameter: 9.5, k: 3.0, recess: 3.0, rim: 0.5, plateau: 5.2, lengths: ["12", "20"], dataset: "SYNTH 9095" },
+  6: { headDiameter: 10.5, k: 3.5, recess: 4.0, rim: 0.5, plateau: 6.2, lengths: ["16", "20", "25", "30"], dataset: "SYNTH 9095" },
+  8: { headDiameter: 14.0, k: 4.5, recess: 5.0, rim: 0.6, plateau: 7.8, lengths: ["20", "25", "30", "35"], dataset: "SYNTH 9095" },
+  10: { headDiameter: 17.5, k: 5.5, recess: 6.0, rim: 0.7, plateau: 9.2, lengths: ["25", "30", "40"], dataset: "SYNTH 9095" },
+  12: { headDiameter: 21.0, k: 6.5, recess: 8.0, rim: 0.8, plateau: 11.4, lengths: ["30", "40", "50"], dataset: "SYNTH 9095" },
+};
+
+const SOCKET_FLANGED_BUTTON_RECORDS = {
+  3: { headDiameter: 5.7, k: 1.65, recess: 2.0, rim: 0.3, plateau: 3.6, flangeDiameter: 8.0, flangeThickness: 0.6, lengths: ["8", "12"], dataset: "SYNTH 9096" },
+  4: { headDiameter: 7.6, k: 2.2, recess: 2.5, rim: 0.4, plateau: 4.6, flangeDiameter: 10.5, flangeThickness: 0.8, lengths: ["10", "16"], dataset: "SYNTH 9096" },
+  5: { headDiameter: 9.5, k: 2.75, recess: 3.0, rim: 0.5, plateau: 5.2, flangeDiameter: 12.8, flangeThickness: 1.0, lengths: ["12", "20"], dataset: "SYNTH 9096" },
+  6: { headDiameter: 10.5, k: 3.3, recess: 4.0, rim: 0.5, plateau: 6.2, flangeDiameter: 14.5, flangeThickness: 1.2, lengths: ["16", "20", "30", "35"], dataset: "SYNTH 9096" },
+  8: { headDiameter: 14.0, k: 4.4, recess: 5.0, rim: 0.6, plateau: 7.8, flangeDiameter: 18.5, flangeThickness: 1.5, lengths: ["20", "25", "35", "40"], dataset: "SYNTH 9096" },
+  10: { headDiameter: 17.5, k: 5.5, recess: 6.0, rim: 0.7, plateau: 9.2, flangeDiameter: 23.0, flangeThickness: 1.8, lengths: ["25", "30", "40"], dataset: "SYNTH 9096" },
+  12: { headDiameter: 21.0, k: 6.6, recess: 8.0, rim: 0.8, plateau: 11.4, flangeDiameter: 27.5, flangeThickness: 2.2, lengths: ["30", "40", "50"], dataset: "SYNTH 9096" },
 };
 
 const COUNTERSUNK_RECORDS = {
@@ -188,12 +209,27 @@ export const MOCK_OPTIONS = {
   },
   "socket-cap": {
     drives: ["internal_hex"],
+    headForms: ["cylindrical", "button", "flanged_button"],
     diameters: Object.keys(SOCKET_RECORDS),
     pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"], 10: ["1.5"] },
     lengths: allLengths(SOCKET_RECORDS),
     lengthsByDiameter: lengthsByDiameter(SOCKET_RECORDS),
     threadLengths: ["8", "12", "16", "20", "25"],
     appearances: ["simplified", "visual"],
+    headFormOptions: {
+      button: {
+        diameters: Object.keys(SOCKET_BUTTON_RECORDS),
+        pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"], 10: ["1.5"], 12: ["1.75"] },
+        lengths: allLengths(SOCKET_BUTTON_RECORDS),
+        lengthsByDiameter: lengthsByDiameter(SOCKET_BUTTON_RECORDS),
+      },
+      flanged_button: {
+        diameters: Object.keys(SOCKET_FLANGED_BUTTON_RECORDS),
+        pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"], 10: ["1.5"], 12: ["1.75"] },
+        lengths: allLengths(SOCKET_FLANGED_BUTTON_RECORDS),
+        lengthsByDiameter: lengthsByDiameter(SOCKET_FLANGED_BUTTON_RECORDS),
+      },
+    },
   },
   countersunk: {
     drives: ["phillips", "slotted", "pozidriv", "internal_hex", "hexalobular"],
@@ -239,7 +275,7 @@ export function optionsForFamily(familyId) {
 export function optionsForSelection(familyId, selections) {
   const options = optionsForFamily(familyId);
   if (!options) return null;
-  const override = familyId === "hex-bolt"
+  const override = familyId === "hex-bolt" || familyId === "socket-cap"
     ? options.headFormOptions?.[selections?.headForm]
     : familyId === "hex-nut"
       ? options.nutFormOptions?.[selections?.nutForm]
@@ -260,7 +296,11 @@ export function mockDimensionsFor(familyId, selections) {
   if (familyId === "hex-nut") {
     return NUT_RECORDS[selections.nutForm]?.[selections.diameterMm] ?? null;
   }
-  if (familyId === "socket-cap") return SOCKET_RECORDS[selections.diameterMm] ?? null;
+  if (familyId === "socket-cap") {
+    if (selections.headForm === "button") return SOCKET_BUTTON_RECORDS[selections.diameterMm] ?? null;
+    if (selections.headForm === "flanged_button") return SOCKET_FLANGED_BUTTON_RECORDS[selections.diameterMm] ?? null;
+    return SOCKET_RECORDS[selections.diameterMm] ?? null;
+  }
   if (familyId === "countersunk") return COUNTERSUNK_RECORDS[selections.diameterMm] ?? null;
   if (familyId === "set-screw") return SET_RECORDS[selections.diameterMm] ?? null;
   if (familyId === "washer") return WASHER_RECORDS[selections.diameterMm] ?? null;

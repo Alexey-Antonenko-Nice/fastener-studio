@@ -823,3 +823,16 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* Compact summary for short desktop viewports; keeps Download STEP inside the
+   central viewport region without changing the normal desktop composition. */
+@media (min-width: 1181px) and (max-height: 820px) {
+  .summary { font-size: 10px; }
+  .summary-section { margin-top: 2px; }
+  .summary-section h4 { font-size: 7px; margin-bottom: 0; }
+  .summary-section-rows { gap: 1px 18px; font-size: 10px; line-height: 1.15; }
+  .summary-title-row { margin-bottom: 2px; }
+  .central-summary .download-block { padding-top: 4px; }
+  .summary-note { display: none; }
+  .download-hint { display: none; }
+}

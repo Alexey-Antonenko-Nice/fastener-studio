@@ -74,9 +74,12 @@ def _require_supported(resolved: ResolvedFastener, options: GeometryOptions) -> 
             field="category",
             dataset_id=resolved.standard.dataset_id,
         )
-    if resolved.variant.head != HeadGeometry.BUTTON.value:
+    if resolved.variant.head not in {
+        HeadGeometry.BUTTON.value,
+        HeadGeometry.FLANGED_BUTTON.value,
+    }:
         raise UnsupportedComponentGeometry(
-            "This generator supports the rounded button head only.",
+            "This generator supports rounded button heads only.",
             field="variant.head",
             dataset_id=resolved.standard.dataset_id,
             details={"head": resolved.variant.head},
@@ -115,6 +118,30 @@ def _require_supported(resolved: ResolvedFastener, options: GeometryOptions) -> 
             field=present[0],
             dataset_id=resolved.standard.dataset_id,
             details={"unsupported_dimensions": present},
+        )
+    flanged = resolved.variant.head == HeadGeometry.FLANGED_BUTTON.value
+    flange_keys = ("flange_diameter", "flange_thickness")
+    flange_present = [
+        key for key in flange_keys
+        if key in resolved.dimensions
+        and (
+            resolved.dimensions[key].value_um is not None
+            or resolved.dimensions[key].nominal is not None
+        )
+    ]
+    if flanged and len(flange_present) != 2:
+        raise MissingGeometryDimension(
+            "The flanged button head requires flange_diameter and flange_thickness.",
+            field="flange_diameter",
+            dataset_id=resolved.standard.dataset_id,
+            details={"missing": [key for key in flange_keys if key not in flange_present]},
+        )
+    if not flanged and flange_present:
+        raise UnsupportedComponentGeometry(
+            "Flange dimensions are only valid for the flanged_button head.",
+            field=flange_present[0],
+            dataset_id=resolved.standard.dataset_id,
+            details={"unsupported_dimensions": flange_present},
         )
     if resolved.length is None or resolved.length.reference != LengthReference.FROM_BEARING_FACE.value:
         raise UnsupportedComponentGeometry(
@@ -158,13 +185,23 @@ def _optional_pair(
 
 
 def _button_outer_radius(
-    z_mm: float, *, head_radius_mm: float, head_height_mm: float, rim_mm: float, plateau_radius_mm: float
+    z_mm: float,
+    *,
+    head_radius_mm: float,
+    head_height_mm: float,
+    rim_mm: float,
+    plateau_radius_mm: float,
+    collar_radius_mm: float | None = None,
+    collar_thickness_mm: float = 0.0,
 ) -> float:
-    if z_mm <= rim_mm:
+    if collar_radius_mm is not None and z_mm <= collar_thickness_mm:
+        return collar_radius_mm
+    start = collar_thickness_mm + rim_mm
+    if z_mm <= start:
         return head_radius_mm
     if z_mm >= head_height_mm:
         return plateau_radius_mm
-    t = (z_mm - rim_mm) / (head_height_mm - rim_mm)
+    t = (z_mm - start) / (head_height_mm - start)
     return plateau_radius_mm + (head_radius_mm - plateau_radius_mm) * math.sqrt(max(0.0, 1.0 - t * t))
 
 
@@ -178,8 +215,10 @@ def _minimum_remaining_wall(
     socket_bottom_mm: float,
     entrance_radius_mm: float | None,
     entrance_depth_mm: float | None,
+    collar_radius_mm: float | None = None,
+    collar_thickness_mm: float = 0.0,
 ) -> float:
-    boundaries = {socket_bottom_mm, head_height_mm, rim_mm}
+    boundaries = {socket_bottom_mm, head_height_mm, collar_thickness_mm + rim_mm}
     if entrance_depth_mm is not None:
         boundaries.add(head_height_mm - entrance_depth_mm)
     ordered = sorted(boundaries)
@@ -199,6 +238,8 @@ def _minimum_remaining_wall(
             head_height_mm=head_height_mm,
             rim_mm=rim_mm,
             plateau_radius_mm=plateau_radius_mm,
+            collar_radius_mm=collar_radius_mm,
+            collar_thickness_mm=collar_thickness_mm,
         )
         minimum = min(minimum, outer - cavity)
     return minimum
@@ -210,30 +251,50 @@ def _button_profile(
     head_height_mm: float,
     rim_mm: float,
     plateau_radius_mm: float,
+    collar_radius_mm: float | None = None,
+    collar_thickness_mm: float = 0.0,
 ) -> cq.Workplane:
-    """Revolve a continuous wire: rim, exact elliptical crown, flat plateau.
+    """Revolve a continuous wire: optional collar, rim, exact ellipse, plateau.
 
     The crown is a single exact ellipse arc. Its tangent is vertical at the rim
     and horizontal at the plateau; no intermediate profile vertices are used.
     """
 
     radial = head_radius_mm - plateau_radius_mm
-    axial = head_height_mm - rim_mm
-    edges = [
-        cq.Edge.makeLine(vector(0.0, 0.0), vector(head_radius_mm, 0.0)),
-        cq.Edge.makeLine(vector(head_radius_mm, 0.0), vector(head_radius_mm, rim_mm)),
-        cq.Edge.makeEllipse(
-            radial,
-            axial,
-            cq.Vector(plateau_radius_mm, 0.0, rim_mm),
-            cq.Vector(0.0, -1.0, 0.0),
-            cq.Vector(1.0, 0.0, 0.0),
-            0.0,
-            90.0,
-        ),
-        cq.Edge.makeLine(vector(plateau_radius_mm, head_height_mm), vector(0.0, head_height_mm)),
-        cq.Edge.makeLine(vector(0.0, head_height_mm), vector(0.0, 0.0)),
-    ]
+    crown_start = collar_thickness_mm + rim_mm
+    axial = head_height_mm - crown_start
+    edges: list[cq.Edge] = []
+    if collar_radius_mm is not None:
+        edges.extend(
+            [
+                cq.Edge.makeLine(vector(0.0, 0.0), vector(collar_radius_mm, 0.0)),
+                cq.Edge.makeLine(vector(collar_radius_mm, 0.0), vector(collar_radius_mm, collar_thickness_mm)),
+                cq.Edge.makeLine(vector(collar_radius_mm, collar_thickness_mm), vector(head_radius_mm, collar_thickness_mm)),
+                cq.Edge.makeLine(vector(head_radius_mm, collar_thickness_mm), vector(head_radius_mm, crown_start)),
+            ]
+        )
+    else:
+        edges.extend(
+            [
+                cq.Edge.makeLine(vector(0.0, 0.0), vector(head_radius_mm, 0.0)),
+                cq.Edge.makeLine(vector(head_radius_mm, 0.0), vector(head_radius_mm, crown_start)),
+            ]
+        )
+    edges.extend(
+        [
+            cq.Edge.makeEllipse(
+                radial,
+                axial,
+                cq.Vector(plateau_radius_mm, 0.0, crown_start),
+                cq.Vector(0.0, -1.0, 0.0),
+                cq.Vector(1.0, 0.0, 0.0),
+                0.0,
+                90.0,
+            ),
+            cq.Edge.makeLine(vector(plateau_radius_mm, head_height_mm), vector(0.0, head_height_mm)),
+            cq.Edge.makeLine(vector(0.0, head_height_mm), vector(0.0, 0.0)),
+        ]
+    )
     return revolve_edges(edges)
 
 
@@ -253,6 +314,15 @@ def build_button_head_fastener(
     plateau_diameter_mm = _length(resolved, "head_top_plateau_diameter")
     socket_waf_mm = _length(resolved, "drive_recess_across_flats")
     socket_depth_mm = _length(resolved, "drive_recess_depth")
+    flanged = resolved.variant.head == HeadGeometry.FLANGED_BUTTON.value
+    flange_diameter_mm = _length(resolved, "flange_diameter", required=False) if flanged else None
+    flange_thickness_mm = _length(resolved, "flange_thickness", required=False) if flanged else None
+    if flanged and (flange_diameter_mm is None or flange_thickness_mm is None):
+        raise MissingGeometryDimension(
+            "The flanged button head requires flange_diameter and flange_thickness.",
+            field="flange_diameter",
+            dataset_id=resolved.standard.dataset_id,
+        )
     assert all(
         value is not None
         for value in (
@@ -274,6 +344,7 @@ def build_button_head_fastener(
         plateau_diameter_mm,
         socket_waf_mm,
         socket_depth_mm,
+        *((flange_diameter_mm, flange_thickness_mm) if flanged else ()),
     ) <= 0:
         raise _inconsistent(resolved, "All nominal dimensions must be positive.", "head_diameter")
 
@@ -307,10 +378,19 @@ def build_button_head_fastener(
     )
     head_radius = head_diameter_mm / 2.0
     plateau_radius = plateau_diameter_mm / 2.0
+    collar_radius = (flange_diameter_mm / 2.0) if flanged else None
+    crown_start = (flange_thickness_mm or 0.0) + rim_mm
+    if flanged and flange_diameter_mm is not None and flange_diameter_mm <= head_diameter_mm:
+        raise _inconsistent(resolved, "flange_diameter must exceed the rounded head diameter.", "flange_diameter")
     if head_diameter_mm <= max(diameter_mm, shank_diameter_mm or 0.0):
         raise _inconsistent(resolved, "The button head must be larger than the body/shank diameter.", "head_diameter")
     if rim_mm <= MIN_BUTTON_RIM_MM or rim_mm >= head_height_mm:
         raise _inconsistent(resolved, "button_rim_height must be positive and smaller than the head height.", "button_rim_height")
+    if flanged and flange_thickness_mm is not None:
+        if flange_thickness_mm <= 0 or flange_thickness_mm >= head_height_mm:
+            raise _inconsistent(resolved, "flange_thickness must be positive and smaller than the total head height.", "flange_thickness")
+        if crown_start >= head_height_mm:
+            raise _inconsistent(resolved, "The crown start must remain below the total head height.", "button_rim_height")
     if plateau_diameter_mm >= head_diameter_mm:
         raise _inconsistent(resolved, "head_top_plateau_diameter must be smaller than head_diameter.", "head_top_plateau_diameter")
 
@@ -340,6 +420,8 @@ def build_button_head_fastener(
         socket_bottom_mm=socket_bottom,
         entrance_radius_mm=(entrance_diameter / 2.0 if entrance_diameter is not None else None),
         entrance_depth_mm=entrance_depth,
+        collar_radius_mm=collar_radius,
+        collar_thickness_mm=(flange_thickness_mm or 0.0),
     )
     if minimum_wall <= MIN_WALL_EPSILON_MM:
         raise _inconsistent(
@@ -358,7 +440,7 @@ def build_button_head_fastener(
             raise _inconsistent(resolved, "The transition radius must be positive and shorter than the nominal length.", "transition_radius")
         top_radius = shank_diameter_mm / 2.0 if partial and shank_diameter_mm is not None else diameter_mm / 2.0
         transition_outer_mm = 2.0 * (top_radius + transition_radius_mm)
-        limit = 2.0 * head_radius
+        limit = 2.0 * (collar_radius if collar_radius is not None else head_radius)
         if transition_outer_mm > limit:
             raise _inconsistent(resolved, "The under-head transition exceeds the head envelope.", "transition_radius")
         if envelope_mm is not None:
@@ -403,7 +485,7 @@ def build_button_head_fastener(
             bearing_face_height_mm=None,
             end_chamfer_length_mm=end_length_mm,
             end_chamfer_angle_deg=end_angle_deg,
-            radial_envelope_mm=head_radius,
+            radial_envelope_mm=(collar_radius if collar_radius is not None else head_radius),
             visual_plan=visual_plan,
         ).val()
         head = _button_profile(
@@ -411,12 +493,20 @@ def build_button_head_fastener(
             head_height_mm=head_height_mm,
             rim_mm=rim_mm,
             plateau_radius_mm=plateau_radius,
+            collar_radius_mm=collar_radius,
+            collar_thickness_mm=(flange_thickness_mm or 0.0),
         ).val()
         profile_types = sorted(face.geomType() for face in head.Faces())
         profile_face_count = len(head.Faces())
-        if profile_face_count != 4 or profile_types != ["CYLINDER", "PLANE", "PLANE", "REVOLUTION"]:
+        expected_types = (
+            ["CYLINDER", "CYLINDER", "PLANE", "PLANE", "PLANE", "REVOLUTION"]
+            if flanged
+            else ["CYLINDER", "PLANE", "PLANE", "REVOLUTION"]
+        )
+        expected_count = 6 if flanged else 4
+        if profile_face_count != expected_count or profile_types != expected_types:
             raise InvalidGeometry(
-                "The button-head profile is not a continuous rim/ellipse/plateau revolution.",
+                "The button-head profile is not the expected continuous revolution.",
                 dataset_id=resolved.standard.dataset_id,
                 details={"profile_face_count": profile_face_count, "profile_surface_types": profile_types},
             )
@@ -459,8 +549,8 @@ def build_button_head_fastener(
     for name, actual, expected in (
         ("zmin", box.zmin, -length_mm),
         ("zmax", box.zmax, head_height_mm),
-        ("xlen", box.xlen, head_diameter_mm),
-        ("ylen", box.ylen, head_diameter_mm),
+        ("xlen", box.xlen, flange_diameter_mm if flanged and flange_diameter_mm is not None else head_diameter_mm),
+        ("ylen", box.ylen, flange_diameter_mm if flanged and flange_diameter_mm is not None else head_diameter_mm),
     ):
         if abs(actual - expected) > GEOMETRY_CHECK_TOLERANCE_MM:
             raise InvalidGeometry(
@@ -473,9 +563,13 @@ def build_button_head_fastener(
         "generator": "button_head_fastener",
         "units": "mm",
         "coordinate_system": dict(COORDINATE_SYSTEM),
-        "head_geometry": "button",
-        "head_profile": "cylindrical_rim_plus_exact_quarter_ellipse_crown_plus_flat_plateau",
-        "head_profile_derivation": "exact ellipse arc with semi-axes (head_radius - plateau_radius, head_height - button_rim_height)",
+        "head_geometry": "flanged_button" if flanged else "button",
+        "head_profile": (
+            "flat_collar_plus_cylindrical_rim_plus_exact_quarter_ellipse_crown_plus_flat_plateau"
+            if flanged
+            else "cylindrical_rim_plus_exact_quarter_ellipse_crown_plus_flat_plateau"
+        ),
+        "head_profile_derivation": "exact ellipse arc with semi-axes (head_radius - plateau_radius, head_height - flange_thickness - button_rim_height)" if flanged else "exact ellipse arc with semi-axes (head_radius - plateau_radius, head_height - button_rim_height)",
         "socket_orientation_deg": SOCKET_VERTEX_START_DEG,
         "socket_bottom_policy": "planar_synthetic_approximation",
         "thread_representation": options.thread_representation.value,
@@ -493,14 +587,20 @@ def build_button_head_fastener(
         "length_mm": length_mm,
         "head_diameter_mm": head_diameter_mm,
         "head_height_mm": head_height_mm,
+        "flange_diameter_mm": flange_diameter_mm,
+        "flange_thickness_mm": flange_thickness_mm,
+        "crown_start_z_mm": crown_start,
+        "flange_is_integral": flanged,
+        "flange_upper_surface": "planar_annulus" if flanged else None,
         "button_rim_height_mm": rim_mm,
         "head_top_plateau_diameter_mm": plateau_diameter_mm,
         "head_top_plateau_radius_mm": plateau_radius,
-        "bearing_region_radius_mm": head_radius,
+        "bearing_region_radius_mm": (flange_diameter_mm / 2.0) if flanged and flange_diameter_mm is not None else head_radius,
         "socket_width_across_flats_mm": socket_waf_mm,
         "socket_width_across_corners_mm": corner_diameter,
         "socket_depth_mm": socket_depth_mm,
         "socket_bottom_z_mm": socket_bottom,
+        "socket_extends_into_collar": bool(flanged and flange_thickness_mm is not None and socket_bottom < flange_thickness_mm),
         "socket_remaining_wall_mm": head_radius - corner_radius,
         "minimum_remaining_wall_mm": minimum_wall,
         "socket_remaining_material_below_mm": socket_bottom,

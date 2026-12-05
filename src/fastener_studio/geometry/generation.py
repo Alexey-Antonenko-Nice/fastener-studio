@@ -141,6 +141,7 @@ _FAMILY_BUILDERS = {
     ("headed_fastener", HeadGeometry.FLANGED_HEX.value): ("flanged_hex", build_hex_head_fastener, validate_hex_head_geometry),
     ("headed_fastener", HeadGeometry.CYLINDRICAL.value): ("socket_head", build_socket_head_fastener, validate_socket_head_geometry),
     ("headed_fastener", HeadGeometry.BUTTON.value): ("button_head", build_button_head_fastener, validate_button_head_geometry),
+    ("headed_fastener", HeadGeometry.FLANGED_BUTTON.value): ("flanged_button_head", build_button_head_fastener, validate_button_head_geometry),
     ("headed_fastener", HeadGeometry.COUNTERSUNK.value): ("countersunk", build_countersunk_fastener, validate_countersunk_geometry),
     ("washer", None): ("washer", build_plain_washer, validate_washer_geometry),
     ("nut", None): ("hex_nut", build_hex_nut, validate_hex_nut_geometry),

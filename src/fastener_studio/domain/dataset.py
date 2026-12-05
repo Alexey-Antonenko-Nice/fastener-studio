@@ -315,8 +315,10 @@ def allowed_dimension_keys(category: ComponentCategory, variant: "Variant") -> f
             }
             if variant.head in {HeadGeometry.CYLINDRICAL, HeadGeometry.LOW_CYLINDRICAL}:
                 keys |= set(SOCKET_GEOMETRY_DIMENSION_KEYS)
-            if variant.head is HeadGeometry.BUTTON:
+            if variant.head in {HeadGeometry.BUTTON, HeadGeometry.FLANGED_BUTTON}:
                 keys |= set(BUTTON_GEOMETRY_DIMENSION_KEYS)
+            if variant.head is HeadGeometry.FLANGED_BUTTON:
+                keys |= {"flange_diameter", "flange_thickness"}
         if variant.head in COUNTERSUNK_HEADS:
             keys.add("countersink_angle_deg")
             keys |= set(COUNTERSUNK_GEOMETRY_DIMENSION_KEYS)
@@ -359,8 +361,10 @@ def required_dimension_keys(category: ComponentCategory, variant: "Variant") -> 
         keys |= {"width_across_flats"} if variant.head in HEX_HEADS else {"head_diameter"}
         if variant.head is HeadGeometry.FLANGED_HEX:
             keys |= {"flange_diameter", "flange_thickness", "flange_upper_angle_deg"}
-        if variant.head is HeadGeometry.BUTTON:
+        if variant.head in {HeadGeometry.BUTTON, HeadGeometry.FLANGED_BUTTON}:
             keys |= {"button_rim_height", "head_top_plateau_diameter"}
+        if variant.head is HeadGeometry.FLANGED_BUTTON:
+            keys |= {"flange_diameter", "flange_thickness"}
         if variant.head in COUNTERSUNK_HEADS:
             keys.add("countersink_angle_deg")
         return frozenset(keys)

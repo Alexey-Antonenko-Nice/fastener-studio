@@ -146,6 +146,17 @@ has an independent dataset identity, and revision `2026-12-05.6` plus changed
 resolved profile dimensions naturally invalidate prior development button cache
 entries. Public button cache access does not exist.
 
+## Integral flanged button-head geometry (M1.4.11.2)
+
+`geometry/button_head.py` now accepts `flanged_button` in addition to `button`.
+The integral collar is part of the same revolved head wire; the exact elliptical
+crown, socket and external body are reused. After manual inspection the overall
+head heights were reduced (revision `2026-12-05.2`) and the socket is allowed to
+descend into the collar while remaining above the bearing plane. Unified dispatch includes the
+variant. The synthetic fixture remains absent from public catalogue/API support
+maps; public integration is deferred to M1.4.11.3. Standard button-head geometry
+and all other families are unchanged.
+
 ## Geometry (M1.4.2)
 
 **Implemented:** one independent, generic generator for external-hexagonal headed fasteners,
@@ -319,7 +330,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-843 tests: 437 infrastructure and 406 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
+851 tests: 437 infrastructure and 414 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

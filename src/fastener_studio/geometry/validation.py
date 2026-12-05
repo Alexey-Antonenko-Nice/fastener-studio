@@ -582,6 +582,12 @@ def validate_button_head_geometry(
     entrance_depth = metadata.get("socket_entrance_chamfer_depth_mm")
     head_radius = head_diameter_mm / 2.0
     plateau_radius = plateau_diameter_mm / 2.0
+    flanged = metadata.get("head_geometry") == "flanged_button"
+    flange_diameter = metadata.get("flange_diameter_mm")
+    flange_thickness = metadata.get("flange_thickness_mm")
+    envelope_diameter = flange_diameter if flanged and flange_diameter is not None else head_diameter_mm
+    collar_thickness = flange_thickness if flanged and flange_thickness is not None else 0.0
+    crown_start = collar_thickness + rim_height_mm
 
     check("z_max_head", measured["bbox_mm"]["zmax"], head_height_mm, BOUNDING_TOLERANCE_MM)
     check(
@@ -590,13 +596,25 @@ def validate_button_head_geometry(
         length_mm + head_height_mm,
         BOUNDING_TOLERANCE_MM,
     )
-    check("head_diameter_x", measured["size_mm"][0], head_diameter_mm, BOUNDING_TOLERANCE_MM)
-    check("head_diameter_y", measured["size_mm"][1], head_diameter_mm, BOUNDING_TOLERANCE_MM)
+    check("maximum_head_or_collar_diameter_x", measured["size_mm"][0], envelope_diameter, BOUNDING_TOLERANCE_MM)
+    check("maximum_head_or_collar_diameter_y", measured["size_mm"][1], envelope_diameter, BOUNDING_TOLERANCE_MM)
     check("no_x_translation", (measured["bbox_mm"]["xmin"] + measured["bbox_mm"]["xmax"]) / 2.0, 0.0, BOUNDING_TOLERANCE_MM)
     check("no_y_translation", (measured["bbox_mm"]["ymin"] + measured["bbox_mm"]["ymax"]) / 2.0, 0.0, BOUNDING_TOLERANCE_MM)
 
-    # Short cylindrical rim: full diameter remains near the bearing face.
-    rim_sample = slice_extents(solid, rim_height_mm / 2.0)
+    # Integral collar: planar bearing face, cylindrical outside and planar
+    # upper annulus under the rounded head.
+    if flanged:
+        collar_sample = slice_extents(solid, collar_thickness / 2.0)
+        if collar_sample is None:
+            problems.append("no material at the integral collar sample")
+        else:
+            check("flange_diameter_x", collar_sample["xlen"], flange_diameter, SLICE_TOLERANCE_MM)
+            check("flange_diameter_y", collar_sample["ylen"], flange_diameter, SLICE_TOLERANCE_MM)
+        if flange_diameter is not None and flange_diameter <= head_diameter_mm:
+            problems.append("flange diameter does not exceed the rounded crown diameter")
+
+    # Short cylindrical rim above the bearing face or collar.
+    rim_sample = slice_extents(solid, collar_thickness + rim_height_mm / 2.0)
     if rim_sample is None:
         problems.append("no material at the button-head rim sample")
     else:
@@ -605,7 +623,7 @@ def validate_button_head_geometry(
 
     # Analytical crown sample, independent of the construction point list.
     t = 0.5
-    crown_z = rim_height_mm + (head_height_mm - rim_height_mm) * t
+    crown_z = crown_start + (head_height_mm - crown_start) * t
     crown_sample = slice_extents(solid, crown_z)
     expected_crown_diameter = 2.0 * (
         plateau_radius
@@ -661,7 +679,7 @@ def validate_button_head_geometry(
         problems.append(f"expected one continuous crown face, got {len(crown_faces)}")
     else:
         crown = crown_faces[0]
-        rim_normal = crown.normalAt(cq.Vector(head_radius, 0.0, rim_height_mm))
+        rim_normal = crown.normalAt(cq.Vector(head_radius, 0.0, crown_start))
         plateau_normal = crown.normalAt(cq.Vector(plateau_radius, 0.0, head_height_mm))
         if rim_normal.x < 1.0 - 1e-6 or abs(rim_normal.z) > 1e-6:
             problems.append("crown is not tangent to the cylindrical rim")

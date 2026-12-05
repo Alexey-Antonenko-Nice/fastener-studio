@@ -277,6 +277,30 @@ These keys are additive: existing schema 1.2–1.7 datasets and cylindrical
 socket-head records are unchanged. Public catalogue/API exposure remains
 deferred; the button classification is internal-only in this milestone.
 
+### Flanged rounded button-head dimensions (additive)
+
+`flanged_button` combines the rounded button-head fields with the flanged
+headed-fastener fields:
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `head_diameter` | mm | maximum diameter of the rounded crown above the collar |
+| `head_height` | mm | overall head height including the integral collar |
+| `flange_diameter` | mm | outside diameter of the flat integral collar |
+| `flange_thickness` | mm | axial thickness of the collar above the bearing plane |
+| `button_rim_height` | mm | cylindrical crown rim height above the collar top |
+| `head_top_plateau_diameter` | mm | flat crown plateau surrounding the socket |
+
+The collar occupies `Z=0 … flange_thickness`; the crown rim starts at
+`flange_thickness + button_rim_height`; the plateau is at `head_height`.
+Collar diameter must exceed crown diameter and collar thickness must be smaller
+than total head height. The collar and crown are one integral solid, so the
+socket may extend through the collar top into the collar interior; it must
+never reach the nominal bearing plane `Z=0`. Corrected fixture heights are M3
+1.65, M4 2.2, M5 2.75, M6 3.3, M8 4.4, M10 5.5 and M12 6.6 mm. The collar has a planar lower bearing face,
+cylindrical outside, and planar exposed upper annulus; no upper flange angle or
+serrations are defined. Existing `flanged_hex` semantics are unchanged.
+
 ### Set-screw dimensions (schema 1.7)
 
 Slotted set screws use `drive_recess_width` and `drive_recess_depth`; internal-hex set screws additionally use the socket/drive fields. Optional set-screw fields include `drive_end_chamfer_length`,

@@ -469,6 +469,35 @@ fixture dimensions are synthetic. Relevant public references include
 Secondary supplier pages were used only for family context and are not treated
 as normative dimensional sources.
 
+## Integral flanged button-head socket screws (synthetic, M1.4.11.2)
+
+`head=flanged_button`, `drive=internal_hex` extends the rounded button-head
+generator with an integral circular collar. The complete head is one revolved
+profile:
+
+- collar from `Z=0` to `Z=flange_thickness`, with planar bearing face,
+  cylindrical outer boundary and planar upper annulus;
+- cylindrical crown rim from collar top to
+  `Z=flange_thickness + button_rim_height`;
+- the same exact quarter-ellipse crown used by the standard button head;
+- compact flat top plateau at `Z=head_height`.
+
+`head_height` is the overall height including the collar. The nominal bolt
+length still excludes the whole head. The collar and crown are one integral
+solid: the socket may descend through the collar top into the collar interior,
+provided its planar bottom remains strictly above the bearing plane. The
+remaining material is validated across the complete envelope. Collar diameter
+must exceed crown diameter.
+
+The fixture is `synth-flanged-button-9096`, revision `2026-12-05.2`, synthetic
+and production-ineligible. It is not exposed through the public catalogue, API,
+worker endpoint or frontend; public integration remains deferred to M1.4.11.3.
+ISO 7380-2 is the standard-family context (integral collar, product grade A,
+reduced loadability); no ISO table or drawing is reproduced. The corrected
+overall head heights are M3 1.65, M4 2.2, M5 2.75, M6 3.3, M8 4.4, M10 5.5 and
+M12 6.6 mm. The flanged simplified topology is 18 faces / 36 edges, exactly two
+faces more than the standard button head (16 / 33): the collar contribution.
+
 ## Serrated flange research (closed, deferred)
 
 Experimental serrated flange geometry is recorded separately in

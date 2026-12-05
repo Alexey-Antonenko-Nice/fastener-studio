@@ -15,7 +15,7 @@ from support.domain_fixtures import FIXTURE_DIR, fixture_catalogue
 
 def test_fixture_catalogue_loads_all_datasets_in_order() -> None:
     catalogue = fixture_catalogue()
-    assert len(catalogue) == 23
+    assert len(catalogue) == 24
     assert list(catalogue.dataset_ids) == sorted(catalogue.dataset_ids)
     assert catalogue.dataset_ids[0] == "synth-button-9095"
 
@@ -26,7 +26,7 @@ def test_catalogue_groups_by_category() -> None:
         category: len(catalogue.by_category(category)) for category in ComponentCategory
     }
     assert counts == {
-        ComponentCategory.HEADED_FASTENER: 12,
+        ComponentCategory.HEADED_FASTENER: 13,
         ComponentCategory.SET_SCREW: 3,
         ComponentCategory.NUT: 5,
         ComponentCategory.WASHER: 3,

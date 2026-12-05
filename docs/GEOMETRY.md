@@ -133,6 +133,82 @@ one-solid invariant, body length, simplified/visual thread envelope, shank,
 under-head transition and end chamfer from actual B-rep measurements. Hexagonal
 head checks remain in `validate_hex_head_geometry`.
 
+## Smooth-flange hexagonal bolts (synthetic, M1.4.10.1)
+
+The flanged variant reuses the existing external-body, metric-thread,
+visual-thread and hexagonal-head construction. It is selected by
+`head: "flanged_hex"`, `drive: "external_hex"` and remains in the
+`headed_fastener` category.
+
+Coordinate system and dimensions:
+
+- axis is Z; bearing plane is `Z=0`; body is `-L <= Z <= 0`;
+- `head_height` is the overall head height including the flange;
+- flange occupies `0 <= Z <= flange_thickness`;
+- hexagon occupies `flange_thickness <= Z <= head_height`;
+- nominal length `L` excludes the head and flange;
+- `flange_diameter` must exceed the ideal hexagon corner diameter
+  `2 * width_across_flats / sqrt(3)`;
+- `flange_thickness` must be positive and smaller than `head_height`.
+
+The flange is an integral solid unioned with the body and the hexagonal head.
+Its lower bearing surface is planar. `flange_upper_angle_deg` is measured from
+the horizontal bearing plane: zero reproduces the planar annular shoulder;
+positive values revolve a conical upper surface from the outer cylindrical rim
+toward the axis. The profile is `(0,0) → (Df/2,0) → (Df/2,tf) → (0,z_apex)`.
+
+With `α = flange_upper_angle_deg`, `Rf = flange_diameter/2`,
+`Rs = width_across_flats/2`, and `Rc = ideal_corner_radius`:
+
+```text
+z_apex   = tf + Rf * tan(α)
+z_flat   = tf + (Rf - Rs) * tan(α)
+z_corner = tf + (Rf - Rc) * tan(α)
+```
+
+The revolved cone is unioned with the hexagonal head and intersected by the
+hexagonal prism, producing the characteristic curved cone-to-hex edges. The
+head starts at Z=0 internally, so the cone terminates inside the hexagon
+without exposing a central shoulder. The usable full-width wrenching height excluding the top chamfer is
+`head_height - z_flat - head_chamfer_depth`; it must remain positive. The lower
+bound `head_height - z_flat` must clear the chamfer start. The accepted synthetic
+head heights after M1.4.10.1.2 are M4 4.2, M6 6.5, M10 10.0, M12 11.5 and
+M16 15.0 mm. M8 has no synthetic flange fixture. All M16 wrench-size comparison
+specimens use k=15.0 mm. The historical planar regression is M6 × 16 with
+k=6.0 mm and a 0° upper angle, preserving the original dimensions and geometry.
+The flange must extend beyond the ideal hexagon corners. There is no hidden
+fillet, serration or separate washer. An explicit `transition_radius` may still
+be used below the bearing plane. The flange fields are not aliases for
+`bearing_face_diameter`/`bearing_face_height`.
+
+The standard-family research targets are DIN 6921, ISO 4162, ISO 15071,
+ISO 15072 and EN 1665. Their scopes and dimensions are not assumed
+interchangeable, no normative tables or drawings are reproduced, and the
+fixture is synthetic, internal-only and not production eligible. Serrations
+and flange nuts are deferred; M1.4.10.2 (smooth-flange nuts) is next.
+
+Standard-series research note: DIN 6921, EN 1665, ISO 4162, ISO 15071,
+ISO 15072 and JIS B 1189 identify related families but are not interchangeable.
+Published/retail references accessible during this task show M16 across-flats
+values around 24 mm for DIN 6921/EN 1665 and ISO 15071, while the asserted 21 mm
+and 22 mm values for those particular series could not be confirmed. The 21/22/24
+specimens are therefore explicitly synthetic geometry comparisons, not normative
+claims. References consulted: Fabory DIN 6921 product data
+<https://www.fabory.com/fr_BE/p/69211160055/generatePdf>; SANS/ISO 15071 gauging
+extract <https://libraries.tut.ac.za/tutsabs/auth/documents/SANS1700-7-11(looseleaf).pdf>;
+EN 1665 extract <https://bolt.msk.ru/standards/DIN%20EN%201665.pdf>; JIS B 1189
+reference <https://boltport.com/standards/jis-b-1189/>. These external sources are
+context only, not copied dimensional tables.
+
+Cache compatibility: the implementation is additive. Existing `hex` selections
+resolve through the unchanged branch and retain their canonical cache identity;
+no generator compatibility revision was incremented. The new synthetic dataset
+has its own dataset identity and revision (`synth-flange-hex-9090`,
+`2026-12-05.2`; comparison datasets `-wrench-9091`/`-9092`), so no old
+artifact can satisfy a flanged selection. The
+synthetic fixture is not production eligible and is absent from the production
+catalogue/API; public exposure is deferred to M1.4.10.4.
+
 ## Cylindrical socket-head cap screws (synthetic)
 
 `geometry/socket_head.py` adds an independent synthetic cylindrical socket-head

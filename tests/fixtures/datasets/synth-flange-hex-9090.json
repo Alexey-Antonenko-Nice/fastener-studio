@@ -1,0 +1,337 @@
+{
+  "schema_version": "1.7",
+  "dataset_id": "synth-flange-hex-9090",
+  "dataset_revision": "2026-12-05.3",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9090",
+    "part": null,
+    "edition": "2026",
+    "form": null
+  },
+  "category": "headed_fastener",
+  "units": "mm",
+  "variants": [
+    {
+      "head": "flanged_hex",
+      "drive": "external_hex"
+    }
+  ],
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6g"
+  },
+  "rules": {
+    "length_reference": "from_bearing_face",
+    "thread_coverage": [
+      "full",
+      "partial"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  },
+  "sizes": [
+    {
+      "diameter": "4.0",
+      "pitch": "0.7",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "7.0"
+        },
+        "head_height": {
+          "nominal": "4.2"
+        },
+        "flange_diameter": {
+          "nominal": "9.2"
+        },
+        "flange_thickness": {
+          "nominal": "0.8"
+        },
+        "head_chamfer_angle_deg": {
+          "nominal": "25"
+        },
+        "transition_radius": {
+          "nominal": "0.15"
+        },
+        "shank_diameter": {
+          "nominal": "4.0"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.5"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        }
+      },
+      "lengths": [
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "16",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "8"
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "10"
+        }
+      ]
+    },
+    {
+      "diameter": "6.0",
+      "pitch": "1.0",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "10.0"
+        },
+        "head_height": {
+          "nominal": "6.5"
+        },
+        "flange_diameter": {
+          "nominal": "13.0"
+        },
+        "flange_thickness": {
+          "nominal": "1.2"
+        },
+        "head_chamfer_angle_deg": {
+          "nominal": "25"
+        },
+        "transition_radius": {
+          "nominal": "0.25"
+        },
+        "shank_diameter": {
+          "nominal": "6.0"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.6"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        }
+      },
+      "lengths": [
+        {
+          "length": "16",
+          "thread_coverage": [
+            "full"
+          ],
+          "dimensions": {
+            "flange_upper_angle_deg": {
+              "nominal": "0"
+            },
+            "head_height": {
+              "nominal": "6.0"
+            }
+          }
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "12"
+        }
+      ]
+    },
+    {
+      "diameter": "10.0",
+      "pitch": "1.5",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "16.0"
+        },
+        "head_height": {
+          "nominal": "10.0"
+        },
+        "flange_diameter": {
+          "nominal": "20.0"
+        },
+        "flange_thickness": {
+          "nominal": "1.6"
+        },
+        "head_chamfer_angle_deg": {
+          "nominal": "25"
+        },
+        "transition_radius": {
+          "nominal": "0.4"
+        },
+        "shank_diameter": {
+          "nominal": "10.0"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.8"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        }
+      },
+      "lengths": [
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "30",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "16"
+        },
+        {
+          "length": "40",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "20"
+        }
+      ]
+    },
+    {
+      "diameter": "12.0",
+      "pitch": "1.75",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "18.0"
+        },
+        "head_height": {
+          "nominal": "11.5"
+        },
+        "flange_diameter": {
+          "nominal": "23.0"
+        },
+        "flange_thickness": {
+          "nominal": "2.0"
+        },
+        "head_chamfer_angle_deg": {
+          "nominal": "25"
+        },
+        "transition_radius": {
+          "nominal": "0.5"
+        },
+        "shank_diameter": {
+          "nominal": "12.0"
+        },
+        "end_chamfer_length": {
+          "nominal": "1.0"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        }
+      },
+      "lengths": [
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "40",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "20"
+        }
+      ]
+    },
+    {
+      "diameter": "16.0",
+      "pitch": "2.0",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "24.0"
+        },
+        "head_height": {
+          "nominal": "15.0"
+        },
+        "flange_diameter": {
+          "nominal": "30.0"
+        },
+        "flange_thickness": {
+          "nominal": "2.4"
+        },
+        "head_chamfer_angle_deg": {
+          "nominal": "25"
+        },
+        "transition_radius": {
+          "nominal": "0.6"
+        },
+        "shank_diameter": {
+          "nominal": "16.0"
+        },
+        "end_chamfer_length": {
+          "nominal": "1.2"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        }
+      },
+      "lengths": [
+        {
+          "length": "40",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "50",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "25"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-fixture",
+      "description": "Artificial smooth-flange values generated for automated tests. Not engineering data and not traceable to any published standard.",
+      "location": "tests/fixtures/datasets"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "notes": "Synthetic test fixture. Never publish as product data."
+    },
+    "notes": [
+      "All dimensions are invented for generator test coverage; synthetic flanged-hex geometry is not a normative DIN/ISO/EN dataset."
+    ]
+  },
+  "product_grade": "A"
+}

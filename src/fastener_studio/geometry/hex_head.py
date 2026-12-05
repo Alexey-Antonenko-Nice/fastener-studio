@@ -133,9 +133,9 @@ def _require_supported(
             dataset_id=resolved.standard.dataset_id,
             details={"category": resolved.category.value},
         )
-    if resolved.variant.head != HeadGeometry.HEX.value:
+    if resolved.variant.head not in {HeadGeometry.HEX.value, HeadGeometry.FLANGED_HEX.value}:
         raise UnsupportedComponentGeometry(
-            "This generator supports the external hexagonal head only.",
+            "This generator supports external hexagonal and flanged-hexagonal heads only.",
             field="variant.head",
             dataset_id=resolved.standard.dataset_id,
             details={"head": resolved.variant.head},
@@ -286,6 +286,52 @@ def build_hex_head_fastener(
     head_height = _length_dimension(resolved, "head_height")
     assert across_flats is not None and head_height is not None
 
+    flanged = resolved.variant.head == HeadGeometry.FLANGED_HEX.value
+    flange_diameter_mm: float | None = None
+    flange_thickness_mm: float | None = None
+    flange_upper_angle_deg: float | None = None
+    if flanged:
+        flange_diameter_mm = _length_dimension(resolved, "flange_diameter")
+        flange_thickness_mm = _length_dimension(resolved, "flange_thickness")
+        flange_upper_angle_deg = _angle_dimension(
+            resolved, "flange_upper_angle_deg", required=True
+        )
+        assert flange_upper_angle_deg is not None
+        if not (0.0 <= flange_upper_angle_deg <= 80.0):
+            raise _inconsistent(
+                resolved,
+                "flange_upper_angle_deg must be between 0 and 80 degrees from the horizontal bearing plane.",
+                field="flange_upper_angle_deg",
+            )
+        assert flange_diameter_mm is not None and flange_thickness_mm is not None
+        ideal_corner = _ideal_corner_diameter(across_flats)
+        if flange_diameter_mm <= ideal_corner:
+            raise _inconsistent(
+                resolved,
+                "The flange diameter must enclose the ideal hexagon corner diameter.",
+                field="flange_diameter",
+            )
+        if not (0 < flange_thickness_mm < head_height):
+            raise _inconsistent(
+                resolved,
+                "Flange thickness must be positive and smaller than overall head height.",
+                field="flange_thickness",
+            )
+        if flange_diameter_mm <= across_flats:
+            raise _inconsistent(
+                resolved,
+                "The flange must be wider than the hexagon across flats.",
+                field="flange_diameter",
+            )
+    else:
+        for key in ("flange_diameter", "flange_thickness", "flange_upper_angle_deg"):
+            if resolved.dimensions.get(key) is not None:
+                raise _inconsistent(
+                    resolved,
+                    f"{key} is only valid for a flanged_hex head.",
+                    field=key,
+                )
+
     diameter_mm = micrometres_to_millimetres(resolved.thread.diameter_um)
     pitch_mm = micrometres_to_millimetres(resolved.thread.pitch_um)
     length_mm = micrometres_to_millimetres(resolved.length.nominal_um)
@@ -338,6 +384,12 @@ def build_hex_head_fastener(
     bearing_height_mm = _length_dimension(
         resolved, "bearing_face_height", required=False
     )
+    if flanged and (bearing_diameter_mm is not None or bearing_height_mm is not None):
+        raise _inconsistent(
+            resolved,
+            "A flanged hex head uses flange_diameter/flange_thickness, not a bearing-face feature.",
+            field="bearing_face_diameter",
+        )
     if (bearing_diameter_mm is None) != (bearing_height_mm is None):
         raise _inconsistent(
             resolved,
@@ -367,7 +419,11 @@ def build_hex_head_fastener(
 
     if shank_diameter_mm is not None:
         fit_limit = (
-            bearing_diameter_mm if bearing_diameter_mm is not None else across_flats
+            flange_diameter_mm
+            if flanged
+            else bearing_diameter_mm
+            if bearing_diameter_mm is not None
+            else across_flats
         )
         if shank_diameter_mm > fit_limit:
             raise _inconsistent(
@@ -393,7 +449,9 @@ def build_hex_head_fastener(
             )
         radial_difference = (_ideal_corner_diameter(across_flats) - across_flats) / 2.0
         chamfer_depth_mm = radial_difference * math.tan(math.radians(chamfer_angle_deg))
-        available = head_height - (bearing_height_mm or 0.0)
+        available = head_height - (
+            flange_thickness_mm if flanged else (bearing_height_mm or 0.0)
+        )
         if not (0 < chamfer_depth_mm < available):
             raise _inconsistent(
                 resolved,
@@ -434,7 +492,11 @@ def build_hex_head_fastener(
         )
         transition_outer_mm = 2.0 * (top_radius + transition_radius_mm)
         limit = (
-            bearing_diameter_mm if bearing_diameter_mm is not None else across_flats
+            flange_diameter_mm
+            if flanged
+            else bearing_diameter_mm
+            if bearing_diameter_mm is not None
+            else across_flats
         )
         assert limit is not None
         if transition_outer_mm > limit:
@@ -514,6 +576,50 @@ def build_hex_head_fastener(
             )
         tip_diameter_mm = 2.0 * tip_radius
 
+    flange_cone_apex_z = (
+        flange_thickness_mm
+        + (flange_diameter_mm / 2.0) * math.tan(math.radians(flange_upper_angle_deg))
+        if flanged
+        else None
+    )
+    flange_cone_flat_z = (
+        flange_thickness_mm
+        + (flange_diameter_mm / 2.0 - across_flats / 2.0)
+        * math.tan(math.radians(flange_upper_angle_deg))
+        if flanged
+        else None
+    )
+    flange_cone_corner_z = (
+        flange_thickness_mm
+        + (flange_diameter_mm / 2.0 - _ideal_corner_diameter(across_flats) / 2.0)
+        * math.tan(math.radians(flange_upper_angle_deg))
+        if flanged
+        else None
+    )
+    if flanged:
+        assert flange_cone_apex_z is not None
+        assert flange_cone_flat_z is not None
+        assert flange_cone_corner_z is not None
+        top_limit = head_height - (chamfer_depth_mm or 0.0)
+        if flange_cone_apex_z > head_height:
+            raise _inconsistent(
+                resolved,
+                "The flange cone apex would exceed the overall head height.",
+                field="flange_upper_angle_deg",
+            )
+        if flange_cone_flat_z >= top_limit:
+            raise _inconsistent(
+                resolved,
+                "The conical flange leaves insufficient usable hexagonal wrenching height.",
+                field="flange_upper_angle_deg",
+            )
+        if flange_cone_corner_z >= top_limit:
+            raise _inconsistent(
+                resolved,
+                "The conical flange would intersect the head top chamfer.",
+                field="flange_upper_angle_deg",
+            )
+
     visual_plan: VisualGroovePlan | None = None
     if options.thread_representation is ThreadRepresentation.VISUAL:
         visual_start = -length_mm + (end_chamfer_length_mm or 0.0)
@@ -539,22 +645,48 @@ def build_hex_head_fastener(
             bearing_face_height_mm=bearing_height_mm,
             end_chamfer_length_mm=end_chamfer_length_mm,
             end_chamfer_angle_deg=end_chamfer_angle_deg,
-            radial_envelope_mm=across_flats / 2.0,
+            radial_envelope_mm=(
+                flange_diameter_mm / 2.0 if flanged else across_flats / 2.0
+            ),
             visual_plan=visual_plan,
         )
+        # For a flanged head the revolved flange profile itself supplies the
+        # material below the hexagon. The hexagonal head starts at Z=0 so the
+        # cone can terminate inside it without an exposed central shoulder.
+        head_base_z = 0.0 if flanged else (bearing_height_mm or 0.0)
         upper = _build_upper_solid(
             across_flats_mm=across_flats,
             head_height_mm=head_height,
-            bearing_face_height_mm=bearing_height_mm,
+            bearing_face_height_mm=head_base_z,
             chamfer_depth_mm=chamfer_depth_mm,
         )
         prism = _hex_prism(
             across_flats,
-            base_z=bearing_height_mm or 0.0,
+            base_z=head_base_z,
             top_z=head_height,
         )
         upper = upper.intersect(prism)
         combined = lower.union(upper)
+        if flanged:
+            assert flange_diameter_mm is not None and flange_thickness_mm is not None
+            assert flange_upper_angle_deg is not None
+            if flange_upper_angle_deg == 0:
+                flange_points = [
+                    (0.0, 0.0),
+                    (flange_diameter_mm / 2.0, 0.0),
+                    (flange_diameter_mm / 2.0, flange_thickness_mm),
+                    (0.0, flange_thickness_mm),
+                ]
+            else:
+                assert flange_cone_apex_z is not None
+                flange_points = [
+                    (0.0, 0.0),
+                    (flange_diameter_mm / 2.0, 0.0),
+                    (flange_diameter_mm / 2.0, flange_thickness_mm),
+                    (0.0, flange_cone_apex_z),
+                ]
+            flange = revolve_points(flange_points)
+            combined = combined.union(flange)
         shape = combined.val()
     except Exception as exc:  # noqa: BLE001 - kernel failures must be structured
         raise CadKernelFailure(
@@ -580,11 +712,13 @@ def build_hex_head_fastener(
 
     box = shape.BoundingBox()
     ideal_corner = _ideal_corner_diameter(across_flats)
+    head_extent_x = flange_diameter_mm if flanged else across_flats
+    head_extent_y = flange_diameter_mm if flanged else ideal_corner
     checks = {
         "zmin": (box.zmin, -length_mm),
         "zmax": (box.zmax, head_height),
-        "xlen": (box.xlen, across_flats),
-        "ylen": (box.ylen, ideal_corner),
+        "xlen": (box.xlen, head_extent_x),
+        "ylen": (box.ylen, head_extent_y),
     }
     for name, (actual, expected) in checks.items():
         if abs(actual - expected) > GEOMETRY_CHECK_TOLERANCE_MM:
@@ -600,7 +734,7 @@ def build_hex_head_fastener(
             )
 
     metadata: dict[str, Any] = {
-        "generator": "hex_head_fastener",
+        "generator": "flanged_hex_head_fastener" if flanged else "hex_head_fastener",
         "units": "mm",
         "coordinate_system": dict(COORDINATE_SYSTEM),
         "hex_orientation_deg": HEX_VERTEX_START_DEG,
@@ -640,6 +774,25 @@ def build_hex_head_fastener(
         "length_mm": length_mm,
         "head_height_mm": head_height,
         "width_across_flats_mm": across_flats,
+        "head_geometry": "flanged_hex" if flanged else "hex",
+        "flange_diameter_mm": flange_diameter_mm,
+        "flange_thickness_mm": flange_thickness_mm,
+        "flange_upper_angle_deg": flange_upper_angle_deg,
+        "flange_cone_apex_z_mm": flange_cone_apex_z,
+        "flange_cone_flat_intersection_z_mm": flange_cone_flat_z,
+        "flange_cone_corner_intersection_z_mm": flange_cone_corner_z,
+        "hex_height_mm": head_height - flange_thickness_mm if flanged else None,
+        "flange_upper_surface": (
+            "conical" if flanged and (flange_upper_angle_deg or 0) > 0
+            else "planar_annular_shoulder" if flanged
+            else None
+        ),
+        "flange_transition": (
+            "conical_to_hex_intersection" if flanged and (flange_upper_angle_deg or 0) > 0
+            else "sharp_hex_to_flange_shoulder" if flanged
+            else None
+        ),
+        "serrations": "not_implemented" if flanged else None,
         "ideal_corner_diameter_mm": ideal_corner,
         "ideal_corner_diameter_basis": "regular_hexagon_from_width_across_flats",
         "standard_minimum_corner_limit_mm": None,

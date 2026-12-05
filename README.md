@@ -44,6 +44,12 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.9 — M1–M36 dimensional scalability verification: complete.** Synthetic resolved-model matrix covers all six families; this is engine-range verification, not production catalogue coverage.
 
+**M1.4.10.1.2 — flange bolt head-height correction: implemented (synthetic).** Synthetic overall head heights are now M4 4.2, M6 6.5, M10 10.0, M12 11.5 and M16 15.0 mm (M8 has no flange fixture). All three M16 wrench-size comparison specimens use k=15.0 mm. A dedicated M6 × 16, k=6.0 planar regression case is retained with its original dimensions. The conical flange construction is unchanged.
+
+**M1.4.10.1.1 — conical flange and wrench-size verification: implemented (synthetic).** The flange now has an explicit `flange_upper_angle_deg`: 0° reproduces the accepted planar flange, while the characteristic synthetic specimens use 20° with a revolved conical upper surface intersecting the hexagonal head. M16 wrench-size comparisons at 21/22/24 mm demonstrate independent `width_across_flats`; these are synthetic comparisons and do not assert unverified standard dimensions. Public API/frontend integration remains deferred.
+
+**M1.4.10.1 — smooth-flange hexagonal bolt geometry: implemented (synthetic).** Adds the existing `flanged_hex` headed classification with an integral circular flange, planar bearing surface and planar upper shoulder. `flange_diameter` and `flange_thickness` are explicit resolved dimensions; overall head height includes the flange. The variant is synthetic/internal-only; public API and frontend integration are deferred to M1.4.10.4. M1.4.10.2 (flange nuts) is next.
+
 **M1.4.8.3 — flat-point geometry correction: implemented.** Synthetic `SYNTH 9080`/`9081` flat-point variants now use a broad 0.8 d distal face with a short 45° peripheral chamfer; Cone, Dog and Cup construction is unchanged. Dataset revisions were bumped so canonical cache identities change. This remains synthetic, non-normative data. M1.6.1.4 (frontend asset regeneration) remains separate.
 
 **M1.4.8.2 — slotted set screws and final visual-thread verification: implemented (synthetic).** Slotted drives are supported for flat, cone, dog and cup points.

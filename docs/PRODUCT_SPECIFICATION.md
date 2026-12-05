@@ -125,3 +125,6 @@ datasets; no dimensional tables are implemented yet.
 
 ## Acceptance criteria
 A user can generate a supported part without entering a standard number. All options are data-driven; resolved designation, preview and STEP correspond to the same dimensions. Unsupported combinations are rejected. Exported geometry is valid and independently importable. The site requires no account for basic configuration/download (proposed).
+
+
+Smooth-flange hexagonal bolts are implemented as a synthetic geometry variant with an explicit conical upper flange angle and revised synthetic head heights; public API and frontend exposure remain deferred.

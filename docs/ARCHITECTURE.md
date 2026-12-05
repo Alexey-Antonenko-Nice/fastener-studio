@@ -149,6 +149,8 @@ head checks remain in `validate_hex_head_geometry`, and socket checks are in
 `validate_socket_head_geometry`. The public `build_hex_head_fastener` behaviour and metadata are
 unchanged by this split.
 
+**M1.4.10.1/1.1 smooth-flange hex bolts (synthetic):** `geometry/hex_head.py` now accepts the existing `flanged_hex` head classification in addition to `hex`, while preserving the `hex` construction path. It unions the reusable external body, a revolved hexagonal upper head and an integral circular flange. `flange_diameter`, `flange_thickness` and `flange_upper_angle_deg` are explicit resolved dimensions; overall `head_height` includes the flange. A zero angle reproduces the planar flange, while a positive angle revolves a conical upper surface that intersects the hexagonal prism. The lower bearing face remains planar; no serrations or hidden fillets are introduced. `validate_hex_head_geometry` measures the flange diameter, shoulder, bearing surface and hexagon section in addition to the shared body checks. Dataset support is synthetic and production-ineligible; the public catalogue/API and frontend remain deferred to M1.4.10.4. Synthetic overall head heights were corrected in M1.4.10.1.2 to M4 4.2, M6 6.5, M10 10.0, M12 11.5 and M16 15.0 mm; M8 has no flange fixture. The M16 comparison series all use k=15.0 mm. M1.4.10.2 (smooth-flange nuts) is next.
+
 **M1.4.6 hex-nut generator:** `geometry/hex_nut.py` builds normal/thin hex nuts with simplified or visual internal bores, external hex chamfers and bore entrance chamfers. Coordinates use the lower bearing-plane origin and +Z height. It is independent of headed bodies and washers.
 
 **M1.4.5 plain-washer generator:** `geometry/washer.py` builds normal/large plain washers from existing washer dimensions with a revolved annular profile. Coordinate origin is the lower bearing-plane centre, thickness extends along +Z, and the washer has no thread geometry. It does not depend on the headed external-body builder.
@@ -289,7 +291,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-758 tests: 419 infrastructure and 339 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
+793 tests: 426 infrastructure and 367 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

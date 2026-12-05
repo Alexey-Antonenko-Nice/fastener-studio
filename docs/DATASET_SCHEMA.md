@@ -6,9 +6,11 @@ executable code. The authoritative validator is
 [`src/fastener_studio/domain/dataset.py`](../src/fastener_studio/domain/dataset.py);
 this document explains the format and the modelling policy behind it.
 
-Schema 1.4 is an additive extension of 1.3. It adds optional hexagonal-nut
+Schema 1.7 is an additive extension of the accepted 1.2–1.6 schemas. It adds explicit
+set-screw geometry fields and the `flanged_hex` headed-fastener interpretation of
+`flange_diameter` and `flange_thickness`. Schema 1.4 added optional hexagonal-nut
 external chamfers and circular bore entrance chamfers using explicit radial/axial
-extents and opening diameters. Schemas 1.2 and 1.3 remain accepted unchanged.
+extents and opening diameters. All earlier accepted schemas remain loadable.
 Versions 1.0 and 1.1 were never used for production data and are **not accepted**
 by the loader.
 
@@ -159,10 +161,56 @@ rejected.
 
 | Category | Allowed dimensions | Required per variant |
 |---|---|---|
-| headed | `head_height`, `transition_radius`, `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `width_across_flats` for hex heads; `head_diameter` for other heads; `countersink_angle_deg` for countersunk heads; drive recess keys: `drive_recess_across_flats` + `drive_recess_depth` (internal hex, hexalobular), `drive_recess_width` + `drive_recess_depth` (slotted), `drive_recess_diameter` + `drive_recess_depth` (Phillips, Pozidriv); **hex heads only (1.2):** `bearing_face_diameter`, `bearing_face_height`, `head_chamfer_angle_deg`; **all headed variants:** `shank_diameter`, `transition_envelope_diameter`, `end_chamfer_length`, `end_chamfer_angle_deg`; **cylindrical/internal-hex (1.3):** `head_top_chamfer_radial` + `head_top_chamfer_axial`, `head_lower_chamfer_radial` + `head_lower_chamfer_axial`, `socket_entrance_chamfer_diameter` + `socket_entrance_chamfer_depth` | `head_height`; `width_across_flats` or `head_diameter`; `countersink_angle_deg` for countersunk; **if any length declares `partial`: `shank_diameter`** |
+| headed | `head_height`, `transition_radius`, `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `width_across_flats` for hex heads; `head_diameter` for other heads; `countersink_angle_deg` for countersunk heads; drive recess keys: `drive_recess_across_flats` + `drive_recess_depth` (internal hex, hexalobular), `drive_recess_width` + `drive_recess_depth` (slotted), `drive_recess_diameter` + `drive_recess_depth` (Phillips, Pozidriv); **hex heads only (1.2):** `bearing_face_diameter`, `bearing_face_height`, `head_chamfer_angle_deg`; **flanged hex (1.7 additive):** `flange_diameter`, `flange_thickness`; **all headed variants:** `shank_diameter`, `transition_envelope_diameter`, `end_chamfer_length`, `end_chamfer_angle_deg`; **cylindrical/internal-hex (1.3):** `head_top_chamfer_radial` + `head_top_chamfer_axial`, `head_lower_chamfer_radial` + `head_lower_chamfer_axial`, `socket_entrance_chamfer_diameter` + `socket_entrance_chamfer_depth` | `head_height`; `width_across_flats` or `head_diameter`; `flange_diameter` and `flange_thickness` for `flanged_hex`; `countersink_angle_deg` for countersunk; **if any length declares `partial`: `shank_diameter`** |
 | set screw | `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `point_angle_deg` + `point_diameter` (cone); `point_diameter` + `point_length` (dog); `point_diameter` (cup); nothing for flat | none |
 | nut | `width_across_flats`, `nut_height`, `thread_pitch_diameter`, `thread_minor_diameter`; `flange_diameter` + `flange_thickness` (flanged); `locking_insert_height` (nylon insert) | `width_across_flats`, `nut_height`; flange diameter or locking height as applicable |
 | washer | `hole_diameter`, `external_diameter`, `thickness`; `tooth_height` (toothed); `cone_height` (conical spring) | hole, external, thickness; tooth/cone height as applicable |
+
+### Flanged hexagonal bolt dimensions (schema 1.7 additive)
+
+`flanged_hex` is an additional headed-fastener head variant with
+`drive: external_hex`. The following resolved dimensions are required:
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `flange_diameter` | mm | Outside diameter of the integral circular flange. Must exceed the ideal hexagon corner diameter (`2 * width_across_flats / sqrt(3)`) so the flange supports the entire hexagon. |
+| `flange_thickness` | mm | Axial thickness of the outer cylindrical flange rim, measured from the bearing plane `Z=0`. Must be positive and smaller than `head_height`. |
+| `flange_upper_angle_deg` | deg | Angle of the conical upper flange surface relative to the horizontal bearing plane. `0` denotes the accepted planar flange; positive values produce a conical surface. Must be explicitly declared for `flanged_hex`. |
+
+`head_height` is the **overall head height including the flange**. The hexagon
+occupies `flange_thickness <= Z <= head_height`; the flange occupies
+`0 <= Z <= flange_thickness`; the nominal length is measured below `Z=0`.
+The flange is one integral solid, not a washer. Its lower bearing face is planar.
+With a zero upper angle its upper surface is the accepted planar annular shoulder;
+with a positive upper angle it is a revolved conical surface that intersects the
+hexagonal prism. No serrations or hexagon-to-flange fillet are modelled in this
+milestone. `bearing_face_diameter` and `bearing_face_height` must not be used
+for `flanged_hex`; the dedicated flange fields replace that feature.
+
+Synthetic overall head heights (M1.4.10.1.2):
+
+| Diameter | `head_height` |
+|---|---:|
+| M4 | 4.2 mm |
+| M6 | 6.5 mm |
+| M10 | 10.0 mm |
+| M12 | 11.5 mm |
+| M16 | 15.0 mm |
+
+These are synthetic engineering assumptions, not normative values. M8 has no
+flange fixture and is intentionally absent.
+
+The variant remains synthetic and internal-only until the later public
+integration milestone. No DIN/ISO/EN dimensional equivalence is claimed.
+The current synthetic dataset revision is `2026-12-05.3`; M6 × 16 retains an
+explicit zero-angle planar override with its original k=6.0 head height, while
+the characteristic specimens use 20°. M8 is not present in the synthetic flange
+fixture; no unsupported M8 entry is introduced. Two additional synthetic comparison datasets,
+`synth-flange-hex-wrench-9091` and `-9092` (revision `2026-12-05.2`), provide
+M16 widths across flats of 21 mm and 22 mm against the 24 mm M16 entry in 9090.
+All three M16 comparison specimens use k=15.0 mm. These are independent
+geometry comparisons, not certified standard series.
+
 
 ### Hexagonal generator dimensions (schema 1.2)
 

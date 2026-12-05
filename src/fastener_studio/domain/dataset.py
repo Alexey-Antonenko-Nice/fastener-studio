@@ -77,6 +77,9 @@ HEX_GEOMETRY_DIMENSION_KEYS = frozenset(
     {
         "bearing_face_diameter",
         "bearing_face_height",
+        "flange_diameter",
+        "flange_thickness",
+        "flange_upper_angle_deg",
         "head_chamfer_angle_deg",
         "head_top_chamfer_radial",
         "head_top_chamfer_axial",
@@ -248,6 +251,7 @@ ALL_DIMENSION_KEYS = frozenset(
         "nut_height",
         "flange_diameter",
         "flange_thickness",
+        "flange_upper_angle_deg",
         "locking_insert_height",
         "hole_diameter",
         "external_diameter",
@@ -265,6 +269,7 @@ ANGLE_KEYS = frozenset(
         "countersink_angle_deg",
         "point_angle_deg",
         "head_chamfer_angle_deg",
+        "flange_upper_angle_deg",
         "end_chamfer_angle_deg",
         "drive_end_chamfer_angle_deg",
         "cup_angle_deg",
@@ -338,6 +343,8 @@ def required_dimension_keys(category: ComponentCategory, variant: "Variant") -> 
         assert variant.head is not None
         keys = {"head_height"}
         keys |= {"width_across_flats"} if variant.head in HEX_HEADS else {"head_diameter"}
+        if variant.head is HeadGeometry.FLANGED_HEX:
+            keys |= {"flange_diameter", "flange_thickness", "flange_upper_angle_deg"}
         if variant.head in COUNTERSUNK_HEADS:
             keys.add("countersink_angle_deg")
         return frozenset(keys)
@@ -677,7 +684,11 @@ class _Parser:
                 continue
             try:
                 parsed[name] = (
-                    parse_angle_mdeg(raw, field=f"{field}.{name}")
+                    parse_angle_mdeg(
+                        raw,
+                        field=f"{field}.{name}",
+                        allow_zero=key == "flange_upper_angle_deg",
+                    )
                     if unit == "deg"
                     else parse_length_um(raw, field=f"{field}.{name}")
                 )
@@ -1343,6 +1354,47 @@ class _Parser:
             # a determinable value is a resolution-time decision, not a syntax
             # error.
             return
+
+        flange_diameter = self._selected_dimension(dimensions, "flange_diameter")
+        flange_thickness = self._selected_dimension(dimensions, "flange_thickness")
+        flange_upper_angle = self._selected_dimension(dimensions, "flange_upper_angle_deg")
+        if variant.head is HeadGeometry.FLANGED_HEX:
+            if flange_diameter is None or flange_thickness is None:
+                fail(
+                    "flange_diameter",
+                    "flanged_hex requires flange_diameter and flange_thickness.",
+                )
+            else:
+                ideal_corner = 2.0 * across_flats / math.sqrt(3.0)
+                if flange_diameter <= ideal_corner:
+                    fail(
+                        "flange_diameter",
+                        "the flange must enclose the ideal hexagon corner diameter.",
+                    )
+                if (
+                    flange_diameter <= diameter_um
+                    or flange_thickness <= 0
+                    or flange_thickness >= head_height
+                ):
+                    fail(
+                        "flange_thickness",
+                        "flange dimensions must be positive and flange_thickness must be smaller than head_height.",
+                    )
+                if flange_upper_angle is None:
+                    fail(
+                        "flange_upper_angle_deg",
+                        "flanged_hex requires an explicit flange_upper_angle_deg.",
+                    )
+                elif not (0 <= flange_upper_angle <= 80_000):
+                    fail(
+                        "flange_upper_angle_deg",
+                        "flange_upper_angle_deg must be between 0 and 80 degrees.",
+                    )
+        elif flange_diameter is not None or flange_thickness is not None:
+            fail(
+                "flange_diameter",
+                "flange dimensions are valid only for flanged_hex heads.",
+            )
 
         bearing_diameter = self._selected_dimension(dimensions, "bearing_face_diameter")
         bearing_height = self._selected_dimension(dimensions, "bearing_face_height")

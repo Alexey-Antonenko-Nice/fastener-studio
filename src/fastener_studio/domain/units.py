@@ -70,12 +70,17 @@ def parse_length_um(value: object, *, field: str = "length", allow_zero: bool = 
     return result
 
 
-def parse_angle_mdeg(value: object, *, field: str = "angle") -> int:
+def parse_angle_mdeg(
+    value: object, *, field: str = "angle", allow_zero: bool = False
+) -> int:
     """Parse a degree value into integer millidegrees."""
 
     result = _scaled_integer(value, field, MILLIDEGREES_PER_DEGREE)
-    if result <= 0 or result >= MAX_ANGLE_MDEG:
-        raise QuantityError(f"{field} must be strictly between 0 and 180 degrees.")
+    if result < 0 or (result == 0 and not allow_zero) or result >= MAX_ANGLE_MDEG:
+        raise QuantityError(
+            f"{field} must be {'non-negative' if allow_zero else 'strictly'} "
+            "and less than 180 degrees."
+        )
     return result
 
 

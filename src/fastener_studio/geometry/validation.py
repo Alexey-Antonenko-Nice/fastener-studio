@@ -366,6 +366,11 @@ def validate_hex_head_geometry(
     across_flats_mm = metadata["width_across_flats_mm"]
     ideal_corner_mm = metadata["ideal_corner_diameter_mm"]
     body_diameter_mm = metadata["nominal_major_diameter_mm"]
+    flange_diameter_mm = metadata.get("flange_diameter_mm")
+    flange_thickness_mm = metadata.get("flange_thickness_mm")
+    flanged = flange_diameter_mm is not None
+    head_x_extent = flange_diameter_mm if flanged else across_flats_mm
+    head_y_extent = flange_diameter_mm if flanged else ideal_corner_mm
 
     check("z_min", measured["bbox_mm"]["zmin"], -length_mm, BOUNDING_TOLERANCE_MM)
     check("z_max", measured["bbox_mm"]["zmax"], head_height_mm, BOUNDING_TOLERANCE_MM)
@@ -375,8 +380,8 @@ def validate_hex_head_geometry(
         length_mm + head_height_mm,
         BOUNDING_TOLERANCE_MM,
     )
-    check("width_across_flats_x", measured["size_mm"][0], across_flats_mm, BOUNDING_TOLERANCE_MM)
-    check("ideal_corner_extent_y", measured["size_mm"][1], ideal_corner_mm, BOUNDING_TOLERANCE_MM)
+    check("width_across_flats_x", measured["size_mm"][0], head_x_extent, BOUNDING_TOLERANCE_MM)
+    check("ideal_corner_extent_y", measured["size_mm"][1], head_y_extent, BOUNDING_TOLERANCE_MM)
     check(
         "no_x_translation",
         (measured["bbox_mm"]["xmin"] + measured["bbox_mm"]["xmax"]) / 2.0,
@@ -399,10 +404,82 @@ def validate_hex_head_geometry(
     # Bearing feature, or the plain hexagonal bearing plane.
     bearing_diameter = metadata.get("bearing_face_diameter_mm")
     bearing_height = metadata.get("bearing_face_height_mm")
+    flange_upper_angle = metadata.get("flange_upper_angle_deg")
+    cone_flat_z = metadata.get("flange_cone_flat_intersection_z_mm")
     if bearing_diameter is None or bearing_height is None:
-        sample = slice_extents(solid, min(0.5 * head_height_mm, 0.25))
+        if flanged and flange_upper_angle and cone_flat_z is not None:
+            sample_z = cone_flat_z + min(
+                (head_height_mm - cone_flat_z) / 2.0, 0.20
+            )
+        else:
+            sample_z = (
+                flange_thickness_mm + min((head_height_mm - flange_thickness_mm) / 2.0, 0.25)
+                if flanged
+                else min(0.5 * head_height_mm, 0.25)
+            )
+        sample = slice_extents(solid, sample_z)
         if sample is not None:
             check("hexagon_at_bearing_plane", sample["xlen"], across_flats_mm, SLICE_TOLERANCE_MM)
+
+    if flanged:
+        assert flange_thickness_mm is not None and flange_diameter_mm is not None
+        flange_sample = slice_extents(solid, flange_thickness_mm / 2.0)
+        if flange_sample is None:
+            problems.append("no material at the flange mid-thickness sample")
+        else:
+            check("flange_diameter_x", flange_sample["xlen"], flange_diameter_mm, SLICE_TOLERANCE_MM)
+            check("flange_diameter_y", flange_sample["ylen"], flange_diameter_mm, SLICE_TOLERANCE_MM)
+        bearing_sample = slice_extents(solid, 0.001)
+        if bearing_sample is None:
+            problems.append("no material at the flange bearing plane")
+        else:
+            check("flange_bearing_diameter", bearing_sample["xlen"], flange_diameter_mm, SLICE_TOLERANCE_MM)
+        z_faces = [
+            face.Area()
+            for face in solid.Faces()
+            if face.geomType() == "PLANE"
+            and abs(face.BoundingBox().zmin) <= 1e-6
+            and abs(face.BoundingBox().zmax) <= 1e-6
+        ]
+        if not z_faces:
+            problems.append("flange does not expose a planar lower bearing face")
+        if flange_upper_angle and flange_upper_angle > 0:
+            from OCP.BRepAdaptor import BRepAdaptor_Surface
+            from OCP.GeomAbs import GeomAbs_SurfaceType
+
+            cone_faces = []
+            for face in solid.Faces():
+                adaptor = BRepAdaptor_Surface(face.wrapped)
+                if adaptor.GetType() != GeomAbs_SurfaceType.GeomAbs_Cone:
+                    continue
+                box = face.BoundingBox()
+                if box.zmin >= flange_thickness_mm - 1e-5 and box.zmax <= head_height_mm + 1e-5:
+                    cone_faces.append(abs(math.degrees(adaptor.Cone().SemiAngle())))
+            expected_semi_angle = 90.0 - flange_upper_angle
+            if not cone_faces:
+                problems.append("conical flange surface was not found")
+            else:
+                check(
+                    "flange_upper_cone_semi_angle_deg",
+                    max(cone_faces),
+                    expected_semi_angle,
+                    0.5,
+                )
+        else:
+            shoulder_sample = slice_extents(solid, flange_thickness_mm - 0.02)
+            if shoulder_sample is None:
+                problems.append("no material at the flange upper shoulder")
+            else:
+                check("flange_shoulder_diameter", shoulder_sample["xlen"], flange_diameter_mm, SLICE_TOLERANCE_MM)
+            top_faces = [
+                face.Area()
+                for face in solid.Faces()
+                if face.geomType() == "PLANE"
+                and abs(face.BoundingBox().zmin - flange_thickness_mm) <= 1e-6
+                and abs(face.BoundingBox().zmax - flange_thickness_mm) <= 1e-6
+            ]
+            if not top_faces:
+                problems.append("flange does not expose a planar upper shoulder")
 
     # Head chamfer: the top is a circle of diameter s, and the conical surface is
     # measurably present when a chamfer was requested.

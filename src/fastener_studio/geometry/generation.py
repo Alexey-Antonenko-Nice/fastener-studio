@@ -136,6 +136,7 @@ def _common_validation(shape: Any) -> dict[str, Any]:
 
 _FAMILY_BUILDERS = {
     ("headed_fastener", HeadGeometry.HEX.value): ("hex_head", build_hex_head_fastener, validate_hex_head_geometry),
+    ("headed_fastener", HeadGeometry.FLANGED_HEX.value): ("flanged_hex", build_hex_head_fastener, validate_hex_head_geometry),
     ("headed_fastener", HeadGeometry.CYLINDRICAL.value): ("socket_head", build_socket_head_fastener, validate_socket_head_geometry),
     ("headed_fastener", HeadGeometry.COUNTERSUNK.value): ("countersunk", build_countersunk_fastener, validate_countersunk_geometry),
     ("washer", None): ("washer", build_plain_washer, validate_washer_geometry),

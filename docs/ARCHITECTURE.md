@@ -165,6 +165,23 @@ datasets and generate through the same unified worker/cache/API path. Production
 catalogue remains empty. The frontend retains the `socket-cap` internal family id
 but presents **Hex socket screws** with three graphical head forms.
 
+## Interactive selection workflow (M1.6.2)
+
+The mock frontend uses a family-first dependency chain: family → head/nut/washer
+form or set-screw point/drive → diameter → pitch → length → thread length →
+appearance. Form/drive changes recompute dependent option lists; invalid values
+fall back deterministically; compatible values are retained. A meaningful change
+increments the request epoch and clears resolved, preview and artifact state.
+Family switching intentionally resets to family defaults rather than restoring a
+prior configuration.
+
+Selection mutation and options-response tokens use the existing monotonic epoch
+mechanism. M1.6.3 should extend it with correlated catalogue/options/resolve/
+generation request slices and selection signatures; ambiguous standards must
+surface candidates rather than selecting the first match. The exact live-API
+transition contract is recorded in the external M1.6.2 audit and summarized in
+the frontend README. The mock per-length thread-coverage limitation remains.
+
 ## Geometry (M1.4.2)
 
 **Implemented:** one independent, generic generator for external-hexagonal headed fasteners,

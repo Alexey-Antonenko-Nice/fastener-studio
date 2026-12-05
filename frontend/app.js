@@ -437,6 +437,8 @@ function summaryGroups() {
     thread.push(["Thread length", s.threadLength.mode === "full" ? "Full length" : `${s.threadLength.mm} mm`]);
   }
   if (dimensions?.thickness) thread.push(["Washer thickness", `${dimensions.thickness} mm`]);
+  if (dimensions?.holeDiameter) thread.push(["Washer hole", `${dimensions.holeDiameter} mm`]);
+  if (dimensions?.externalDiameter) thread.push(["Washer outside", `${dimensions.externalDiameter} mm`]);
   if (state.familyId !== "washer") {
     thread.push(["Thread appearance", REPRESENTATION_LABELS[s.appearance] ?? s.appearance]);
   }
@@ -529,11 +531,24 @@ function renderDownload() {
 }
 
 function render() {
+  const active = document.activeElement;
+  const activeId = active?.id || null;
+  const activeName = active?.getAttribute?.("name") || null;
+  const activeValue = active?.value ?? null;
   renderFamilyTiles();
   renderViewport();
   renderControls();
   renderSummary();
   renderDownload();
+  // Controls are rebuilt on selection changes. Restore focus to the equivalent
+  // rebuilt control so keyboard users can continue without tabbing from scratch.
+  if (activeId) {
+    byId(activeId)?.focus({ preventScroll: true });
+  } else if (activeName && activeValue != null) {
+    const replacement = Array.from(document.querySelectorAll(`input[name="${activeName}"]`))
+      .find((input) => input.value === activeValue);
+    replacement?.focus({ preventScroll: true });
+  }
 }
 
 render();

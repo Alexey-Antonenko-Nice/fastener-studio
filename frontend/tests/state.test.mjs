@@ -252,3 +252,62 @@ test("hex socket screws expose cylindrical, button and flanged button forms", ()
   assert.equal(mockDimensions(state).flangeThickness, undefined);
   assert.equal(mockDimensions(state).recess, 5);
 });
+
+
+test("slotted set screws expose only fixture-backed diameters and fall back safely", () => {
+  let state = createInitialState("set-screw");
+  state = updateSelection(state, { drive: "slotted" });
+  assert.deepEqual(state.availableOptions.diameters, ["4", "6", "10"]);
+  state = updateSelection(state, { diameterMm: "3" });
+  assert.equal(state.selections.diameterMm, "4");
+  assert.equal(state.availableOptions.lengths.includes("8"), true);
+  state = updateSelection(state, { diameterMm: "10" });
+  assert.deepEqual(state.availableOptions.lengths, ["16", "25"]);
+  assert.equal(mockDimensions(state).dataset, "SYNTH 9081");
+});
+
+test("washer form changes apply distinct fixture-backed thickness and diameter", () => {
+  let state = createInitialState("washer");
+  state = updateSelection(state, { diameterMm: "8" });
+  assert.equal(mockDimensions(state).thickness, 1.6);
+  assert.equal(mockDimensions(state).externalDiameter, 16);
+  state = updateSelection(state, { washerForm: "large_flat" });
+  assert.equal(mockDimensions(state).thickness, 2.0);
+  assert.equal(mockDimensions(state).externalDiameter, 24);
+  assert.equal(mockDimensions(state).holeDiameter, 8.8);
+  state = updateSelection(state, { washerForm: "flat" });
+  assert.equal(mockDimensions(state).thickness, 1.6);
+  assert.equal(mockDimensions(state).externalDiameter, 16);
+});
+
+
+test("artifact eligibility is cleared by a new selection epoch", () => {
+  let state = createInitialState("hex-bolt");
+  state.artifact = { sha256: "abc", epoch: state.request.epoch };
+  state.request = { ...state.request, status: "artifact-ready" };
+  assert.equal(canDownload(state), true);
+  state = updateSelection(state, { diameterMm: "8" });
+  assert.equal(state.artifact, null);
+  assert.equal(canDownload(state), false);
+});
+
+
+test("all 23 supported variants expose dimensions at their min and max diameters", () => {
+  const variants = [
+    ...[["hex-bolt", { headForm: "hex" }], ["hex-bolt", { headForm: "flanged_hex" }]],
+    ...[["socket-cap", { headForm: "cylindrical" }], ["socket-cap", { headForm: "button" }], ["socket-cap", { headForm: "flanged_button" }]],
+    ...["slotted", "phillips", "pozidriv", "internal_hex", "hexalobular"].map((drive) => ["countersunk", { drive }]),
+    ...["flat", "cone", "dog", "cup"].flatMap((point) => ["internal_hex", "slotted"].map((drive) => ["set-screw", { point, drive }])),
+    ...[["hex-nut", { nutForm: "hex" }], ["hex-nut", { nutForm: "thin_hex" }], ["hex-nut", { nutForm: "flanged" }]],
+    ...[["washer", { washerForm: "flat" }], ["washer", { washerForm: "large_flat" }]],
+  ];
+  assert.equal(variants.length, 23);
+  for (const [familyId, patch] of variants) {
+    let state = updateSelection(createInitialState(familyId), patch);
+    const diameters = state.availableOptions.diameters;
+    for (const diameterMm of [diameters[0], diameters[diameters.length - 1]]) {
+      state = updateSelection(state, { diameterMm });
+      assert.ok(mockDimensions(state), `${familyId} ${JSON.stringify(patch)} M${diameterMm}`);
+    }
+  }
+});

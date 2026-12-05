@@ -168,13 +168,34 @@ const NUT_RECORDS = {
 };
 
 const WASHER_RECORDS = {
-  3: { thickness: 0.5, dataset: "SYNTH 9075" },
-  4: { thickness: 0.8, dataset: "SYNTH 9075" },
-  5: { thickness: 1.0, dataset: "SYNTH 9075" },
-  6: { thickness: 1.6, dataset: "SYNTH 9075" },
-  8: { thickness: 1.6, dataset: "SYNTH 9075" },
-  10: { thickness: 2.0, dataset: "SYNTH 9075" },
-  12: { thickness: 2.5, dataset: "SYNTH 9075" },
+  3: { dataset: "SYNTH 9075" },
+  4: { dataset: "SYNTH 9075" },
+  5: { dataset: "SYNTH 9075" },
+  6: { dataset: "SYNTH 9075" },
+  8: { dataset: "SYNTH 9075" },
+  10: { dataset: "SYNTH 9075" },
+  12: { dataset: "SYNTH 9075" },
+};
+
+const WASHER_FORM_RECORDS = {
+  flat: {
+    3: { holeDiameter: 3.4, externalDiameter: 7, thickness: 0.5, dataset: "SYNTH 9075" },
+    4: { holeDiameter: 4.5, externalDiameter: 9, thickness: 0.8, dataset: "SYNTH 9075" },
+    5: { holeDiameter: 5.5, externalDiameter: 10, thickness: 1.0, dataset: "SYNTH 9075" },
+    6: { holeDiameter: 6.6, externalDiameter: 12, thickness: 1.6, dataset: "SYNTH 9075" },
+    8: { holeDiameter: 8.8, externalDiameter: 16, thickness: 1.6, dataset: "SYNTH 9075" },
+    10: { holeDiameter: 11.0, externalDiameter: 20, thickness: 2.0, dataset: "SYNTH 9075" },
+    12: { holeDiameter: 13.5, externalDiameter: 24, thickness: 2.5, dataset: "SYNTH 9075" },
+  },
+  large_flat: {
+    3: { holeDiameter: 3.4, externalDiameter: 9, thickness: 0.8, dataset: "SYNTH 9075" },
+    4: { holeDiameter: 4.5, externalDiameter: 12, thickness: 1.0, dataset: "SYNTH 9075" },
+    5: { holeDiameter: 5.5, externalDiameter: 14, thickness: 1.2, dataset: "SYNTH 9075" },
+    6: { holeDiameter: 6.6, externalDiameter: 18, thickness: 1.8, dataset: "SYNTH 9075" },
+    8: { holeDiameter: 8.8, externalDiameter: 24, thickness: 2.0, dataset: "SYNTH 9075" },
+    10: { holeDiameter: 11.0, externalDiameter: 30, thickness: 2.5, dataset: "SYNTH 9075" },
+    12: { holeDiameter: 13.5, externalDiameter: 36, thickness: 3.0, dataset: "SYNTH 9075" },
+  },
 };
 
 function lengthsByDiameter(records) {
@@ -248,6 +269,13 @@ export const MOCK_OPTIONS = {
     lengths: allLengths(SET_RECORDS),
     lengthsByDiameter: lengthsByDiameter(SET_RECORDS),
     appearances: ["simplified", "visual"],
+    driveOptions: {
+      slotted: {
+        diameters: ["4", "6", "10"],
+        pitches: { 4: ["0.7"], 6: ["1.0"], 10: ["1.5"] },
+        lengthsByDiameter: { 4: ["8", "12"], 6: ["8", "12"], 10: ["16", "25"] },
+      },
+    },
   },
   "hex-nut": {
     nutForms: ["hex", "thin_hex", "flanged"],
@@ -279,7 +307,9 @@ export function optionsForSelection(familyId, selections) {
     ? options.headFormOptions?.[selections?.headForm]
     : familyId === "hex-nut"
       ? options.nutFormOptions?.[selections?.nutForm]
-      : null;
+      : familyId === "set-screw"
+        ? options.driveOptions?.[selections?.drive]
+        : null;
   const merged = override ? { ...options, ...override } : { ...options };
   const lengthsByDiameter = override?.lengthsByDiameter ?? options.lengthsByDiameter;
   if (lengthsByDiameter && selections?.diameterMm != null) {
@@ -302,8 +332,14 @@ export function mockDimensionsFor(familyId, selections) {
     return SOCKET_RECORDS[selections.diameterMm] ?? null;
   }
   if (familyId === "countersunk") return COUNTERSUNK_RECORDS[selections.diameterMm] ?? null;
-  if (familyId === "set-screw") return SET_RECORDS[selections.diameterMm] ?? null;
-  if (familyId === "washer") return WASHER_RECORDS[selections.diameterMm] ?? null;
+  if (familyId === "set-screw") {
+    const record = SET_RECORDS[selections.diameterMm];
+    if (!record) return null;
+    return selections.drive === "slotted" ? { ...record, dataset: "SYNTH 9081" } : record;
+  }
+  if (familyId === "washer") {
+    return WASHER_FORM_RECORDS[selections.washerForm]?.[selections.diameterMm] ?? null;
+  }
   return null;
 }
 

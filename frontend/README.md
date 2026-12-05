@@ -36,7 +36,7 @@ Development mode requires a loopback host.
 ```powershell
 cd frontend
 npm run build   # syntax validation only; no bundle is generated
-npm test        # Node built-in test runner, 32 focused tests
+npm test        # Node built-in test runner, 36 focused tests
 ```
 
 ## Illustration generation
@@ -57,6 +57,15 @@ The asset generator uses local HLR tooling; this is asset tooling only, never a
 runtime dependency. `manifest.json` records source dataset/revision, variant,
 dimensions, representation, projection, sectioning, style and scale group.
 These are illustrative UI assets, not normative drawings.
+
+## Selection workflow
+
+The six families use a family-first dependency chain. Changing a head/nut/washer
+form, set-screw point/drive, diameter, pitch, length or appearance normalizes the
+dependent options and clears resolved/artifact state. Family switching intentionally
+resets to defaults. Graphical controls are native radio groups with keyboard focus
+restoration after rerender. The current data is mock-only; exact catalogue-driven
+thread-length and standard resolution await M1.6.3.
 
 ## Layout behavior
 

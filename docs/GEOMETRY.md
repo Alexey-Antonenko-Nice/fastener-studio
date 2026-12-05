@@ -185,7 +185,39 @@ The standard-family research targets are DIN 6921, ISO 4162, ISO 15071,
 ISO 15072 and EN 1665. Their scopes and dimensions are not assumed
 interchangeable, no normative tables or drawings are reproduced, and the
 fixture is synthetic, internal-only and not production eligible. Serrations
-and flange nuts are deferred; M1.4.10.2 (smooth-flange nuts) is next.
+and flange nuts are deferred; M1.4.10.2 added smooth-flange nuts. M1.4.10.2.1 supplies the missing M8 nut top/bore entrance chamfers, adds M8 flange bolts, and corrects assembly orientation: the nut is rotated 180° about X and its bearing plane placed at Z=-g, so bolt and nut bearing faces oppose each other.
+
+M8 flange-nut correction: the previous fixture simply omitted the optional
+top chamfer and bore-entrance dimensions; the generator was not at fault. The
+corrected M8 fixture declares top chamfer 0.4 mm radial × 0.4 mm axial and
+upper/lower bore entrances Ø7.4 × 0.4 mm. Actual B-rep sections confirm both the
+external top cone and open entrance cones. All representative flange-nut
+fixtures now declare both features; absence remains supported for deliberately
+plain regression cases.
+
+Ordinary nut series are not interchanged with flange nuts: traditional DIN 934
+uses M10=17/M12=19 mm, while ISO 4032 uses M10=16/M12=18 mm; DIN 6923 and EN 1661
+flange-nut references differ as well. The synthetic flange-nut fixture keeps its
+explicit M6=10, M8=13, M10=16, M12=18 and M16=24 mm series without deriving them
+from diameter.
+
+Wrench sizes remain explicit: M6 10, M8 13, M10 16, M12 18 and M16 24 mm. These
+are synthetic series values, not a nominal-diameter mapping and not normative
+claims. Ordinary ISO/DIN nut series are documented separately and are not
+interchanged with flange-nut dimensions.
+
+Assembly orientation: for a clamped thickness `g`, rotate the nut 180° about X
+through the origin, then translate `-g` in Z. The bolt bearing plane remains
+Z=0 and faces −Z; the rotated nut bearing plane is Z=−g and faces +Z. The nut
+outer end is at `-g-m`; the bolt distal end remains `-L`.
+
+Corrected assembly placement in M1.4.10.2.1: M6 and M8 use g=6 mm; M16 uses
+g=12 mm. Nut bboxes are Z=-14…-6 (M6/M8) and -28…-12 (M16); distal protrusions
+are 6 mm, 6 mm and 12 mm respectively. Bolt bearing normals are −Z; rotated nut
+bearing normals are +Z.
+
+The maximum observed flange-nut generation time (5.64 s) was the M4 visual-thread
+specimen; no material performance issue is demonstrated.
 
 Standard-series research note: DIN 6921, EN 1665, ISO 4162, ISO 15071,
 ISO 15072 and JIS B 1189 identify related families but are not interchangeable.
@@ -310,6 +342,46 @@ minor bore radius and explicit opening diameter/depth. External and internal
 feature intersections are checked for positive remaining wall and positive
 bearing areas. No hidden defaults or normative data are used. Synthetic schema
 1.4 dimensions are documented in DATASET_SCHEMA.md.
+
+### Smooth-flange hexagonal nuts (synthetic, M1.4.10.2)
+
+The existing `flanged` nut classification is now generative. The nut remains
+one solid with the lower bearing plane at `Z=0`, overall height `m`, coaxial
+bore, and hexagon orientation matching normal/thin nuts.
+
+The accepted analytical flange profile is reused in the nut builder:
+`(0,0) → (Rf,0) → (Rf,tf) → (0,z_apex)`, where
+`z_apex = tf + Rf tan(alpha)`, `z_flat = tf + (Rf - s/2) tan(alpha)`, and
+`z_corner = tf + (Rf - e/2) tan(alpha)`. It is unioned with the hexagonal blank
+and the bore is subtracted afterwards, so the cone-to-hex intersection is
+formed by the same analytical construction used by the accepted flange bolt.
+
+`flange_diameter`, `flange_thickness` and `flange_upper_angle_deg` are
+explicit. Zero angle gives a planar flange; 20° is the characteristic synthetic
+value. Overall `nut_height` includes the flange. The effective full-width
+wrenching height excluding the top chamfer is
+`nut_height - z_flat - nut_top_chamfer_axial`. The flange must enclose the ideal
+hexagon corners, leave positive wrenching height, and remain below the top
+chamfer.
+
+The ordinary nut lower external chamfer is rejected when `flanged` is selected,
+because a flange has its own lower bearing rim; requested geometry is not
+silently removed. The frontend/API remain deferred to M1.4.10.4. No shared
+helper was extracted during this milestone: the bolt flange path is
+already accepted and unchanged, and duplicating the small analytical profile
+inside the nut builder avoided any regression risk. The shared contract and
+formula are documented here so a later refactor can be verified against both
+bolt and nut B-reps.
+
+Internal threads retain the existing simplified basic-minor bore and the
+accepted visual non-helical internal profile. Lower and upper bore entrance
+cones open through the bearing planes and are checked against available wall
+thickness. Serrations and detail helical threads are outside this milestone.
+
+Standard-family context: DIN 6923, ISO 4161, ISO 10663 and EN 1661 identify
+smooth and serrated flange-nut families; they are not assumed dimensionally
+equivalent. Only smooth synthetic geometry is implemented. No normative tables
+or drawings are reproduced.
 
 ## Set screws (synthetic)
 ### Synthetic flat-point correction (M1.4.8.3)

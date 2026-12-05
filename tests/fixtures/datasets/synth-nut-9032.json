@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2",
   "dataset_id": "synth-nut-9032",
-  "dataset_revision": "2026-11-27.1",
+  "dataset_revision": "2026-11-27.3",
   "standard": {
     "system": "SYNTH",
     "number": "9032",
@@ -33,6 +33,27 @@
         },
         "flange_thickness": {
           "nominal": "1.6"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.4"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.4"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "7.4"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.4"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "7.4"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.4"
         }
       }
     }

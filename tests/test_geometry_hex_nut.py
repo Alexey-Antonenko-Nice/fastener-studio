@@ -134,7 +134,7 @@ def test_simplified_minor_bore_and_visual_bore(catalogue) -> None:
     )
 
 
-def test_unsupported_nut_form_is_rejected(catalogue) -> None:
+def test_flanged_nut_form_is_supported(catalogue) -> None:
     resolved = resolve(
         catalogue,
         NutSelection(
@@ -144,8 +144,9 @@ def test_unsupported_nut_form_is_rejected(catalogue) -> None:
             standard_preference=StandardPreference("SYNTH", "9032"),
         ),
     )
-    with pytest.raises(UnsupportedComponentGeometry):
-        build_hex_nut(resolved)
+    geometry = build_hex_nut(resolved)
+    assert geometry.metadata["nut_form"] == "flanged"
+    assert len(geometry.solid.Solids()) == 1
 
 
 def test_detailed_nut_thread_representation_is_rejected(catalogue) -> None:

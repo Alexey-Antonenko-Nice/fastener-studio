@@ -163,7 +163,7 @@ rejected.
 |---|---|---|
 | headed | `head_height`, `transition_radius`, `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `width_across_flats` for hex heads; `head_diameter` for other heads; `countersink_angle_deg` for countersunk heads; drive recess keys: `drive_recess_across_flats` + `drive_recess_depth` (internal hex, hexalobular), `drive_recess_width` + `drive_recess_depth` (slotted), `drive_recess_diameter` + `drive_recess_depth` (Phillips, Pozidriv); **hex heads only (1.2):** `bearing_face_diameter`, `bearing_face_height`, `head_chamfer_angle_deg`; **flanged hex (1.7 additive):** `flange_diameter`, `flange_thickness`; **all headed variants:** `shank_diameter`, `transition_envelope_diameter`, `end_chamfer_length`, `end_chamfer_angle_deg`; **cylindrical/internal-hex (1.3):** `head_top_chamfer_radial` + `head_top_chamfer_axial`, `head_lower_chamfer_radial` + `head_lower_chamfer_axial`, `socket_entrance_chamfer_diameter` + `socket_entrance_chamfer_depth` | `head_height`; `width_across_flats` or `head_diameter`; `flange_diameter` and `flange_thickness` for `flanged_hex`; `countersink_angle_deg` for countersunk; **if any length declares `partial`: `shank_diameter`** |
 | set screw | `thread_pitch_diameter`, `thread_minor_diameter`, `thread_runout`; `point_angle_deg` + `point_diameter` (cone); `point_diameter` + `point_length` (dog); `point_diameter` (cup); nothing for flat | none |
-| nut | `width_across_flats`, `nut_height`, `thread_pitch_diameter`, `thread_minor_diameter`; `flange_diameter` + `flange_thickness` (flanged); `locking_insert_height` (nylon insert) | `width_across_flats`, `nut_height`; flange diameter or locking height as applicable |
+| nut | `width_across_flats`, `nut_height`, `thread_pitch_diameter`, `thread_minor_diameter`; `flange_diameter` + `flange_thickness` + `flange_upper_angle_deg` (flanged); `locking_insert_height` (nylon insert) | `width_across_flats`, `nut_height`; flange diameter or locking height as applicable |
 | washer | `hole_diameter`, `external_diameter`, `thickness`; `tooth_height` (toothed); `cone_height` (conical spring) | hole, external, thickness; tooth/cone height as applicable |
 
 ### Flanged hexagonal bolt dimensions (schema 1.7 additive)
@@ -193,19 +193,18 @@ Synthetic overall head heights (M1.4.10.1.2):
 |---|---:|
 | M4 | 4.2 mm |
 | M6 | 6.5 mm |
+| M8 | 8.0 mm |
 | M10 | 10.0 mm |
 | M12 | 11.5 mm |
 | M16 | 15.0 mm |
 
-These are synthetic engineering assumptions, not normative values. M8 has no
-flange fixture and is intentionally absent.
+These are synthetic engineering assumptions, not normative values.
 
 The variant remains synthetic and internal-only until the later public
 integration milestone. No DIN/ISO/EN dimensional equivalence is claimed.
-The current synthetic dataset revision is `2026-12-05.3`; M6 × 16 retains an
+The current synthetic dataset revision is `2026-12-05.4` after adding M8; M6 × 16 retains an
 explicit zero-angle planar override with its original k=6.0 head height, while
-the characteristic specimens use 20°. M8 is not present in the synthetic flange
-fixture; no unsupported M8 entry is introduced. Two additional synthetic comparison datasets,
+the characteristic specimens use 20°. M8 is present with d=8, p=1.25, s=13, k=8, flange Ø17.5 and rim 1.4 mm. Two additional synthetic comparison datasets,
 `synth-flange-hex-wrench-9091` and `-9092` (revision `2026-12-05.2`), provide
 M16 widths across flats of 21 mm and 22 mm against the 24 mm M16 entry in 9090.
 All three M16 comparison specimens use k=15.0 mm. These are independent
@@ -269,6 +268,26 @@ Countersunk heads add `head_junction_diameter`; slotted drives may use
 `drive_arm_width`. Existing `drive_recess_width`, `drive_recess_diameter`,
 `drive_recess_across_flats`, `drive_recess_depth` and socket entrance dimensions
 retain their established meanings. Schema 1.6 adds optional drive-profile parameters (`drive_bottom_diameter`, `drive_taper_angle_deg`, `drive_secondary_*`, `drive_lobe_*`); it is additive and 1.2–1.5 remain valid.
+
+### Smooth-flange nut dimensions (schema 1.7 additive)
+
+`flanged` nuts additionally require:
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `flange_diameter` | mm | Outside diameter of the integral circular flange; must enclose the ideal hexagon corners. |
+| `flange_thickness` | mm | Axial thickness of the outer cylindrical flange rim, measured from the lower bearing plane `Z=0`. |
+| `flange_upper_angle_deg` | deg | Conical upper-flange angle from the horizontal bearing plane. `0` is planar; positive values are conical. Must be explicitly declared. |
+
+`nut_height` is the overall height including the flange. The internal bore opens
+through both bearing planes; upper and lower entrance dimensions are optional
+pairs. The ordinary nut lower external chamfer is not compatible with the
+flanged geometry and is rejected rather than silently removed. Synthetic
+fixture `synth-flange-nut-9094` (revision `2026-12-05.1`) covers M4, M6, M10,
+M10×1.25, M12 and M16. The existing M8 flange fixture `synth-nut-9032` now
+includes an explicit 20° angle, top chamfer radial/axial 0.4 mm, and upper/lower
+bore entrance Ø7.4 × 0.4 mm, revision `2026-11-27.3`. All are
+synthetic and production-ineligible.
 
 ### Hexagonal-nut dimensions (schema 1.4)
 

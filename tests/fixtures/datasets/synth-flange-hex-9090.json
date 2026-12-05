@@ -1,7 +1,7 @@
 {
   "schema_version": "1.7",
   "dataset_id": "synth-flange-hex-9090",
-  "dataset_revision": "2026-12-05.3",
+  "dataset_revision": "2026-12-05.4",
   "standard": {
     "system": "SYNTH",
     "number": "9090",
@@ -139,6 +139,63 @@
               "nominal": "6.0"
             }
           }
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "12"
+        }
+      ]
+    },
+    {
+      "diameter": "8.0",
+      "pitch": "1.25",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "13.0"
+        },
+        "head_height": {
+          "nominal": "8.0"
+        },
+        "flange_diameter": {
+          "nominal": "17.5"
+        },
+        "flange_thickness": {
+          "nominal": "1.4"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        },
+        "head_chamfer_angle_deg": {
+          "nominal": "25"
+        },
+        "transition_radius": {
+          "nominal": "0.3"
+        },
+        "shank_diameter": {
+          "nominal": "8.0"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.7"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "45"
+        }
+      },
+      "lengths": [
+        {
+          "length": "16",
+          "thread_coverage": [
+            "full"
+          ]
         },
         {
           "length": "20",

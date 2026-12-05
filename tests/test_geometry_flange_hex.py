@@ -29,12 +29,14 @@ from support.domain_fixtures import FIXTURE_DIR
 
 pytestmark = pytest.mark.cad
 MM = parse_length_um
-PITCH = {"4": "0.7", "6": "1", "10": "1.5", "12": "1.75", "16": "2"}
+PITCH = {"4": "0.7", "6": "1", "8": "1.25", "10": "1.5", "12": "1.75", "16": "2"}
 LENGTHS = {
     ("4", "full"): "12",
     ("4", "partial"): "16",
     ("6", "full"): "20",
     ("6", "partial"): "25",
+    ("8", "full"): "20",
+    ("8", "partial"): "25",
     ("10", "full"): "25",
     ("10", "partial"): "30",
     ("12", "full"): "30",
@@ -77,7 +79,7 @@ def build(catalogue, size="6", coverage="full", rep=ThreadRepresentation.SIMPLIF
     )
 
 
-@pytest.mark.parametrize("size", ["4", "6", "10", "12", "16"])
+@pytest.mark.parametrize("size", ["4", "6", "8", "10", "12", "16"])
 @pytest.mark.parametrize("coverage", ["full", "partial"])
 @pytest.mark.parametrize("rep", [ThreadRepresentation.SIMPLIFIED, ThreadRepresentation.VISUAL])
 def test_flange_bolt_contract(catalogue, size, coverage, rep):

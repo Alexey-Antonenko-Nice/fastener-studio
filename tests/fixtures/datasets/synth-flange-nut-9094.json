@@ -1,0 +1,278 @@
+{
+  "schema_version": "1.7",
+  "dataset_id": "synth-flange-nut-9094",
+  "dataset_revision": "2026-12-05.1",
+  "standard": {
+    "system": "SYNTH",
+    "number": "9094",
+    "part": null,
+    "edition": "2026",
+    "form": null
+  },
+  "category": "nut",
+  "units": "mm",
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6H"
+  },
+  "variants": [
+    {
+      "geometry": "flanged"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "4",
+      "pitch": "0.7",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "7.0"
+        },
+        "nut_height": {
+          "nominal": "6.0"
+        },
+        "flange_diameter": {
+          "nominal": "10.5"
+        },
+        "flange_thickness": {
+          "nominal": "1.0"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.3"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.3"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "4.4"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.3"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "4.4"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.3"
+        }
+      }
+    },
+    {
+      "diameter": "6",
+      "pitch": "1.0",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "10.0"
+        },
+        "nut_height": {
+          "nominal": "8.0"
+        },
+        "flange_diameter": {
+          "nominal": "14.5"
+        },
+        "flange_thickness": {
+          "nominal": "1.2"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.4"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.4"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "6.8"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.4"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "6.8"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.4"
+        }
+      }
+    },
+    {
+      "diameter": "10",
+      "pitch": "1.5",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "16.0"
+        },
+        "nut_height": {
+          "nominal": "10.0"
+        },
+        "flange_diameter": {
+          "nominal": "20.0"
+        },
+        "flange_thickness": {
+          "nominal": "1.6"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.5"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.5"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "11.2"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.5"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "11.2"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.5"
+        }
+      }
+    },
+    {
+      "diameter": "12",
+      "pitch": "1.75",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "18.0"
+        },
+        "nut_height": {
+          "nominal": "12.0"
+        },
+        "flange_diameter": {
+          "nominal": "24.0"
+        },
+        "flange_thickness": {
+          "nominal": "2.0"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.6"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.6"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "13.4"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.5"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "13.4"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.5"
+        }
+      }
+    },
+    {
+      "diameter": "16",
+      "pitch": "2.0",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "24.0"
+        },
+        "nut_height": {
+          "nominal": "16.0"
+        },
+        "flange_diameter": {
+          "nominal": "30.0"
+        },
+        "flange_thickness": {
+          "nominal": "2.4"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.7"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.7"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "17.8"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.6"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "17.8"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.6"
+        }
+      }
+    },
+    {
+      "diameter": "10",
+      "pitch": "1.25",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "16.0"
+        },
+        "nut_height": {
+          "nominal": "10.0"
+        },
+        "flange_diameter": {
+          "nominal": "20.0"
+        },
+        "flange_thickness": {
+          "nominal": "1.6"
+        },
+        "flange_upper_angle_deg": {
+          "nominal": "20"
+        },
+        "nut_top_chamfer_radial": {
+          "nominal": "0.5"
+        },
+        "nut_top_chamfer_axial": {
+          "nominal": "0.5"
+        },
+        "bore_upper_entrance_diameter": {
+          "nominal": "11.2"
+        },
+        "bore_upper_entrance_depth": {
+          "nominal": "0.5"
+        },
+        "bore_lower_entrance_diameter": {
+          "nominal": "11.2"
+        },
+        "bore_lower_entrance_depth": {
+          "nominal": "0.5"
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "synthetic-fixture",
+      "description": "Artificial smooth-flange nut values generated for automated tests. Not engineering data and not traceable to any published standard.",
+      "location": "tests/fixtures/datasets"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "notes": "Synthetic test fixture. Never publish as product data."
+    },
+    "notes": [
+      "All dimensions are invented for generator test coverage; synthetic flanged-nut geometry is not a normative DIN/ISO/EN dataset."
+    ]
+  },
+  "product_grade": "A"
+}

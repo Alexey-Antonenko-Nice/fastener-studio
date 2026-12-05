@@ -15,7 +15,7 @@ from support.domain_fixtures import FIXTURE_DIR, fixture_catalogue
 
 def test_fixture_catalogue_loads_all_datasets_in_order() -> None:
     catalogue = fixture_catalogue()
-    assert len(catalogue) == 21
+    assert len(catalogue) == 22
     assert list(catalogue.dataset_ids) == sorted(catalogue.dataset_ids)
     assert catalogue.dataset_ids[0] == "synth-countersunk-9077"
 
@@ -28,7 +28,7 @@ def test_catalogue_groups_by_category() -> None:
     assert counts == {
         ComponentCategory.HEADED_FASTENER: 11,
         ComponentCategory.SET_SCREW: 3,
-        ComponentCategory.NUT: 4,
+        ComponentCategory.NUT: 5,
         ComponentCategory.WASHER: 3,
     }
 

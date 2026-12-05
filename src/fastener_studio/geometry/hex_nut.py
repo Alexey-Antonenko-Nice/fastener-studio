@@ -54,6 +54,23 @@ def _length(resolved: ResolvedFastener, key: str, *, required: bool = True) -> f
     return micrometres_to_millimetres(dimension.value_um)
 
 
+def _angle(resolved: ResolvedFastener, key: str, *, required: bool = True) -> float | None:
+    dimension = resolved.dimensions.get(key)
+    if dimension is None or dimension.value_mdeg is None:
+        if required:
+            raise MissingGeometryDimension(
+                f"Resolved nut does not provide {key!r}.", field=key,
+                dataset_id=resolved.standard.dataset_id, details={"missing": [key]},
+            )
+        return None
+    if dimension.kind != "angle":
+        raise InconsistentGeometryDimension(
+            f"Dimension {key!r} is not an angle.", field=key,
+            dataset_id=resolved.standard.dataset_id,
+        )
+    return dimension.value_mdeg / 1000.0
+
+
 def _pair(resolved: ResolvedFastener, first: str, second: str) -> tuple[float | None, float | None]:
     a = _length(resolved, first, required=False)
     b = _length(resolved, second, required=False)
@@ -70,8 +87,17 @@ def _hex_points(across_flats_mm: float) -> list[tuple[float, float]]:
 def _require_supported(resolved: ResolvedFastener, options: GeometryOptions) -> None:
     if resolved.category is not ComponentCategory.NUT:
         raise UnsupportedComponentGeometry("This generator supports nuts only.", field="category", dataset_id=resolved.standard.dataset_id)
-    if resolved.variant.nut_geometry not in {NutGeometry.HEX.value, NutGeometry.THIN_HEX.value}:
-        raise UnsupportedComponentGeometry("Only normal and thin hexagonal nuts are supported.", field="variant.geometry", dataset_id=resolved.standard.dataset_id, details={"geometry": resolved.variant.nut_geometry})
+    if resolved.variant.nut_geometry not in {
+        NutGeometry.HEX.value,
+        NutGeometry.THIN_HEX.value,
+        NutGeometry.FLANGED.value,
+    }:
+        raise UnsupportedComponentGeometry(
+            "Only normal, thin and flanged hexagonal nuts are supported.",
+            field="variant.geometry",
+            dataset_id=resolved.standard.dataset_id,
+            details={"geometry": resolved.variant.nut_geometry},
+        )
     if resolved.thread is None or resolved.thread.direction != ThreadDirection.RIGHT.value:
         raise UnsupportedComponentGeometry("A resolved right-hand internal thread is required.", field="thread.direction", dataset_id=resolved.standard.dataset_id)
     if options.thread_representation not in {ThreadRepresentation.SIMPLIFIED, ThreadRepresentation.VISUAL}:
@@ -193,10 +219,36 @@ def build_hex_nut(resolved: ResolvedFastener, options: GeometryOptions | None = 
     s = _length(resolved, "width_across_flats")
     m = _length(resolved, "nut_height")
     assert s is not None and m is not None
+    flanged = resolved.variant.nut_geometry == NutGeometry.FLANGED.value
+    flange_diameter = _length(resolved, "flange_diameter") if flanged else None
+    flange_thickness = _length(resolved, "flange_thickness") if flanged else None
+    flange_angle = _angle(resolved, "flange_upper_angle_deg") if flanged else None
+    if flanged:
+        assert flange_diameter is not None and flange_thickness is not None and flange_angle is not None
+        if flange_diameter <= 2.0 * s / math.sqrt(3.0):
+            raise InconsistentGeometryDimension(
+                "The flange must enclose the ideal hexagon corners.",
+                field="flange_diameter", dataset_id=resolved.standard.dataset_id,
+            )
+        if not (0 < flange_thickness < m):
+            raise InconsistentGeometryDimension(
+                "Flange thickness must be positive and smaller than nut height.",
+                field="flange_thickness", dataset_id=resolved.standard.dataset_id,
+            )
+        if not (0.0 <= flange_angle <= 80.0):
+            raise InconsistentGeometryDimension(
+                "Flange upper angle must be between 0 and 80 degrees.",
+                field="flange_upper_angle_deg", dataset_id=resolved.standard.dataset_id,
+            )
     if min(d, d1, p, s, m) <= 0 or d >= s:
         raise InconsistentGeometryDimension("Nut dimensions must be positive and the bore must fit inside the nominal flats.", field="width_across_flats", dataset_id=resolved.standard.dataset_id)
     lr, lz = _pair(resolved, "nut_bottom_chamfer_radial", "nut_bottom_chamfer_axial")
     ur, uz = _pair(resolved, "nut_top_chamfer_radial", "nut_top_chamfer_axial")
+    if flanged and (lr is not None or lz is not None):
+        raise InconsistentGeometryDimension(
+            "A flanged nut does not use the ordinary nut lower external chamfer.",
+            field="nut_bottom_chamfer_axial", dataset_id=resolved.standard.dataset_id,
+        )
     for label, radial, axial in (("nut_top_chamfer", ur, uz), ("nut_bottom_chamfer", lr, lz)):
         if radial is not None and axial is not None:
             if radial <= 0 or axial <= 0 or axial >= m or s / math.sqrt(3.0) - radial < s / 2.0:
@@ -211,6 +263,31 @@ def build_hex_nut(resolved: ResolvedFastener, options: GeometryOptions | None = 
                 raise InconsistentGeometryDimension(f"{label} has invalid opening/depth.", field=f"{label}_diameter", dataset_id=resolved.standard.dataset_id)
     if udepth is not None and ldepth is not None and udepth + ldepth >= m:
         raise InconsistentGeometryDimension("Upper and lower bore entrances overlap.", field="bore_upper_entrance_depth", dataset_id=resolved.standard.dataset_id)
+    flange_cone_apex = (
+        flange_thickness + (flange_diameter / 2.0) * math.tan(math.radians(flange_angle))
+        if flanged
+        else None
+    )
+    flange_cone_flat = (
+        flange_thickness + (flange_diameter / 2.0 - s / 2.0) * math.tan(math.radians(flange_angle))
+        if flanged
+        else None
+    )
+    flange_cone_corner = (
+        flange_thickness
+        + (flange_diameter / 2.0 - s / math.sqrt(3.0)) * math.tan(math.radians(flange_angle))
+        if flanged
+        else None
+    )
+    if flanged:
+        assert flange_cone_apex is not None and flange_cone_flat is not None and flange_cone_corner is not None
+        top_limit = m - (uz or 0.0)
+        if flange_cone_apex > m or flange_cone_flat >= top_limit or flange_cone_corner >= top_limit:
+            raise InconsistentGeometryDimension(
+                "The conical flange leaves insufficient usable wrenching height or intersects the top chamfer.",
+                field="flange_upper_angle_deg", dataset_id=resolved.standard.dataset_id,
+            )
+
     start = ldepth or 0.0
     end = m - (udepth or 0.0)
     plan = plan_visual_grooves(d, p, start, end) if options.thread_representation is ThreadRepresentation.VISUAL else None
@@ -219,7 +296,17 @@ def build_hex_nut(resolved: ResolvedFastener, options: GeometryOptions | None = 
         raise InconsistentGeometryDimension("The nut has no positive remaining radial wall.", field="width_across_flats", dataset_id=resolved.standard.dataset_id)
     try:
         prism = cq.Workplane("XY").polyline(_hex_points(s)).close().extrude(m).val()
-        blank = prism.intersect(_external_envelope(s, m, lr, lz, ur, uz).val())
+        blank = prism.intersect(
+            _external_envelope(s, m, None if flanged else lr, None if flanged else lz, ur, uz).val()
+        )
+        if flanged:
+            assert flange_diameter is not None and flange_thickness is not None and flange_angle is not None
+            if flange_angle == 0:
+                points = [(0.0, 0.0), (flange_diameter / 2.0, 0.0), (flange_diameter / 2.0, flange_thickness), (0.0, flange_thickness)]
+            else:
+                assert flange_cone_apex is not None
+                points = [(0.0, 0.0), (flange_diameter / 2.0, 0.0), (flange_diameter / 2.0, flange_thickness), (0.0, flange_cone_apex)]
+            blank = cq.Workplane("XY").add(blank).union(revolve_points(points)).val()
         bore = revolve_points(_bore_profile(d, d1, p, m, start, end, plan)).val()
         shape = blank.cut(bore)
         if lopen is not None and ldepth is not None:
@@ -231,15 +318,30 @@ def build_hex_nut(resolved: ResolvedFastener, options: GeometryOptions | None = 
     if not shape.isValid() or len(shape.Solids()) != 1 or shape.Volume() <= 0:
         raise InvalidGeometry("The nut generator did not produce exactly one valid solid with positive volume.", dataset_id=resolved.standard.dataset_id, details={"solid_count": len(shape.Solids()), "valid": bool(shape.isValid())})
     box = shape.BoundingBox()
-    for name, actual, expected in (("zmin", box.zmin, 0.0), ("zmax", box.zmax, m), ("xlen", box.xlen, s), ("ylen", box.ylen, 2 * s / math.sqrt(3.0))):
+    head_x = flange_diameter if flanged else s
+    head_y = flange_diameter if flanged else 2 * s / math.sqrt(3.0)
+    for name, actual, expected in (("zmin", box.zmin, 0.0), ("zmax", box.zmax, m), ("xlen", box.xlen, head_x), ("ylen", box.ylen, head_y)):
         if abs(actual - expected) > GEOMETRY_CHECK_TOLERANCE_MM:
             raise InvalidGeometry(f"Generated nut bounding box check {name!r} failed.", dataset_id=resolved.standard.dataset_id, details={"actual": actual, "expected": expected})
-    analytical = _analytical(plan is not None, s, m, d, d1, plan, start, end, p, any(v is not None for v in (lr, ur, lopen, uopen)))
+    analytical = None if flanged else _analytical(plan is not None, s, m, d, d1, plan, start, end, p, any(v is not None for v in (lr, ur, lopen, uopen)))
     visual_depth = (d - d1) / 2.0
     metadata = {
         "generator": "hex_nut", "units": "mm", "coordinate_system": dict(COORDINATE_SYSTEM), "hex_orientation_deg": HEX_VERTEX_START_DEG,
-        "nut_form": "thin" if resolved.variant.nut_geometry == NutGeometry.THIN_HEX.value else "normal",
+        "nut_form": (
+            "flanged" if flanged
+            else "thin" if resolved.variant.nut_geometry == NutGeometry.THIN_HEX.value
+            else "normal"
+        ),
         "nut_height_mm": m, "width_across_flats_mm": s, "ideal_corner_diameter_mm": 2 * s / math.sqrt(3.0),
+        "flange_diameter_mm": flange_diameter,
+        "flange_thickness_mm": flange_thickness,
+        "flange_upper_angle_deg": flange_angle,
+        "flange_cone_apex_z_mm": flange_cone_apex,
+        "flange_cone_flat_intersection_z_mm": flange_cone_flat,
+        "flange_cone_corner_intersection_z_mm": flange_cone_corner,
+        "effective_wrenching_height_mm": (
+            m - flange_cone_flat - (uz or 0.0) if flanged and flange_cone_flat is not None else None
+        ),
         "ideal_corner_diameter_basis": "regular_hexagon_from_width_across_flats", "nominal_major_diameter_mm": d, "basic_pitch_diameter_mm": metric.basic_pitch_diameter_mm, "basic_internal_minor_diameter_mm": d1, "external_design_minor_diameter_mm": metric.external_design_minor_diameter_mm, "pitch_mm": p,
         "thread_representation": options.thread_representation.value, "requested_thread_representation": options.thread_representation.value,
         "actual_thread_representation": options.thread_representation.value,

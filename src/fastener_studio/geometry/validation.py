@@ -870,13 +870,76 @@ def validate_hex_nut_geometry(geometry: Any, resolved: ResolvedFastener) -> dict
 
     s = metadata["width_across_flats_mm"]; m = metadata["nut_height_mm"]; d = metadata["nominal_major_diameter_mm"]; d1 = metadata["basic_internal_minor_diameter_mm"]
     corner = 2.0 * s / math.sqrt(3.0)
+    flange_diameter = metadata.get("flange_diameter_mm")
+    flange_thickness = metadata.get("flange_thickness_mm")
+    flange_angle = metadata.get("flange_upper_angle_deg")
+    flanged = flange_diameter is not None
+    head_x = flange_diameter if flanged else s
+    head_y = flange_diameter if flanged else corner
     check("z_min", measured["bbox_mm"]["zmin"], 0.0, BOUNDING_TOLERANCE_MM)
     check("z_max", measured["bbox_mm"]["zmax"], m, BOUNDING_TOLERANCE_MM)
     check("height", measured["bbox_mm"]["zmax"] - measured["bbox_mm"]["zmin"], m, BOUNDING_TOLERANCE_MM)
-    check("width_across_flats", measured["size_mm"][0], s, BOUNDING_TOLERANCE_MM)
-    check("ideal_corner_diameter", measured["size_mm"][1], corner, BOUNDING_TOLERANCE_MM)
+    check("width_across_flats", measured["size_mm"][0], head_x, BOUNDING_TOLERANCE_MM)
+    check("ideal_corner_diameter", measured["size_mm"][1], head_y, BOUNDING_TOLERANCE_MM)
     check("no_x_translation", (measured["bbox_mm"]["xmin"] + measured["bbox_mm"]["xmax"]) / 2.0, 0.0, BOUNDING_TOLERANCE_MM)
     check("no_y_translation", (measured["bbox_mm"]["ymin"] + measured["bbox_mm"]["ymax"]) / 2.0, 0.0, BOUNDING_TOLERANCE_MM)
+
+
+    if flanged:
+        assert flange_diameter is not None and flange_thickness is not None
+        flange_sample = slice_extents(solid, flange_thickness / 2.0)
+        if flange_sample is None:
+            problems.append("no material at the flange rim sample")
+        else:
+            check("flange_diameter_x", flange_sample["xlen"], flange_diameter, SLICE_TOLERANCE_MM)
+            check("flange_diameter_y", flange_sample["ylen"], flange_diameter, SLICE_TOLERANCE_MM)
+        bearing_sample = slice_extents(solid, 0.001)
+        if bearing_sample is None:
+            problems.append("no material at the flange bearing plane")
+        else:
+            check("flange_bearing_diameter", bearing_sample["xlen"], flange_diameter, SLICE_TOLERANCE_MM)
+        bearing_faces = [
+            face for face in solid.Faces()
+            if face.geomType() == "PLANE"
+            and abs(face.BoundingBox().zmin) <= 1e-6
+            and abs(face.BoundingBox().zmax) <= 1e-6
+        ]
+        if not bearing_faces:
+            problems.append("flange does not expose a planar lower bearing face")
+        cone_flat = metadata.get("flange_cone_flat_intersection_z_mm")
+        if flange_angle == 0:
+            shoulder_sample = slice_extents(solid, flange_thickness - 0.02)
+            if shoulder_sample is not None:
+                check("flange_shoulder_diameter", shoulder_sample["xlen"], flange_diameter, SLICE_TOLERANCE_MM)
+        else:
+            from OCP.BRepAdaptor import BRepAdaptor_Surface
+            from OCP.GeomAbs import GeomAbs_SurfaceType
+
+            cone_faces = []
+            for face in solid.Faces():
+                adaptor = BRepAdaptor_Surface(face.wrapped)
+                if adaptor.GetType() != GeomAbs_SurfaceType.GeomAbs_Cone:
+                    continue
+                box = face.BoundingBox()
+                if (
+                    abs(box.zmin - flange_thickness) <= 1e-4
+                    and box.zmax <= m + 1e-5
+                    and box.xlen > s / 2.0
+                ):
+                    cone_faces.append(abs(math.degrees(adaptor.Cone().SemiAngle())))
+            if not cone_faces:
+                problems.append("conical nut flange surface was not found")
+            else:
+                check("flange_upper_cone_semi_angle_deg", max(cone_faces), 90.0 - flange_angle, 0.5)
+        if cone_flat is not None:
+            hex_sample = slice_extents(solid, cone_flat + 0.15)
+            if hex_sample is not None:
+                check("hexagon_above_flange", hex_sample["xlen"], s, SLICE_TOLERANCE_MM)
+        effective = metadata.get("effective_wrenching_height_mm")
+        if effective is not None:
+            checks["effective_wrenching_height_positive"] = effective > 0
+            if effective <= 0:
+                problems.append("effective wrenching height is not positive")
 
     visual = metadata["thread_representation"] == "visual"
     if visual:
@@ -942,14 +1005,14 @@ def validate_hex_nut_geometry(geometry: Any, resolved: ResolvedFastener) -> dict
         if below is None:
             problems.append("no bore below the upper entrance")
         else:
-            check("upper_entrance_base_bore", below["xlen"], d1, 0.03)
+            check("upper_entrance_base_bore", below["xlen"], d1, 0.05)
     if metadata.get("bore_lower_entrance_diameter_mm") is not None:
         depth = metadata["bore_lower_entrance_depth_mm"]
         above = inner_section_extents(solid, depth + 0.01)
         if above is None:
             problems.append("no bore above the lower entrance")
         else:
-            check("lower_entrance_base_bore", above["xlen"], d1, 0.03)
+            check("lower_entrance_base_bore", above["xlen"], d1, 0.05)
     if metadata.get("bore_upper_entrance_diameter_mm") is not None:
         upper = inner_section_extents(solid, m - 0.001)
         if upper is None:

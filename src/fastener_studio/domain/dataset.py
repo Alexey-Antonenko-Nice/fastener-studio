@@ -323,7 +323,8 @@ def allowed_dimension_keys(category: ComponentCategory, variant: "Variant") -> f
         if variant.nut_geometry in {NutGeometry.HEX, NutGeometry.THIN_HEX}:
             keys |= set(NUT_GEOMETRY_DIMENSION_KEYS)
         if variant.nut_geometry is NutGeometry.FLANGED:
-            keys |= {"flange_diameter", "flange_thickness"}
+            keys |= set(NUT_GEOMETRY_DIMENSION_KEYS)
+            keys |= {"flange_diameter", "flange_thickness", "flange_upper_angle_deg"}
         if variant.nut_geometry is NutGeometry.NYLON_INSERT_LOCK:
             keys.add("locking_insert_height")
         return frozenset(keys)
@@ -354,7 +355,7 @@ def required_dimension_keys(category: ComponentCategory, variant: "Variant") -> 
         assert variant.nut_geometry is not None
         keys = {"width_across_flats", "nut_height"}
         if variant.nut_geometry is NutGeometry.FLANGED:
-            keys.add("flange_diameter")
+            keys |= {"flange_diameter", "flange_thickness", "flange_upper_angle_deg"}
         if variant.nut_geometry is NutGeometry.NYLON_INSERT_LOCK:
             keys.add("locking_insert_height")
         return frozenset(keys)
@@ -1119,16 +1120,37 @@ class _Parser:
         if self.category is ComponentCategory.NUT:
             if any(v.nut_geometry is NutGeometry.FLANGED for v in applicable):
                 flange = common.get("flange_diameter")
+                thickness = common.get("flange_thickness")
+                angle = common.get("flange_upper_angle_deg")
                 across_flats = common.get("width_across_flats")
+                nut_height = common.get("nut_height")
                 if flange is not None and across_flats is not None:
                     flange_value = self.select_for_validation(flange, self.limit_policy)
                     flats_value = self.select_for_validation(across_flats, self.limit_policy)
                     if (
                         flange_value is not None
                         and flats_value is not None
-                        and flange_value <= flats_value
+                        and flange_value <= 2.0 * flats_value / math.sqrt(3.0)
                     ):
-                        self.fail(field, "flange_diameter must be larger than width_across_flats.")
+                        self.fail(field, "flange_diameter must enclose the ideal hexagon corners.")
+                if thickness is None or angle is None:
+                    self.fail(field, "flanged nuts require flange_thickness and flange_upper_angle_deg.")
+                else:
+                    thickness_value = self.select_for_validation(thickness, self.limit_policy)
+                    angle_value = self.select_for_validation(angle, self.limit_policy)
+                    height_value = (
+                        self.select_for_validation(nut_height, self.limit_policy)
+                        if nut_height is not None
+                        else None
+                    )
+                    if (
+                        thickness_value is not None
+                        and height_value is not None
+                        and not (0 < thickness_value < height_value)
+                    ):
+                        self.fail(field, "flange_thickness must be positive and smaller than nut_height.")
+                    if angle_value is not None and not (0 <= angle_value <= 80_000):
+                        self.fail(field, "flange_upper_angle_deg must be between 0 and 80 degrees.")
 
         if self.category is ComponentCategory.HEADED_FASTENER:
             self.validate_hex_geometry(field, diameter_um, common, overrides, lengths, applicable)

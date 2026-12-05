@@ -41,7 +41,7 @@ def selection(size="6", length="20", coverage=ThreadCoverage.FULL):
 
 def test_synthetic_flange_dataset_is_declared(dataset):
     assert dataset.standard.schema_version == "1.7"
-    assert dataset.standard.dataset_revision == "2026-12-05.3"
+    assert dataset.standard.dataset_revision == "2026-12-05.4"
     assert dataset.category is ComponentCategory.HEADED_FASTENER
     assert {(v.head, v.drive) for v in dataset.variants} == {
         (HeadGeometry.FLANGED_HEX, DriveType.EXTERNAL_HEX)
@@ -104,5 +104,8 @@ def test_m16_wrench_size_comparison_datasets_are_independent():
     assert widths == [24000, 21000, 22000]
 
 
-def test_m8_is_absent_from_the_synthetic_flange_catalogue(dataset):
-    assert all(size.diameter_um != 8000 for size in dataset.sizes)
+def test_m8_flange_bolt_fixture_is_present(dataset):
+    size = next(s for s in dataset.sizes if s.diameter_um == 8000)
+    assert size.pitch_um == 1250
+    assert size.dimensions["width_across_flats"].nominal == 13000
+    assert size.dimensions["head_height"].nominal == 8000

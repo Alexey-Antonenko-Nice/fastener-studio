@@ -14,7 +14,11 @@ import {
   visibleControls,
   applyOptionsResponse,
   beginOptionsRequest,
+  headFormLabel,
+  mockDimensions,
+  nutFormLabel,
 } from "../state.js";
+import { mockDimensionsFor, optionsForSelection } from "../mock-data.js";
 import { MOCK_OPTIONS } from "../mock-data.js";
 
 test("six permanent family choices are defined", () => {
@@ -44,6 +48,7 @@ test("family-specific controls remain relevant", () => {
   assert.equal(visibleControls("washer").includes("appearance"), false);
   assert.equal(visibleControls("hex-nut").includes("length"), false);
   assert.equal(visibleControls("hex-nut").includes("appearance"), true);
+  assert.equal(visibleControls("hex-bolt").includes("headForm"), true);
   assert.equal(visibleControls("set-screw").includes("point"), true);
   assert.equal(visibleControls("set-screw").includes("threadLength"), false);
   assert.equal(visibleControls("countersunk").includes("threadLength"), true);
@@ -79,9 +84,9 @@ test("changing diameter resets an incompatible pitch and downstream artifact", (
 
 test("changing length invalidates an unsupported specific thread length", () => {
   let state = createInitialState("hex-bolt");
-  state = updateSelection(state, { lengthMm: "20", threadLength: { mode: "specific", mm: "16" } });
-  assert.equal(state.selections.threadLength.mm, "16");
-  state = updateSelection(state, { lengthMm: "12" });
+  state = updateSelection(state, { lengthMm: "30", threadLength: { mode: "specific", mm: "25" } });
+  assert.equal(state.selections.threadLength.mm, "25");
+  state = updateSelection(state, { lengthMm: "20" });
   assert.deepEqual(state.selections.threadLength, { mode: "full" });
 });
 
@@ -121,4 +126,102 @@ test("mock data is explicitly illustrative and not the production target range",
   assert.match(MOCK_OPTIONS.note, /not a production catalogue/i);
   assert.ok(MOCK_OPTIONS["hex-bolt"].diameters.length < 25);
   assert.ok(!MOCK_OPTIONS["hex-bolt"].diameters.includes("36"));
+});
+
+
+test("hex bolts support standard and flanged head forms with compatible options", () => {
+  let state = createInitialState("hex-bolt");
+  assert.equal(state.selections.headForm, "hex");
+  assert.equal(state.availableOptions.headForms.includes("flanged_hex"), true);
+  state = updateSelection(state, { headForm: "flanged_hex" });
+  assert.equal(state.selections.headForm, "flanged_hex");
+  assert.equal(state.availableOptions.diameters.includes("16"), true);
+  assert.equal(headFormLabel("flanged_hex"), "Flanged hex");
+  assert.equal(mockDimensions(state).s, 10);
+  assert.equal(mockDimensions(state).flangeDiameter, 13);
+  state = updateSelection(state, { diameterMm: "16" });
+  assert.equal(state.selections.diameterMm, "16");
+  assert.equal(mockDimensions(state).s, 24);
+  assert.equal(mockDimensions(state).flangeDiameter, 30);
+});
+
+test("hex nuts expose normal, thin and flanged forms without a length selector", () => {
+  let state = createInitialState("hex-nut");
+  assert.deepEqual(state.availableOptions.nutForms, ["hex", "thin_hex", "flanged"]);
+  state = updateSelection(state, { nutForm: "flanged", diameterMm: "10", pitchMm: "1.25" });
+  assert.equal(state.selections.nutForm, "flanged");
+  assert.equal(state.selections.lengthMm, null);
+  assert.equal(nutFormLabel("flanged"), "Flanged");
+  assert.equal(mockDimensions(state).m, 10);
+  assert.equal(mockDimensions(state).flangeDiameter, 20);
+  assert.equal(state.availableOptions.pitches[10].includes("1.25"), true);
+});
+
+test("changing head or nut form invalidates downstream artifact state", () => {
+  let state = createInitialState("hex-bolt");
+  state.artifact = { sha256: "abc", epoch: state.request.epoch };
+  state.request = { ...state.request, status: "artifact-ready" };
+  state = updateSelection(state, { headForm: "flanged_hex" });
+  assert.equal(state.artifact, null);
+  assert.equal(state.resolved, null);
+  state = createInitialState("hex-nut");
+  state.artifact = { sha256: "abc", epoch: state.request.epoch };
+  state.request = { ...state.request, status: "artifact-ready" };
+  state = updateSelection(state, { nutForm: "flanged" });
+  assert.equal(state.artifact, null);
+  assert.equal(state.resolved, null);
+});
+
+
+test("external hex tool sizes come from explicit fixture records", () => {
+  let state = createInitialState("hex-bolt");
+  for (const diameter of state.availableOptions.diameters) {
+    state = updateSelection(state, { diameterMm: diameter });
+    const dimensions = mockDimensions(state);
+    assert.ok(dimensions?.s != null, `missing wrench size for M${diameter}`);
+    assert.ok(dimensions?.k != null, `missing head height for M${diameter}`);
+  }
+  state = updateInitialLike("hex-bolt", { diameterMm: "5" });
+  assert.equal(mockDimensions(state).s, 8);
+  assert.equal(mockDimensions(state).k, 3.5);
+  state = updateInitialLike("hex-bolt", { headForm: "flanged_hex", diameterMm: "10" });
+  assert.equal(mockDimensions(state).s, 16);
+  assert.equal(mockDimensions(state).flangeDiameter, 20);
+  state = updateInitialLike("hex-bolt", { headForm: "flanged_hex", diameterMm: "12" });
+  assert.equal(mockDimensions(state).s, 18, "synthetic ISO-like M12 must remain 18 mm");
+});
+
+test("normal, thin and flanged nut tool sizes are complete and series-specific", () => {
+  for (const nutForm of ["hex", "thin_hex"]) {
+    for (const diameter of ["3", "4", "5", "6", "8", "10", "12"]) {
+      const dims = mockDimensionsFor("hex-nut", { nutForm, diameterMm: diameter });
+      assert.ok(dims?.s != null, `missing ${nutForm} wrench size for M${diameter}`);
+      assert.ok(dims?.m != null, `missing ${nutForm} height for M${diameter}`);
+    }
+  }
+  assert.equal(mockDimensionsFor("hex-nut", { nutForm: "thin_hex", diameterMm: "5" }).m, 2.7);
+  assert.equal(mockDimensionsFor("hex-nut", { nutForm: "flanged", diameterMm: "10" }).s, 16);
+  assert.equal(mockDimensionsFor("hex-nut", { nutForm: "flanged", diameterMm: "12" }).s, 18);
+  assert.equal(mockDimensionsFor("hex-nut", { nutForm: "flanged", diameterMm: "8" }).dataset, "SYNTH 9032");
+});
+
+test("Allen key sizes require an internal hex drive", () => {
+  assert.equal(mockDimensionsFor("socket-cap", { diameterMm: "3" }).recess, 2.5);
+  assert.equal(mockDimensionsFor("socket-cap", { diameterMm: "6" }).recess, 5);
+  assert.equal(mockDimensionsFor("countersunk", { diameterMm: "6" }).recess, 4);
+  assert.equal(mockDimensionsFor("set-screw", { diameterMm: "6" }).recess, 3);
+  assert.equal(mockDimensionsFor("hex-bolt", { headForm: "hex", diameterMm: "6" }).recess, undefined);
+  assert.equal(mockDimensionsFor("countersunk", { diameterMm: "3" }).k, 2.2);
+});
+
+function updateInitialLike(familyId, patch) {
+  return updateSelection(createInitialState(familyId), patch);
+}
+
+test("mock length coverage is fixture-backed and omits unsupported flange M4 x 20", () => {
+  assert.deepEqual(optionsForSelection("hex-bolt", { headForm: "flanged_hex", diameterMm: "4" }).lengths, ["12", "16"]);
+  assert.deepEqual(optionsForSelection("hex-bolt", { headForm: "flanged_hex", diameterMm: "16" }).lengths, ["40", "50"]);
+  assert.deepEqual(optionsForSelection("set-screw", { diameterMm: "6" }).lengths, ["8", "12"]);
+  assert.equal(MOCK_OPTIONS["hex-bolt"].diameters.includes("3"), false);
+  assert.equal(mockDimensionsFor("hex-bolt", { headForm: "hex", diameterMm: "3" }), null);
 });

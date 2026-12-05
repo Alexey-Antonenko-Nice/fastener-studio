@@ -304,7 +304,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-828 tests: 432 infrastructure and 396 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
+834 tests: 437 infrastructure and 397 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

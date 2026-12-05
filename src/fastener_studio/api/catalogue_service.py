@@ -32,6 +32,7 @@ from ..domain.units import QuantityError, format_mm, parse_length_um
 
 HEAD_DRIVE_SUPPORT: dict[HeadGeometry, frozenset[DriveType]] = {
     HeadGeometry.HEX: frozenset({DriveType.EXTERNAL_HEX}),
+    HeadGeometry.FLANGED_HEX: frozenset({DriveType.EXTERNAL_HEX}),
     HeadGeometry.CYLINDRICAL: frozenset({DriveType.INTERNAL_HEX}),
     HeadGeometry.COUNTERSUNK: frozenset(
         {
@@ -47,7 +48,7 @@ SET_SCREW_SUPPORT: dict[PointGeometry, frozenset[DriveType]] = {
     point: frozenset({DriveType.INTERNAL_HEX, DriveType.SLOTTED})
     for point in PointGeometry
 }
-NUT_SUPPORT = frozenset({NutGeometry.HEX, NutGeometry.THIN_HEX})
+NUT_SUPPORT = frozenset({NutGeometry.HEX, NutGeometry.THIN_HEX, NutGeometry.FLANGED})
 WASHER_SUPPORT = frozenset({WasherGeometry.FLAT, WasherGeometry.LARGE_FLAT})
 THREAD_OPTIONS = ("simplified", "visual")
 WASHER_OPTIONS = ("not_applicable",)
@@ -504,8 +505,10 @@ def selection_from_mapping(mapping: Mapping[str, Any]) -> Any:
     if category is ComponentCategory.SET_SCREW:
         return SetScrewSelection(point=mapping["point"], drive=mapping["drive"], diameter_um=mapping["diameter_um"], pitch_um=mapping["pitch_um"], length_um=mapping["length_um"], standard_preference=preference)
     if category is ComponentCategory.NUT:
-        return NutSelection(geometry=mapping["nut_geometry"], diameter_um=mapping["diameter_um"], pitch_um=mapping["pitch_um"], standard_preference=preference)
-    return WasherSelection(geometry=mapping["washer_geometry"], diameter_um=mapping["diameter_um"], form=mapping.get("form"), standard_preference=preference)
+        geometry = mapping.get("nut_geometry", mapping.get("geometry"))
+        return NutSelection(geometry=geometry, diameter_um=mapping["diameter_um"], pitch_um=mapping["pitch_um"], standard_preference=preference)
+    geometry = mapping.get("washer_geometry", mapping.get("geometry"))
+    return WasherSelection(geometry=geometry, diameter_um=mapping["diameter_um"], form=mapping.get("form"), standard_preference=preference)
 
 
 def representation_for(category: ComponentCategory, requested: str) -> str:

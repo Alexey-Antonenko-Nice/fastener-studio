@@ -35,12 +35,12 @@ Development mode requires a loopback host.
 ```powershell
 cd frontend
 npm run build   # syntax validation only; no bundle is generated
-npm test        # Node built-in test runner, 22 focused tests
+npm test        # Node built-in test runner, 31 focused tests
 ```
 
 ## Illustration generation
 
-The family assets are original shaded CAD-derived raster renders. All 15 parameter selectors are uniform HLR line assets: five countersunk drives, two set-screw drives, four point sections, two nut forms and two washer forms. Regenerate them with the separate manual tool (requires the local
+The selection summary exposes fixture-derived wrench sizes for external hex forms and Allen key sizes for internal hex drives. The family assets are original shaded CAD-derived raster renders. All 18 parameter selectors are uniform HLR line assets: five countersunk drives, two set-screw drives, four point sections, three nut forms, two washer forms and two bolt head forms. Regenerate them with the separate manual tool (requires the local
 development environment with CadQuery/VTK and Pillow; not a runtime dependency):
 
 ```powershell

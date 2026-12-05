@@ -2,8 +2,9 @@
  * Frontend-only mock catalogue data for the M1.6.1 visual workspace.
  *
  * This data is deliberately illustrative and MUST NOT be treated as DIN/ISO
- * dimensions or production availability. API v1 remains the authority; M1.6.3
- * will replace this module with catalogue responses.
+ * dimensions or production availability. Every selectable record is derived
+ * from the accepted synthetic fixture coverage; no dimensional value is
+ * inferred from nominal thread diameter. API v1 remains the authority.
  */
 
 export const MOCK_SOURCE = "frontend-illustrative-m1.6.1";
@@ -17,6 +18,7 @@ export const FAMILIES = [
     category: "headed_fastener",
     head: "hex",
     defaultDrive: "external_hex",
+    defaultHeadForm: "hex",
   },
   {
     id: "socket-cap",
@@ -65,60 +67,204 @@ export const FAMILIES = [
 
 export const FAMILY_BY_ID = Object.fromEntries(FAMILIES.map((family) => [family.id, family]));
 
-const D = ["3", "4", "5", "6", "8"];
-const L = ["12", "16", "20", "25", "30"];
+/*
+ * The following records are transcribed from accepted synthetic fixtures.
+ * `dataset` is the explicit source identity, not a display-only guess.
+ * `lengths` records the fixture-backed nominal lengths for that diameter.
+ */
+const HEX_BOLT_RECORDS = {
+  4: { s: 7, k: 2.8, lengths: ["12", "16", "20"], dataset: "SYNTH 9060" },
+  5: { s: 8, k: 3.5, lengths: ["16", "20", "25"], dataset: "SYNTH 9060" },
+  6: { s: 10, k: 4.0, lengths: ["20", "25", "30", "40"], dataset: "SYNTH 9001/9060" },
+  8: { s: 13, k: 5.3, lengths: ["25", "30", "40"], dataset: "SYNTH 9001" },
+  10: { s: 16, k: 6.4, lengths: ["30", "50", "60"], dataset: "SYNTH 9060" },
+};
+
+const FLANGE_BOLT_RECORDS = {
+  4: { s: 7, k: 4.2, flangeDiameter: 9.2, flangeThickness: 0.8, flangeAngle: 20, lengths: ["12", "16"], dataset: "SYNTH 9090" },
+  6: { s: 10, k: 6.5, flangeDiameter: 13.0, flangeThickness: 1.2, flangeAngle: 20, lengths: ["16", "20", "25"], dataset: "SYNTH 9090" },
+  8: { s: 13, k: 8.0, flangeDiameter: 17.5, flangeThickness: 1.4, flangeAngle: 20, lengths: ["16", "20", "25"], dataset: "SYNTH 9090" },
+  10: { s: 16, k: 10.0, flangeDiameter: 20.0, flangeThickness: 1.6, flangeAngle: 20, lengths: ["25", "30", "40"], dataset: "SYNTH 9090" },
+  12: { s: 18, k: 11.5, flangeDiameter: 23.0, flangeThickness: 2.0, flangeAngle: 20, lengths: ["30", "40"], dataset: "SYNTH 9090" },
+  16: { s: 24, k: 15.0, flangeDiameter: 30.0, flangeThickness: 2.4, flangeAngle: 20, lengths: ["40", "50"], dataset: "SYNTH 9090" },
+};
+
+const SOCKET_RECORDS = {
+  3: { k: 3, recess: 2.5, lengths: ["8"], dataset: "SYNTH 9070" },
+  4: { k: 4, recess: 3, lengths: ["12"], dataset: "SYNTH 9070" },
+  5: { k: 5, recess: 4, lengths: ["16"], dataset: "SYNTH 9070" },
+  6: { k: 6, recess: 5, lengths: ["20", "30"], dataset: "SYNTH 9070" },
+  8: { k: 8, recess: 6, lengths: ["40"], dataset: "SYNTH 9070" },
+  10: { k: 10, recess: 8, lengths: ["60"], dataset: "SYNTH 9070" },
+};
+
+const COUNTERSUNK_RECORDS = {
+  3: { k: 2.2, recess: 2.5, lengths: ["12", "20"], dataset: "SYNTH 9077" },
+  4: { k: 2.8, recess: 3, lengths: ["12", "20"], dataset: "SYNTH 9077" },
+  5: { k: 3.4, recess: 3.5, lengths: ["12", "20"], dataset: "SYNTH 9077" },
+  6: { k: 4.2, recess: 4, lengths: ["12", "20"], dataset: "SYNTH 9077" },
+  8: { k: 5.2, recess: 5, lengths: ["30", "40"], dataset: "SYNTH 9077" },
+  10: { k: 6.5, recess: 6, lengths: ["30", "40"], dataset: "SYNTH 9077" },
+};
+
+const SET_RECORDS = {
+  3: { recess: 1.5, lengths: ["8", "12"], dataset: "SYNTH 9080" },
+  4: { recess: 2, lengths: ["8", "12"], dataset: "SYNTH 9080" },
+  5: { recess: 2.5, lengths: ["8", "12"], dataset: "SYNTH 9080" },
+  6: { recess: 3, lengths: ["8", "12"], dataset: "SYNTH 9080" },
+  8: { recess: 4, lengths: ["16", "25"], dataset: "SYNTH 9080" },
+  10: { recess: 5, lengths: ["16", "25"], dataset: "SYNTH 9080" },
+  12: { recess: 6, lengths: ["16", "25"], dataset: "SYNTH 9080" },
+};
+
+const NUT_RECORDS = {
+  hex: {
+    3: { s: 5.5, m: 2.4, dataset: "SYNTH 9076" },
+    4: { s: 7, m: 3.2, dataset: "SYNTH 9076" },
+    5: { s: 8, m: 4.0, dataset: "SYNTH 9076" },
+    6: { s: 10, m: 5.0, dataset: "SYNTH 9076" },
+    8: { s: 13, m: 6.5, dataset: "SYNTH 9076" },
+    10: { s: 16, m: 8.0, dataset: "SYNTH 9076" },
+    12: { s: 18, m: 10.0, dataset: "SYNTH 9076" },
+  },
+  thin_hex: {
+    3: { s: 5.5, m: 1.8, dataset: "SYNTH 9076" },
+    4: { s: 7, m: 2.2, dataset: "SYNTH 9076" },
+    5: { s: 8, m: 2.7, dataset: "SYNTH 9076" },
+    6: { s: 10, m: 3.0, dataset: "SYNTH 9076" },
+    8: { s: 13, m: 4.0, dataset: "SYNTH 9076" },
+    10: { s: 16, m: 5.0, dataset: "SYNTH 9076" },
+    12: { s: 18, m: 6.0, dataset: "SYNTH 9076" },
+  },
+  flanged: {
+    4: { s: 7, m: 6.0, flangeDiameter: 10.5, flangeThickness: 1.0, flangeAngle: 20, dataset: "SYNTH 9094" },
+    6: { s: 10, m: 8.0, flangeDiameter: 14.5, flangeThickness: 1.2, flangeAngle: 20, dataset: "SYNTH 9094" },
+    8: { s: 13, m: 8.0, flangeDiameter: 17.0, flangeThickness: 1.6, flangeAngle: 20, dataset: "SYNTH 9032" },
+    10: { s: 16, m: 10.0, flangeDiameter: 20.0, flangeThickness: 1.6, flangeAngle: 20, dataset: "SYNTH 9094" },
+    12: { s: 18, m: 12.0, flangeDiameter: 24.0, flangeThickness: 2.0, flangeAngle: 20, dataset: "SYNTH 9094" },
+    16: { s: 24, m: 16.0, flangeDiameter: 30.0, flangeThickness: 2.4, flangeAngle: 20, dataset: "SYNTH 9094" },
+  },
+};
+
+const WASHER_RECORDS = {
+  3: { thickness: 0.5, dataset: "SYNTH 9075" },
+  4: { thickness: 0.8, dataset: "SYNTH 9075" },
+  5: { thickness: 1.0, dataset: "SYNTH 9075" },
+  6: { thickness: 1.6, dataset: "SYNTH 9075" },
+  8: { thickness: 1.6, dataset: "SYNTH 9075" },
+  10: { thickness: 2.0, dataset: "SYNTH 9075" },
+  12: { thickness: 2.5, dataset: "SYNTH 9075" },
+};
+
+function lengthsByDiameter(records) {
+  return Object.fromEntries(Object.entries(records).map(([diameter, record]) => [diameter, record.lengths]));
+}
+
+function allLengths(records) {
+  return [...new Set(Object.values(records).flatMap((record) => record.lengths))].sort((a, b) => Number(a) - Number(b));
+}
 
 export const MOCK_OPTIONS = {
   illustrative: true,
   source: MOCK_SOURCE,
-  note: "Illustrative frontend data only. Not a production catalogue and not normative dimensions.",
+  note: "Illustrative frontend data transcribed from accepted synthetic fixture coverage. Not a production catalogue and not normative dimensions.",
   "hex-bolt": {
     drives: ["external_hex"],
-    diameters: D,
-    pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"] },
-    lengths: L,
-    threadLengths: ["12", "16", "20", "25"],
+    headForms: ["hex", "flanged_hex"],
+    diameters: Object.keys(HEX_BOLT_RECORDS),
+    pitches: { 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"], 10: ["1.5"] },
+    lengths: allLengths(HEX_BOLT_RECORDS),
+    lengthsByDiameter: lengthsByDiameter(HEX_BOLT_RECORDS),
+    threadLengths: ["12", "16", "20", "25", "30"],
     appearances: ["simplified", "visual"],
+    headFormOptions: {
+      flanged_hex: {
+        diameters: Object.keys(FLANGE_BOLT_RECORDS),
+        pitches: { 4: ["0.7"], 6: ["1.0"], 8: ["1.25"], 10: ["1.5"], 12: ["1.75"], 16: ["2.0"] },
+        lengths: allLengths(FLANGE_BOLT_RECORDS),
+        lengthsByDiameter: lengthsByDiameter(FLANGE_BOLT_RECORDS),
+      },
+    },
   },
   "socket-cap": {
     drives: ["internal_hex"],
-    diameters: D,
-    pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"] },
-    lengths: L,
-    threadLengths: ["12", "16", "20", "25"],
+    diameters: Object.keys(SOCKET_RECORDS),
+    pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"], 10: ["1.5"] },
+    lengths: allLengths(SOCKET_RECORDS),
+    lengthsByDiameter: lengthsByDiameter(SOCKET_RECORDS),
+    threadLengths: ["8", "12", "16", "20", "25"],
     appearances: ["simplified", "visual"],
   },
   countersunk: {
     drives: ["phillips", "slotted", "pozidriv", "internal_hex", "hexalobular"],
-    diameters: D,
-    pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"] },
-    lengths: L,
+    diameters: Object.keys(COUNTERSUNK_RECORDS),
+    pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"], 10: ["1.5", "1.25"] },
+    lengths: allLengths(COUNTERSUNK_RECORDS),
+    lengthsByDiameter: lengthsByDiameter(COUNTERSUNK_RECORDS),
     threadLengths: ["12", "16", "20", "25"],
     appearances: ["simplified", "visual"],
   },
   "set-screw": {
     drives: ["internal_hex", "slotted"],
     points: ["cup", "flat", "cone", "dog"],
-    diameters: D,
-    pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"] },
-    lengths: ["6", "8", "10", "12"],
+    diameters: Object.keys(SET_RECORDS),
+    pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"], 10: ["1.5"], 12: ["1.75"] },
+    lengths: allLengths(SET_RECORDS),
+    lengthsByDiameter: lengthsByDiameter(SET_RECORDS),
     appearances: ["simplified", "visual"],
   },
   "hex-nut": {
-    nutForms: ["hex", "thin_hex"],
-    diameters: D,
-    pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"] },
+    nutForms: ["hex", "thin_hex", "flanged"],
+    diameters: Object.keys(NUT_RECORDS.hex),
+    pitches: { 3: ["0.5"], 4: ["0.7"], 5: ["0.8"], 6: ["1.0"], 8: ["1.25"], 10: ["1.5"], 12: ["1.75"] },
     appearances: ["simplified", "visual"],
+    nutFormOptions: {
+      flanged: {
+        diameters: Object.keys(NUT_RECORDS.flanged),
+        pitches: { 4: ["0.7"], 6: ["1.0"], 8: ["1.25"], 10: ["1.5", "1.25"], 12: ["1.75"], 16: ["2.0"] },
+      },
+    },
   },
   washer: {
     washerForms: ["flat", "large_flat"],
-    diameters: D,
+    diameters: Object.keys(WASHER_RECORDS),
     appearances: ["not_applicable"],
   },
 };
 
 export function optionsForFamily(familyId) {
   return MOCK_OPTIONS[familyId] ?? null;
+}
+
+export function optionsForSelection(familyId, selections) {
+  const options = optionsForFamily(familyId);
+  if (!options) return null;
+  const override = familyId === "hex-bolt"
+    ? options.headFormOptions?.[selections?.headForm]
+    : familyId === "hex-nut"
+      ? options.nutFormOptions?.[selections?.nutForm]
+      : null;
+  const merged = override ? { ...options, ...override } : { ...options };
+  const lengthsByDiameter = override?.lengthsByDiameter ?? options.lengthsByDiameter;
+  if (lengthsByDiameter && selections?.diameterMm != null) {
+    merged.lengths = lengthsByDiameter[String(selections.diameterMm)] ?? merged.lengths;
+  }
+  return merged;
+}
+
+export function mockDimensionsFor(familyId, selections) {
+  if (familyId === "hex-bolt") {
+    const form = selections.headForm === "flanged_hex" ? FLANGE_BOLT_RECORDS : HEX_BOLT_RECORDS;
+    return form[selections.diameterMm] ?? null;
+  }
+  if (familyId === "hex-nut") {
+    return NUT_RECORDS[selections.nutForm]?.[selections.diameterMm] ?? null;
+  }
+  if (familyId === "socket-cap") return SOCKET_RECORDS[selections.diameterMm] ?? null;
+  if (familyId === "countersunk") return COUNTERSUNK_RECORDS[selections.diameterMm] ?? null;
+  if (familyId === "set-screw") return SET_RECORDS[selections.diameterMm] ?? null;
+  if (familyId === "washer") return WASHER_RECORDS[selections.diameterMm] ?? null;
+  return null;
 }
 
 export function pitchesFor(familyId, diameterMm) {

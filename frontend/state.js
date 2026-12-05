@@ -7,16 +7,16 @@
  * API integration and async option fetching arrive in M1.6.3.
  */
 
-import { FAMILIES, FAMILY_BY_ID, optionsForFamily, pitchesFor, threadLengthOptionsFor } from "./mock-data.js";
+import { FAMILIES, FAMILY_BY_ID, mockDimensionsFor, optionsForFamily, optionsForSelection, pitchesFor, threadLengthOptionsFor } from "./mock-data.js";
 
 const HEADED = new Set(["hex-bolt", "socket-cap", "countersunk"]);
 
 const DEFAULT_DIAMETER = "6";
 const DEFAULT_LENGTH = "20";
-const DEFAULT_SET_LENGTH = "10";
+const DEFAULT_SET_LENGTH = "8";
 
 const FAMILY_CONTROLS = {
-  "hex-bolt": ["drive", "diameter", "length", "pitch", "threadLength", "appearance"],
+  "hex-bolt": ["headForm", "drive", "diameter", "length", "pitch", "threadLength", "appearance"],
   "socket-cap": ["drive", "diameter", "length", "pitch", "threadLength", "appearance"],
   countersunk: ["drive", "diameter", "length", "pitch", "threadLength", "appearance"],
   "set-screw": ["point", "drive", "diameter", "length", "pitch", "appearance"],
@@ -38,6 +38,7 @@ function defaultsFor(familyId) {
   return {
     familyId,
     drive: family.defaultDrive ?? null,
+    headForm: family.defaultHeadForm ?? null,
     point: family.defaultPoint ?? null,
     nutForm: family.defaultNutForm ?? null,
     washerForm: family.defaultWasherForm ?? null,
@@ -52,15 +53,25 @@ function defaultsFor(familyId) {
 
 function normalizeSelections(familyId, selections) {
   const next = { ...selections };
-  const options = optionsForFamily(familyId);
+  if (next.headForm != null && !optionsForFamily(familyId)?.headForms?.includes(next.headForm)) {
+    next.headForm = FAMILY_BY_ID[familyId]?.defaultHeadForm ?? null;
+  }
+  if (next.nutForm != null && !optionsForFamily(familyId)?.nutForms?.includes(next.nutForm)) {
+    next.nutForm = FAMILY_BY_ID[familyId]?.defaultNutForm ?? null;
+  }
+  let options = optionsForSelection(familyId, next);
   if (next.diameterMm != null && !options.diameters.includes(String(next.diameterMm))) {
     next.diameterMm = options.diameters[0];
   }
   if (next.drive != null && options.drives && !options.drives.includes(next.drive)) {
     next.drive = options.drives[0];
   }
-  if (next.pitchMm != null && !pitchesFor(familyId, next.diameterMm).includes(String(next.pitchMm))) {
-    next.pitchMm = firstPitch(familyId, next.diameterMm);
+  // Recompute after the diameter fallback so length/pitch use that diameter's
+  // fixture-backed record rather than the previous flat option list.
+  options = optionsForSelection(familyId, next);
+  const allowedPitches = options.pitches?.[String(next.diameterMm)] ?? [];
+  if (next.pitchMm != null && !allowedPitches.includes(String(next.pitchMm))) {
+    next.pitchMm = allowedPitches[0] ?? null;
   }
   if (next.lengthMm != null && options.lengths && !options.lengths.includes(String(next.lengthMm))) {
     next.lengthMm = options.lengths[0];
@@ -81,7 +92,7 @@ export function createInitialState(familyId = "hex-bolt") {
   return {
     familyId,
     selections,
-    availableOptions: optionsForFamily(familyId),
+    availableOptions: optionsForSelection(familyId, selections),
     resolved: null,
     artifact: null,
     preview: { status: "placeholder", message: "Schematic viewport — generated CAD preview is not connected yet." },
@@ -104,6 +115,7 @@ export function updateSelection(state, patch) {
   return {
     ...state,
     selections,
+    availableOptions: optionsForSelection(state.familyId, selections),
     resolved: null,
     artifact: null,
     preview: { status: "placeholder", message: "Selection changed. Generate a model to update the preview." },
@@ -187,6 +199,18 @@ export function headLabel(familyId) {
 
 export function isHeaded(familyId) {
   return HEADED.has(familyId);
+}
+
+export function headFormLabel(value) {
+  return { hex: "Standard hex", flanged_hex: "Flanged hex" }[value] ?? value;
+}
+
+export function nutFormLabel(value) {
+  return { hex: "Normal", thin_hex: "Thin", flanged: "Flanged" }[value] ?? value;
+}
+
+export function mockDimensions(state) {
+  return mockDimensionsFor(state.familyId, state.selections);
 }
 
 export { FAMILIES, FAMILY_BY_ID };

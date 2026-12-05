@@ -628,10 +628,27 @@ h1 {
 
 .summary-list {
   margin: 0;
+  display: block;
+  font-size: 11px;
+}
+
+.summary-section {
+  margin-top: 5px;
+}
+
+.summary-section h4 {
+  margin: 0 0 1px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.summary-section-rows {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px 18px;
-  font-size: 11px;
+  gap: 2px 18px;
 }
 
 .summary-row {
@@ -656,7 +673,7 @@ h1 {
 
 .download-block {
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 8px;
 }
 
 .download-button {
@@ -763,7 +780,7 @@ h1 {
 /* ---------- responsive ---------- */
 
 @media (max-width: 1180px) {
-  .summary-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary-section-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workspace {
     grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
   }
@@ -800,7 +817,7 @@ h1 {
   .viewport-stage { min-height: 250px; }
   .viewport-placeholder { padding: 14px; }
   .control-row { grid-template-columns: 1fr; }
-  .summary-list { grid-template-columns: 1fr; }
+  .summary-section-rows { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

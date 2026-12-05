@@ -70,14 +70,17 @@ test("viewport is clearly marked as a schematic placeholder", async () => {
 });
 
 
-test("all fifteen parameter selectors use uniform CAD line assets", async () => {
+test("all eighteen parameter selectors use uniform CAD line assets", async () => {
   const app = await read("app.js");
   for (const needle of [
     "makeGraphicChoice",
     "point-${value}.svg",
     "drive-set-${drive}.svg",
     "drive-countersunk-${drive}.svg",
+    "head-bolt-standard.svg",
+    "head-bolt-flanged.svg",
     "nut-normal.svg",
+    "nut-flanged.svg",
     "washer-normal.svg",
   ]) {
     assert.match(app, new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
@@ -100,8 +103,11 @@ test("all fifteen parameter selectors use uniform CAD line assets", async () => 
     "point-flat.svg",
     "point-cone.svg",
     "point-dog.svg",
+    "head-bolt-standard.svg",
+    "head-bolt-flanged.svg",
     "nut-normal.svg",
     "nut-thin.svg",
+    "nut-flanged.svg",
     "washer-normal.svg",
     "washer-large.svg",
   ]) {
@@ -155,8 +161,18 @@ test("point and drive illustrations declare the correct source semantics", async
   }
   assert.equal(manifest.assets["drive-set-internal_hex.svg"].dataset_revision, "2026-12-04.2");
   assert.equal(manifest.assets["drive-set-slotted.svg"].dataset_revision, "2026-12-04.3");
-  for (const name of ["nut-normal.svg", "nut-thin.svg"]) {
+  for (const name of ["nut-normal.svg", "nut-thin.svg", "nut-flanged.svg"]) {
     assert.equal(manifest.assets[name].scale_group, "nut-forms");
+  }
+  for (const name of ["head-bolt-standard.svg", "head-bolt-flanged.svg"]) {
+    assert.equal(manifest.assets[name].scale_group, "hex-bolt-head-forms");
+    assert.equal(manifest.assets[name].rendering_style, "HLR visible-edge SVG");
+    assert.equal(manifest.assets[name].display_orientation, "head at top; body extending downward");
+    assert.deepEqual(manifest.assets[name].projection_direction, [1.2, -1.4, 1.0]);
+  }
+  for (const name of ["nut-normal.svg", "nut-thin.svg", "nut-flanged.svg"]) {
+    assert.equal(manifest.assets[name].display_orientation, "bearing face at bottom; bore visible from above");
+    assert.deepEqual(manifest.assets[name].projection_direction, [1.15, -1.35, 0.85]);
   }
   for (const name of ["washer-normal.svg", "washer-large.svg"]) {
     assert.equal(manifest.assets[name].scale_group, "washer-forms");
@@ -164,7 +180,7 @@ test("point and drive illustrations declare the correct source semantics", async
   for (const name of ["hex-bolt.png", "socket-cap.png", "countersunk.png", "set-screw.png", "hex-nut.png", "washer.png"]) {
     assert.equal(manifest.assets[name].rendering_style, "VTK shaded raster");
   }
-  assert.equal(Object.keys(manifest.assets).length, 21);
+  assert.equal(Object.keys(manifest.assets).length, 24);
   for (const name of ["nut-normal.svg", "nut-thin.svg", "washer-normal.svg", "washer-large.svg"]) {
     assert.equal(manifest.assets[name].rendering_style, "HLR visible-edge SVG");
   }
@@ -178,4 +194,30 @@ test("desktop layout constrains workspace height and scrolls parameters independ
   assert.match(css, /grid-auto-rows: minmax\(0, 1fr\)/);
   assert.match(css, /config-controls[\s\S]*overflow-y: auto/);
   assert.match(css, /central-summary[\s\S]*min-height: 215px/);
+});
+
+
+test("summary exposes flange form, wrench size and flange diameter", async () => {
+  const app = await read("app.js");
+  assert.match(app, /Head form/);
+  assert.match(app, /Wrench size \(s\)/);
+  assert.match(app, /Flange diameter/);
+  assert.match(app, /head-bolt-flanged\.svg/);
+  assert.match(app, /nut-flanged\.svg/);
+});
+
+
+test("summary uses stable semantic groups and explicit unavailable markers", async () => {
+  const app = await read("app.js");
+  const thread = app.indexOf("Thread and body");
+  const head = app.indexOf("Head, form and drive");
+  const standard = app.indexOf("Standard and dataset");
+  assert.ok(thread >= 0 && head > thread && standard > head);
+  for (const label of ["Nominal diameter", "Nominal length", "Thread pitch", "Thread length", "Thread appearance"]) {
+    assert.ok(app.includes(label), label);
+  }
+  for (const label of ["Wrench size (s)", "Allen key size (SW)", "Head height", "Nut height", "Flange diameter"]) {
+    assert.ok(app.includes(label), label);
+  }
+  assert.match(app, /Unavailable/);
 });

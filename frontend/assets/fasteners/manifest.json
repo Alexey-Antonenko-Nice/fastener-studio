@@ -351,6 +351,52 @@
       "rendering_style": "HLR visible-edge SVG",
       "scale_group": "set-screw-points"
     },
+    "head-bolt-standard.svg": {
+      "kind": "head-form",
+      "source_dataset": "synth-hex-9060",
+      "dataset_revision": "2026-11-27.1",
+      "source_variant": {
+        "head": "hex",
+        "drive": "external_hex"
+      },
+      "nominal_dimensions_mm": {
+        "diameter_mm": 6,
+        "length_mm": 20
+      },
+      "thread_representation": "simplified",
+      "projection_direction": [
+        1.2,
+        -1.4,
+        1.0
+      ],
+      "sectioning": null,
+      "rendering_style": "HLR visible-edge SVG",
+      "scale_group": "hex-bolt-head-forms",
+      "display_orientation": "head at top; body extending downward"
+    },
+    "head-bolt-flanged.svg": {
+      "kind": "head-form",
+      "source_dataset": "synth-flange-hex-9090",
+      "dataset_revision": "2026-12-05.4",
+      "source_variant": {
+        "head": "flanged_hex",
+        "drive": "external_hex"
+      },
+      "nominal_dimensions_mm": {
+        "diameter_mm": 6,
+        "length_mm": 20
+      },
+      "thread_representation": "simplified",
+      "projection_direction": [
+        1.2,
+        -1.4,
+        1.0
+      ],
+      "sectioning": null,
+      "rendering_style": "HLR visible-edge SVG",
+      "scale_group": "hex-bolt-head-forms",
+      "display_orientation": "head at top; body extending downward"
+    },
     "nut-normal.svg": {
       "kind": "form",
       "source_dataset": "synth-nut-9076",
@@ -369,7 +415,8 @@
       ],
       "sectioning": null,
       "rendering_style": "HLR visible-edge SVG",
-      "scale_group": "nut-forms"
+      "scale_group": "nut-forms",
+      "display_orientation": "bearing face at bottom; bore visible from above"
     },
     "nut-thin.svg": {
       "kind": "form",
@@ -389,7 +436,29 @@
       ],
       "sectioning": null,
       "rendering_style": "HLR visible-edge SVG",
-      "scale_group": "nut-forms"
+      "scale_group": "nut-forms",
+      "display_orientation": "bearing face at bottom; bore visible from above"
+    },
+    "nut-flanged.svg": {
+      "kind": "form",
+      "source_dataset": "synth-flange-nut-9094",
+      "dataset_revision": "2026-12-05.1",
+      "source_variant": {
+        "nut_geometry": "flanged"
+      },
+      "nominal_dimensions_mm": {
+        "diameter_mm": 6
+      },
+      "thread_representation": "visual",
+      "projection_direction": [
+        1.15,
+        -1.35,
+        0.85
+      ],
+      "sectioning": null,
+      "rendering_style": "HLR visible-edge SVG",
+      "scale_group": "nut-forms",
+      "display_orientation": "bearing face at bottom; bore visible from above"
     },
     "washer-normal.svg": {
       "kind": "form",

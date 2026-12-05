@@ -104,6 +104,9 @@ def _resolution_payload(resolved, selection) -> dict[str, Any]:
             "dataset_id": resolved.standard.dataset_id,
             "dataset_revision": resolved.standard.dataset_revision,
         },
+        "dimensions": {
+            key: dimension.to_dict() for key, dimension in sorted(resolved.dimensions.items())
+        },
         "nominal": {
             "diameter_mm": format_mm(thread.diameter_um) if thread is not None else None,
             "pitch_mm": format_mm(thread.pitch_um) if thread is not None else None,
@@ -161,6 +164,9 @@ def _generation_payload(result, selection, requested: str) -> dict[str, Any]:
         for key in ("head", "drive", "point", "nut_geometry", "washer_geometry", "form")
         if key in selection_map
     }
+    if "geometry" in selection_map:
+        key = "washer_geometry" if selection_map.get("category") == "washer" else "nut_geometry"
+        classification[key] = selection_map["geometry"]
     return {
         "request_id": g.get("request_id", "-"),
         "status": "cached" if result.hit else "generated",

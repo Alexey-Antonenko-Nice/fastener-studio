@@ -40,8 +40,17 @@ standards and `standard_ambiguous`. It does not return a Cartesian product.
 ### `POST /api/v1/resolve`
 
 Accepts a complete public selection and returns safe resolution metadata:
-selection, classification, standard/edition, nominal dimensions, coverage,
-representations and coordinate conventions. It never invokes CAD.
+selection, classification, standard/edition, nominal dimensions, resolved
+`dimensions` (decimal `value_mm`/`value_deg`, canonical internal units),
+coverage, representations and coordinate conventions. It never invokes CAD.
+
+Development catalogue support includes the accepted synthetic `flanged_hex`
+headed variant and `flanged` nut variant. They resolve through the existing
+selection/standard contracts and generate through the existing worker/cache
+path. They are not production catalogue offerings. Generation responses expose
+the selected classification; nut/washer classification includes the resolved
+`nut_geometry`/`washer_geometry` alias while preserving existing selection
+identifiers.
 
 ### `POST /api/v1/generate`
 

@@ -82,14 +82,14 @@ def _resolve_set(catalogue, point, drive, length="12"):
     )
 
 
-def _resolve_nut(catalogue, nut_geometry):
+def _resolve_nut(catalogue, nut_geometry, standard="9076", pitch="1"):
     return resolve(
         catalogue,
         NutSelection(
             geometry=nut_geometry,
             diameter_um=MM("6"),
-            pitch_um=MM("1"),
-            standard_preference=StandardPreference("SYNTH", "9076"),
+            pitch_um=MM(pitch),
+            standard_preference=StandardPreference("SYNTH", standard),
         ),
     )
 
@@ -379,7 +379,7 @@ def _path_bbox(paths):
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def _write_common_svg(items, path_for, *, projection, size, margin=10, scale_group, source, dataset_revision, variant, dimensions, representation, sectioning="none"):
+def _write_common_svg(items, path_for, *, projection, size, margin=10, scale_group, source, dataset_revision, variant, dimensions, representation, sectioning="none", flip_vertical=True):
     """Write a shared-scale group of HLR line projections.
 
     Each target is centered in the same fixed canvas, but the same physical
@@ -409,7 +409,7 @@ def _write_common_svg(items, path_for, *, projection, size, margin=10, scale_gro
         svg = (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
             f'viewBox="0 0 {width} {height}" preserveAspectRatio="xMidYMid meet">'
-            f'<g transform="translate({width / 2:.3f},{height / 2:.3f}) scale({scale:.6f},{-scale:.6f}) '
+            f'<g transform="translate({width / 2:.3f},{height / 2:.3f}) scale({scale:.6f},{(-scale if flip_vertical else scale):.6f}) '
             f'translate({-cx:.6f},{-cy:.6f})">{body}</g></svg>'
         )
         path_for(item).write_text(svg, encoding="utf-8")
@@ -447,6 +447,30 @@ def main() -> int:
             GeometryOptions(thread_representation=representation),
             GenerationPolicy.DEVELOPMENT,
         ).solid
+
+    # Two bolt head forms: standard and flanged, same M6 x 20 simplified thread.
+    bolt_forms = (
+        (HeadGeometry.HEX, "head-bolt-standard.svg", "9060"),
+        (HeadGeometry.FLANGED_HEX, "head-bolt-flanged.svg", "9090"),
+    )
+    bolt_form_resolved = [
+        _resolve_headed(catalogue, standard, head, DriveType.EXTERNAL_HEX)
+        for head, _, standard in bolt_forms
+    ]
+    bolt_form_solids = [solid_for(r, ThreadRepresentation.SIMPLIFIED) for r in bolt_form_resolved]
+    _write_common_svg(
+        list(zip(bolt_forms, bolt_form_solids)),
+        lambda item: OUT / item[0][1],
+        projection=(1.2, -1.4, 1.0),
+        size=(300, 240),
+        scale_group="hex-bolt-head-forms",
+        source="SYNTH 9060/9090",
+        dataset_revision=bolt_form_resolved[0].standard.dataset_revision,
+        variant="standard/flanged external hex",
+        dimensions={"diameter_mm": 6, "length_mm": 20},
+        representation="simplified",
+        flip_vertical=False,
+    )
 
     # Five countersunk drives: common top-view frame and physical scale.
     counter_drives = (
@@ -520,8 +544,12 @@ def main() -> int:
     )
 
     # Nut forms: shared isometric frame; thin nut remains visibly shorter.
-    nut_forms = ((NutGeometry.HEX, "nut-normal.svg"), (NutGeometry.THIN_HEX, "nut-thin.svg"))
-    nut_resolved = [_resolve_nut(catalogue, form) for form, _ in nut_forms]
+    nut_forms = (
+        (NutGeometry.HEX, "nut-normal.svg", "9076", "1"),
+        (NutGeometry.THIN_HEX, "nut-thin.svg", "9076", "1"),
+        (NutGeometry.FLANGED, "nut-flanged.svg", "9094", "1"),
+    )
+    nut_resolved = [_resolve_nut(catalogue, form, standard, pitch) for form, _, standard, pitch in nut_forms]
     nut_solids = [solid_for(r, ThreadRepresentation.VISUAL) for r in nut_resolved]
     _write_common_svg(
         list(zip(nut_forms, nut_solids)),
@@ -529,11 +557,12 @@ def main() -> int:
         projection=(1.15, -1.35, 0.85),
         size=(280, 240),
         scale_group="nut-forms",
-        source="SYNTH 9076",
+        source="SYNTH 9076/9094",
         dataset_revision=nut_resolved[0].standard.dataset_revision,
-        variant="normal/thin hex nut",
+        variant="normal/thin/flanged hex nut",
         dimensions={"diameter_mm": 6},
         representation="visual",
+        flip_vertical=False,
     )
 
     # Washer forms: shared scale; normal washer is not enlarged to fill.
@@ -613,13 +642,23 @@ def main() -> int:
             {"diameter_mm": 6, "length_mm": 12}, "visual", (-1, 0, 0),
             "thin axial slice through model axis", "set-screw-points", "HLR visible-edge SVG",
         )
-    for index, (form, filename) in enumerate(nut_forms):
+    for index, (head, filename, standard) in enumerate(bolt_forms):
+        resolved = bolt_form_resolved[index]
+        assets[filename] = asset_entry(
+            "head-form", resolved.standard.dataset_id, resolved.standard.dataset_revision,
+            {"head": head.value, "drive": "external_hex"},
+            {"diameter_mm": 6, "length_mm": 20}, "simplified",
+            (1.2, -1.4, 1.0), None, "hex-bolt-head-forms", "HLR visible-edge SVG",
+        )
+        assets[filename]["display_orientation"] = "head at top; body extending downward"
+    for index, (form, filename, standard, pitch) in enumerate(nut_forms):
         resolved = nut_resolved[index]
         assets[filename] = asset_entry(
             "form", resolved.standard.dataset_id, resolved.standard.dataset_revision,
             {"nut_geometry": form.value}, {"diameter_mm": 6}, "visual",
             (1.15, -1.35, 0.85), None, "nut-forms", "HLR visible-edge SVG",
         )
+        assets[filename]["display_orientation"] = "bearing face at bottom; bore visible from above"
     for index, (form, filename) in enumerate(washer_forms):
         resolved = washer_resolved[index]
         assets[filename] = asset_entry(

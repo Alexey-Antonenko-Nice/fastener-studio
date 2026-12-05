@@ -8,8 +8,11 @@ import {
   beginOptionsRequest,
   canDownload,
   createInitialState,
+  headFormLabel,
   headLabel,
   isHeaded,
+  mockDimensions,
+  nutFormLabel,
   parseThreadLengthValue,
   selectFamily,
   selectionDescription,
@@ -38,7 +41,7 @@ const POINT_LABELS = {
   dog: "Dog point",
 };
 
-const NUT_LABELS = { hex: "Standard hex", thin_hex: "Thin hex" };
+const NUT_LABELS = { hex: "Normal", thin_hex: "Thin", flanged: "Flanged" };
 const WASHER_LABELS = { flat: "Standard flat", large_flat: "Large series flat" };
 const REPRESENTATION_LABELS = {
   simplified: "Simplified",
@@ -244,8 +247,29 @@ function renderControls() {
   const controls = visibleControls(state.familyId);
   const s = state.selections;
 
-  if (isHeaded(state.familyId)) {
+  if (isHeaded(state.familyId) && !controls.includes("headForm")) {
     container.append(makeStatic("Head geometry", headLabel(state.familyId), "Family form selected in the left panel."));
+  }
+
+  if (controls.includes("headForm")) {
+    container.append(makeGraphicChoice(
+      "Head form",
+      "head-form",
+      state.availableOptions.headForms.map((value) => ({
+        value,
+        label: headFormLabel(value),
+        image: value === "flanged_hex"
+          ? "assets/fasteners/head-bolt-flanged.svg"
+          : "assets/fasteners/head-bolt-standard.svg",
+      })),
+      s.headForm,
+      (value) => {
+        state = updateSelection(state, { headForm: value });
+        render();
+      },
+      "Standard and flanged forms share the same nominal thread and drive; flange dimensions are illustrative mock values.",
+      2,
+    ));
   }
 
   if (controls.includes("point")) {
@@ -273,7 +297,11 @@ function renderControls() {
       state.availableOptions.nutForms.map((value) => ({
         value,
         label: optionLabel("nutForm", value),
-        image: value === "thin_hex" ? "assets/fasteners/nut-thin.svg" : "assets/fasteners/nut-normal.svg",
+        image: value === "thin_hex"
+          ? "assets/fasteners/nut-thin.svg"
+          : value === "flanged"
+            ? "assets/fasteners/nut-flanged.svg"
+            : "assets/fasteners/nut-normal.svg",
       })),
       s.nutForm,
       (value) => {
@@ -383,43 +411,96 @@ function renderControls() {
   container.append(makeStatic("Standard identity", state.selections.standard ?? "Resolved from shape", "The authoritative standard and edition will be resolved by API v1 in a later integration step."));
 }
 
-function summaryRows() {
-  const family = FAMILY_BY_ID[state.familyId];
+function summaryGroups() {
   const s = state.selections;
-  const rows = [["Family", family.label]];
-  if (isHeaded(state.familyId)) rows.push(["Head", headLabel(state.familyId)]);
-  if (s.drive) rows.push(["Drive", optionLabel("drive", s.drive)]);
-  if (s.point) rows.push(["Point", optionLabel("point", s.point)]);
-  if (s.nutForm) rows.push(["Nut form", optionLabel("nutForm", s.nutForm)]);
-  if (s.washerForm) rows.push(["Washer form", optionLabel("washerForm", s.washerForm)]);
-  if (s.diameterMm) rows.push(["Diameter", `M${s.diameterMm}`]);
-  if (s.lengthMm) rows.push(["Length", `${s.lengthMm} mm`]);
-  if (s.pitchMm) rows.push(["Pitch", `${s.pitchMm} mm`]);
-  if (state.familyId === "set-screw") rows.push(["Thread length", "Full length (fixed)"]);
-  else if (s.threadLength) rows.push(["Thread length", s.threadLength.mode === "full" ? "Full length" : `${s.threadLength.mm} mm`]);
-  if (state.familyId !== "washer") rows.push(["Appearance", REPRESENTATION_LABELS[s.appearance] ?? s.appearance]);
-  rows.push(["Standard", "Resolved in M1.6.3"]);
-  return rows;
+  const dimensions = mockDimensions(state);
+  const externalHex = state.familyId === "hex-bolt" || state.familyId === "hex-nut";
+  const internalHex = s.drive === "internal_hex";
+  const thread = [];
+  const form = [];
+  const standard = [];
+
+  // Thread and body, in a stable order for every family where it applies.
+  if (s.diameterMm) thread.push(["Nominal diameter", `M${s.diameterMm}`]);
+  if (s.lengthMm) thread.push(["Nominal length", `${s.lengthMm} mm`]);
+  if (s.pitchMm) thread.push(["Thread pitch", `${s.pitchMm} mm`]);
+  if (state.familyId === "set-screw") {
+    thread.push(["Thread length", "Full length (fixed)"]);
+  } else if (s.threadLength) {
+    thread.push(["Thread length", s.threadLength.mode === "full" ? "Full length" : `${s.threadLength.mm} mm`]);
+  }
+  if (dimensions?.thickness) thread.push(["Washer thickness", `${dimensions.thickness} mm`]);
+  if (state.familyId !== "washer") {
+    thread.push(["Thread appearance", REPRESENTATION_LABELS[s.appearance] ?? s.appearance]);
+  }
+
+  // Head, form and drive, including the tool size explicitly resolved for the
+  // selected manufacturing form.
+  if (s.headForm) form.push(["Head form", headFormLabel(s.headForm)]);
+  else if (isHeaded(state.familyId)) form.push(["Head form", headLabel(state.familyId)]);
+  if (s.nutForm) form.push(["Nut form", nutFormLabel(s.nutForm)]);
+  if (s.washerForm) form.push(["Washer form", optionLabel("washerForm", s.washerForm)]);
+  if (s.drive) form.push(["Drive", optionLabel("drive", s.drive)]);
+  if (s.point) form.push(["Point", optionLabel("point", s.point)]);
+
+  if (externalHex) {
+    form.push(["Wrench size (s)", dimensions?.s != null ? `${dimensions.s} mm` : "Unavailable"]);
+  }
+  if (internalHex) {
+    form.push(["Allen key size (SW)", dimensions?.recess != null ? `${dimensions.recess} mm` : "Unavailable"]);
+  }
+  if (s.headForm || isHeaded(state.familyId)) {
+    form.push(["Head height", dimensions?.k != null ? `${dimensions.k} mm` : "Unavailable"]);
+  }
+  if (s.nutForm) {
+    form.push(["Nut height", dimensions?.m != null ? `${dimensions.m} mm` : "Unavailable"]);
+  }
+  if (s.headForm === "flanged_hex" || s.nutForm === "flanged") {
+    form.push(["Flange diameter", dimensions?.flangeDiameter != null ? `${dimensions.flangeDiameter} mm` : "Unavailable"]);
+  }
+
+  // Standard and dataset identity are deliberately last; the summary badge
+  // still states that these values are illustrative mock data.
+  standard.push(["Standard", dimensions?.dataset ?? "Unavailable (mock)"]);
+  standard.push(["Resolution status", "Illustrative mock"]);
+
+  const groups = [
+    { title: "Thread and body", rows: thread },
+    { title: "Head, form and drive", rows: form },
+    { title: "Standard and dataset", rows: standard },
+  ];
+  return groups.filter((group) => group.rows.length > 0);
 }
 
+
 function renderSummary() {
-  const rows = summaryRows();
+  const groups = summaryGroups();
   const list = byId("summary-list");
   list.replaceChildren();
-  for (const [label, value] of rows) {
-    const row = document.createElement("div");
-    row.className = "summary-row";
-    const term = document.createElement("dt");
-    term.textContent = label;
-    const description = document.createElement("dd");
-    description.textContent = value;
-    row.append(term, description);
-    list.append(row);
+  for (const group of groups) {
+    const section = document.createElement("div");
+    section.className = "summary-section";
+    const heading = document.createElement("h4");
+    heading.textContent = group.title;
+    const rows = document.createElement("div");
+    rows.className = "summary-section-rows";
+    for (const [label, value] of group.rows) {
+      const row = document.createElement("div");
+      row.className = "summary-row";
+      const term = document.createElement("dt");
+      term.textContent = label;
+      const description = document.createElement("dd");
+      description.textContent = value;
+      row.append(term, description);
+      rows.append(row);
+    }
+    section.append(heading, rows);
+    list.append(section);
   }
   byId("family-context").textContent = `${FAMILY_BY_ID[state.familyId].label} · ${FAMILY_BY_ID[state.familyId].category.replaceAll("_", " ")}`;
   byId("summary-state").textContent = "Illustrative";
   byId("summary-state").title = "Illustrative frontend data; not a resolved or production catalogue offering.";
-  byId("summary-note").textContent = "Illustrative frontend selection. Not a production offering; standard identity, dimensions and downloads are placeholders until API integration.";
+  byId("summary-note").textContent = "Illustrative frontend selection. Not a production offering. Tool sizes follow synthetic fixture records: M10 is 16 mm and M12 is 18 mm (ISO-like), not traditional DIN 17/19 mm. Standard identity, dimensions and downloads are placeholders until API integration.";
   byId("placeholder-copy").textContent = `${selectionDescription(state)} — schematic placeholder, not generated CAD.`;
 }
 

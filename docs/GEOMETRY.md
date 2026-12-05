@@ -429,8 +429,7 @@ Experimental serrated flange geometry is recorded separately in
 The accepted research convention is additive protruding teeth: nominal bearing plane
 Z=0, material roots at Z=0, crests at Z=-h, with a smooth inner annular mating surface
 preserved. Subtractive recessed teeth were rejected. No serrated geometry, schema,
-dispatch or application code is implemented. Smooth-flange integration is next;
-serrated production integration is deferred.
+dispatch or application code is implemented. Smooth-flange bolts/nuts are integrated in the development catalogue, unified generator, worker/API and mock configurator; serrated production integration remains deferred.
 
 ## Countersunk screws (synthetic)
 

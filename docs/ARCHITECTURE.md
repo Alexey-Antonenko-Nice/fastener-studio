@@ -120,6 +120,17 @@ resolved definition domain/resolved.py         typed values + provenance + eligi
 No HTTP endpoint exposes resolution yet. When one is added, it must call the resolver and must not
 read datasets directly.
 
+## Serrated flange research closure (M1.4.10.3.x)
+
+Serrated flange geometry was investigated outside the application code. Additive
+protruding teeth preserve the nominal planar bearing reference at Z=0 and are
+technically feasible; subtractive teeth were rejected because they recess into the
+bearing plane. No serration schema, dispatch, generator, cache, API or frontend
+integration exists. The complete engineering record is
+[`docs/research/SERRATED_FLANGE_FEASIBILITY.md`](research/SERRATED_FLANGE_FEASIBILITY.md).
+Smooth-flange integration (M1.4.10.4) proceeds; serrated flange production
+integration is deferred.
+
 ## Geometry (M1.4.2)
 
 **Implemented:** one independent, generic generator for external-hexagonal headed fasteners,

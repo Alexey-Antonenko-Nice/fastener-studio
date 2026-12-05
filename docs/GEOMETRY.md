@@ -422,6 +422,16 @@ communicating cavity. Visual grooves now start immediately below the drive-end c
 socket region wherever positive wall material remains; socket depth alone is not
 an exclusion. Grooves stop before the point transition. All models are synthetic; no ISO/DIN conformity or locking claim.
 
+## Serrated flange research (closed, deferred)
+
+Experimental serrated flange geometry is recorded separately in
+[`docs/research/SERRATED_FLANGE_FEASIBILITY.md`](research/SERRATED_FLANGE_FEASIBILITY.md).
+The accepted research convention is additive protruding teeth: nominal bearing plane
+Z=0, material roots at Z=0, crests at Z=-h, with a smooth inner annular mating surface
+preserved. Subtractive recessed teeth were rejected. No serrated geometry, schema,
+dispatch or application code is implemented. Smooth-flange integration is next;
+serrated production integration is deferred.
+
 ## Countersunk screws (synthetic)
 
 `geometry/countersunk_head.py` builds flat countersunk screws with slotted,

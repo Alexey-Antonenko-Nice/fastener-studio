@@ -127,6 +127,8 @@ datasets; no dimensional tables are implemented yet.
 A user can generate a supported part without entering a standard number. All options are data-driven; resolved designation, preview and STEP correspond to the same dimensions. Unsupported combinations are rejected. Exported geometry is valid and independently importable. The site requires no account for basic configuration/download (proposed).
 
 
+Serrated flange geometry is technically feasible as additive protruding teeth, but production integration is deferred; smooth-flange bolt and nut integration proceeds. The accepted research record is [`docs/research/SERRATED_FLANGE_FEASIBILITY.md`](research/SERRATED_FLANGE_FEASIBILITY.md).
+
 Approved future button-head milestones: M1.4.11.1 standard hexagon socket button head screws (ISO 7380-1 context), M1.4.11.2 flanged hexagon socket button head screws (ISO 7380-2 context), and M1.4.11.3 button head catalogue/API/graphical-selector integration. The intended future interface groups cylindrical, button and flanged button heads within the existing hex socket screw family. These are not implemented yet.
 
 Smooth-flange hexagonal bolts and smooth-flange hexagonal nuts are implemented as synthetic geometry variants with explicit conical upper flange angles, revised synthetic head heights, corrected M8 flange-nut chamfers and M8 bolt coverage; public API and frontend exposure remain deferred.

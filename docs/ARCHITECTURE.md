@@ -131,6 +131,21 @@ integration exists. The complete engineering record is
 Smooth-flange integration (M1.4.10.4) proceeds; serrated flange production
 integration is deferred.
 
+## Rounded button-head geometry (M1.4.11.1)
+
+`geometry/button_head.py` adds an internal synthetic `button`/`internal_hex`
+generator. It reuses the accepted external-body and socket construction
+conventions and adds a short full-diameter rim, one exact elliptical `REVOLUTION` crown and an
+explicit compact flat top plateau. The earlier segmented polyline crown was
+replaced after manual inspection; the corrected B-rep has 16 faces / 33 edges
+for M6 versus 63 / 127 before. Unified dispatch registers the head; the synthetic fixture is
+intentionally absent from the public catalogue/API support maps, so catalogue/API
+exposure remains deferred to M1.4.11.3. Existing cylindrical socket-head, flange,
+thread and cache compatibility are unchanged. No global generator/export compatibility revision was incremented; the button fixture
+has an independent dataset identity, and revision `2026-12-05.6` plus changed
+resolved profile dimensions naturally invalidate prior development button cache
+entries. Public button cache access does not exist.
+
 ## Geometry (M1.4.2)
 
 **Implemented:** one independent, generic generator for external-hexagonal headed fasteners,
@@ -304,7 +319,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-834 tests: 437 infrastructure and 397 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
+843 tests: 437 infrastructure and 406 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

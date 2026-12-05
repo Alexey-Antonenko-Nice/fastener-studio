@@ -27,6 +27,7 @@ from .hex_nut import build_hex_nut
 from .options import GeometryOptions
 from .set_screw import build_set_screw
 from .socket_head import build_socket_head_fastener
+from .button_head import build_button_head_fastener
 from .washer import build_plain_washer
 from .validation import (
     validate_countersunk_geometry,
@@ -34,6 +35,7 @@ from .validation import (
     validate_hex_nut_geometry,
     validate_set_screw_geometry,
     validate_socket_head_geometry,
+    validate_button_head_geometry,
     validate_washer_geometry,
 )
 
@@ -138,6 +140,7 @@ _FAMILY_BUILDERS = {
     ("headed_fastener", HeadGeometry.HEX.value): ("hex_head", build_hex_head_fastener, validate_hex_head_geometry),
     ("headed_fastener", HeadGeometry.FLANGED_HEX.value): ("flanged_hex", build_hex_head_fastener, validate_hex_head_geometry),
     ("headed_fastener", HeadGeometry.CYLINDRICAL.value): ("socket_head", build_socket_head_fastener, validate_socket_head_geometry),
+    ("headed_fastener", HeadGeometry.BUTTON.value): ("button_head", build_button_head_fastener, validate_button_head_geometry),
     ("headed_fastener", HeadGeometry.COUNTERSUNK.value): ("countersunk", build_countersunk_fastener, validate_countersunk_geometry),
     ("washer", None): ("washer", build_plain_washer, validate_washer_geometry),
     ("nut", None): ("hex_nut", build_hex_nut, validate_hex_nut_geometry),

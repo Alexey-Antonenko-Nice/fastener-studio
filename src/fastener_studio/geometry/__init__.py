@@ -37,6 +37,7 @@ from .hex_head import (
 )
 from .options import GeometryOptions, ThreadRepresentation
 from .socket_head import SocketHeadGeometry, build_socket_head_fastener
+from .button_head import ButtonHeadGeometry, build_button_head_fastener
 from .washer import WasherGeometry, build_plain_washer
 from .visual_thread import (
     MAX_VISUAL_GROOVES,
@@ -81,6 +82,8 @@ __all__ = [
     "build_set_screw",
     "build_plain_washer",
     "build_socket_head_fastener",
+    "ButtonHeadGeometry",
+    "build_button_head_fastener",
     "evaluate_diagnostic",
     "expected_measurements",
     "plan_visual_grooves",

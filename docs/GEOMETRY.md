@@ -422,6 +422,53 @@ communicating cavity. Visual grooves now start immediately below the drive-end c
 socket region wherever positive wall material remains; socket depth alone is not
 an exclusion. Grooves stop before the point transition. All models are synthetic; no ISO/DIN conformity or locking claim.
 
+## Rounded button-head socket screws (synthetic, M1.4.11.1)
+
+`geometry/button_head.py` implements a synthetic rounded button-head fastener
+for `head=button`, `drive=internal_hex`. The lower body and external thread reuse
+`geometry.external_body`; the socket and entrance geometry reuse the validated
+cylindrical socket-head conventions.
+
+The rotationally symmetric head profile is:
+
+1. a short full-diameter cylindrical rim from `Z=0` to `Z=button_rim_height`;
+2. one **exact quarter-ellipse arc** crown tangent to the rim vertically and to
+   the plateau horizontally;
+3. a compact flat top plateau of `head_top_plateau_diameter` at
+   `Z=head_height`.
+
+The crown is constructed with an OCP exact elliptical edge
+(`Edge.makeEllipse`) and revolved as one continuous `REVOLUTION` face. It is not
+a polyline, a sequence of conical faces, or a hemisphere. The complete corrected
+M6 B-rep has one crown face, 16 faces and 33 edges; the earlier 48-station
+sampled profile had 50 cone faces, 63 faces and 127 edges. The plateau is only as
+large as the socket entrance plus a positive material margin.
+
+The internal regular-hexagonal socket starts at the plateau and has a planar
+bottom. Its optional entrance cone terminates inside the inscribed socket radius,
+preventing a circular shoulder. The socket must fit inside the plateau, leave
+positive material below the bottom and retain positive crown/socket wall.
+
+Coordinate convention is unchanged: axis Z, bearing plane Z=0, head positive Z,
+body negative Z, nominal length excludes the head. The synthetic fixture is
+`synth-button-9095`, revision `2026-12-05.6` (development-only, production-ineligible). It is intentionally
+not registered in the public catalogue/API support maps; public integration is
+deferred to M1.4.11.3.
+
+Standard-family context: ISO 7380-1 covers hexagon socket button head screws
+without a collar. ISO 7380-2 covers button head screws **with a collar**, product
+grade A, with reduced loadability due to the head design; ISO 7380-2:2022 is the
+current ISO edition, while older national adoptions/editions exist. The two parts
+are distinct and are not assumed dimensionally equivalent. The standard family
+uses a bearing-face length reference, a maximum head diameter and overall head
+height, an internal hexagon socket width/depth, and M3–M16 thread context. These
+are qualitative family facts only; no ISO table or drawing is reproduced and all
+fixture dimensions are synthetic. Relevant public references include
+[ISO 7380-2](https://www.iso.org/ru/standard/78700.html) and the
+[ISO 7380 supplier summary](https://www.norelem.hu/en/Product-overview/Flexible-standard-component-system/07000/Nuts-screws-washers-securing-elements/Button-head-screws-EN-ISO-7380/Hexagon-socket-button-head-screws-EN-ISO-7380-1-Form-A/p/agid.18464).
+Secondary supplier pages were used only for family context and are not treated
+as normative dimensional sources.
+
 ## Serrated flange research (closed, deferred)
 
 Experimental serrated flange geometry is recorded separately in

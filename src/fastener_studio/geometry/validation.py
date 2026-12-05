@@ -552,6 +552,145 @@ def inner_section_extents(
     return None
 
 
+def validate_button_head_geometry(
+    geometry: Any, resolved: ResolvedFastener
+) -> dict[str, Any]:
+    """Validate the actual rounded button-head B-rep."""
+
+    metadata = geometry.metadata
+    solid = geometry.solid
+    measured = measure_shape(solid)
+    problems: list[str] = validate_external_body(solid, metadata)
+
+    def check(name: str, actual: float, expected: float, tolerance: float) -> None:
+        if abs(actual - expected) > tolerance:
+            problems.append(
+                f"{name}: measured {actual:.9g} mm, expected {expected:.9g} mm "
+                f"(tolerance {tolerance:g} mm)"
+            )
+
+    length_mm = metadata["length_mm"]
+    head_height_mm = metadata["head_height_mm"]
+    head_diameter_mm = metadata["head_diameter_mm"]
+    rim_height_mm = metadata["button_rim_height_mm"]
+    plateau_diameter_mm = metadata["head_top_plateau_diameter_mm"]
+    socket_waf = metadata["socket_width_across_flats_mm"]
+    socket_corner = metadata["socket_width_across_corners_mm"]
+    socket_depth = metadata["socket_depth_mm"]
+    socket_bottom = metadata["socket_bottom_z_mm"]
+    entrance_diameter = metadata.get("socket_entrance_chamfer_diameter_mm")
+    entrance_depth = metadata.get("socket_entrance_chamfer_depth_mm")
+    head_radius = head_diameter_mm / 2.0
+    plateau_radius = plateau_diameter_mm / 2.0
+
+    check("z_max_head", measured["bbox_mm"]["zmax"], head_height_mm, BOUNDING_TOLERANCE_MM)
+    check(
+        "overall_length",
+        measured["bbox_mm"]["zmax"] - measured["bbox_mm"]["zmin"],
+        length_mm + head_height_mm,
+        BOUNDING_TOLERANCE_MM,
+    )
+    check("head_diameter_x", measured["size_mm"][0], head_diameter_mm, BOUNDING_TOLERANCE_MM)
+    check("head_diameter_y", measured["size_mm"][1], head_diameter_mm, BOUNDING_TOLERANCE_MM)
+    check("no_x_translation", (measured["bbox_mm"]["xmin"] + measured["bbox_mm"]["xmax"]) / 2.0, 0.0, BOUNDING_TOLERANCE_MM)
+    check("no_y_translation", (measured["bbox_mm"]["ymin"] + measured["bbox_mm"]["ymax"]) / 2.0, 0.0, BOUNDING_TOLERANCE_MM)
+
+    # Short cylindrical rim: full diameter remains near the bearing face.
+    rim_sample = slice_extents(solid, rim_height_mm / 2.0)
+    if rim_sample is None:
+        problems.append("no material at the button-head rim sample")
+    else:
+        check("button_rim_diameter", rim_sample["xlen"], head_diameter_mm, SLICE_TOLERANCE_MM)
+        check("button_rim_diameter_y", rim_sample["ylen"], head_diameter_mm, SLICE_TOLERANCE_MM)
+
+    # Analytical crown sample, independent of the construction point list.
+    t = 0.5
+    crown_z = rim_height_mm + (head_height_mm - rim_height_mm) * t
+    crown_sample = slice_extents(solid, crown_z)
+    expected_crown_diameter = 2.0 * (
+        plateau_radius
+        + (head_radius - plateau_radius) * math.sqrt(max(0.0, 1.0 - t * t))
+    )
+    if crown_sample is None:
+        problems.append("no material at the button crown sample")
+    else:
+        check("button_crown_diameter", crown_sample["xlen"], expected_crown_diameter, SLICE_TOLERANCE_MM)
+        check("button_crown_diameter_y", crown_sample["ylen"], expected_crown_diameter, SLICE_TOLERANCE_MM)
+
+    # Flat top plateau surrounds the socket opening. Measure the actual planar
+    # top face envelope; a thin slice would include the adjacent crown slope.
+    top_faces = [
+        face
+        for face in solid.Faces()
+        if face.geomType() == "PLANE"
+        and abs(face.BoundingBox().zmin - head_height_mm) <= 1e-6
+        and abs(face.BoundingBox().zmax - head_height_mm) <= 1e-6
+    ]
+    if not top_faces:
+        problems.append("no planar top plateau face")
+    else:
+        top_box = max((face.BoundingBox() for face in top_faces), key=lambda box: box.xlen)
+        check("head_top_plateau_diameter", top_box.xlen, plateau_diameter_mm, 1e-6)
+        check("head_top_plateau_diameter_y", top_box.ylen, plateau_diameter_mm, 1e-6)
+
+    inner = inner_section_extents(solid, socket_bottom + socket_depth / 2.0)
+    if inner is None:
+        problems.append("no internal socket cavity at mid-depth")
+    else:
+        check("socket_width_across_flats", inner["xlen"], socket_waf, SLICE_TOLERANCE_MM)
+        check("socket_width_across_corners", inner["ylen"], socket_corner, SLICE_TOLERANCE_MM)
+        check("socket_orientation_x_center", (inner["xmin"] + inner["xmax"]) / 2.0, 0.0, SLICE_TOLERANCE_MM)
+        check("socket_orientation_y_center", (inner["ymin"] + inner["ymax"]) / 2.0, 0.0, SLICE_TOLERANCE_MM)
+        if inner["ylen"] <= inner["xlen"]:
+            problems.append("socket section is not oriented with its across-corners extent on Y")
+    if inner_section_extents(solid, socket_bottom + 0.05) is None:
+        problems.append("socket cavity is missing above its nominal bottom")
+    if inner_section_extents(solid, socket_bottom - 0.05) is not None:
+        problems.append("socket cavity continues below the nominal flat bottom")
+    if socket_bottom <= 0:
+        problems.append("socket bottom is not above the bearing plane")
+    if socket_corner / 2.0 >= plateau_radius:
+        problems.append("socket corners reach or exceed the top plateau radius")
+    if metadata.get("minimum_remaining_wall_mm", 0.0) <= MIN_WALL_EPSILON_MM:
+        problems.append("minimum remaining socket/crown wall is not positive")
+
+    # Analytical tangency: the crown normal is radial at the rim and axial at
+    # the plateau, matching the adjacent cylinder and top plane.
+    crown_faces = [face for face in solid.Faces() if face.geomType() == "REVOLUTION"]
+    if len(crown_faces) != 1:
+        problems.append(f"expected one continuous crown face, got {len(crown_faces)}")
+    else:
+        crown = crown_faces[0]
+        rim_normal = crown.normalAt(cq.Vector(head_radius, 0.0, rim_height_mm))
+        plateau_normal = crown.normalAt(cq.Vector(plateau_radius, 0.0, head_height_mm))
+        if rim_normal.x < 1.0 - 1e-6 or abs(rim_normal.z) > 1e-6:
+            problems.append("crown is not tangent to the cylindrical rim")
+        if plateau_normal.z < 1.0 - 1e-6 or abs(plateau_normal.x) > 1e-6:
+            problems.append("crown is not tangent to the flat plateau")
+
+    if entrance_diameter is not None and entrance_depth is not None:
+        top_inner = inner_section_extents(solid, head_height_mm - 0.001)
+        if top_inner is None:
+            problems.append("no socket cavity at the entrance opening")
+        else:
+            check("socket_entrance_opening", top_inner["xlen"], entrance_diameter, 0.02)
+        entrance_base = inner_section_extents(solid, head_height_mm - entrance_depth - 0.01)
+        if entrance_base is None:
+            problems.append("no socket cavity below the entrance chamfer")
+        else:
+            check("socket_entrance_termination", entrance_base["xlen"], socket_waf, SLICE_TOLERANCE_MM)
+        if entrance_diameter >= plateau_diameter_mm:
+            problems.append("socket entrance reaches or exceeds the top plateau diameter")
+
+    return {
+        "ok": not problems,
+        "problems": problems,
+        "measured": measured,
+        "metadata": dict(metadata),
+        "tolerances": {"bounding_mm": BOUNDING_TOLERANCE_MM, "slice_mm": SLICE_TOLERANCE_MM},
+    }
+
+
 def validate_socket_head_geometry(
     geometry: Any, resolved: ResolvedFastener
 ) -> dict[str, Any]:

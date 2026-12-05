@@ -8,7 +8,8 @@ this document explains the format and the modelling policy behind it.
 
 Schema 1.7 is an additive extension of the accepted 1.2–1.6 schemas. It adds explicit
 set-screw geometry fields and the `flanged_hex` headed-fastener interpretation of
-`flange_diameter` and `flange_thickness`. Schema 1.4 added optional hexagonal-nut
+`flange_diameter` and `flange_thickness`. Schema 1.7 also accepts the additive
+rounded button-head profile keys documented below. Schema 1.4 added optional hexagonal-nut
 external chamfers and circular bore entrance chamfers using explicit radial/axial
 extents and opening diameters. All earlier accepted schemas remain loadable.
 Versions 1.0 and 1.1 were never used for production data and are **not accepted**
@@ -253,6 +254,28 @@ generator's responsibility.
 socket across-corners diameter is `2 * drive_recess_across_flats / sqrt(3)` and is
 **not** a substitute for the across-flats width. The socket bottom is planar in
 this synthetic generator.
+
+### Rounded button-head dimensions (additive, schema 1.7)
+
+The rounded button-head variant reuses `head_diameter`, `head_height`,
+`drive_recess_across_flats`, `drive_recess_depth`, the optional socket entrance
+pair and the common external-body/end-chamfer fields. Two additive profile
+inputs are added:
+
+| Key | Unit | Meaning | Constraint |
+|---|---|---|---|
+| `button_rim_height` | mm | axial height of the short full-diameter outer rim, measured from the bearing plane | positive and smaller than `head_height` |
+| `head_top_plateau_diameter` | mm | diameter of the explicit flat top plateau surrounding the socket opening | smaller than `head_diameter`; larger than the socket across-corners diameter and the socket entrance diameter |
+
+The crown between the rim and the plateau is one continuous exact quarter-ellipse
+with semi-axes `(head_diameter - head_top_plateau_diameter) / 2` and
+`(head_height - button_rim_height)`. It is tangent to the vertical rim at its
+lower edge and to the flat plateau at its upper edge. No crown radius or
+implicit hemisphere is assumed.
+
+These keys are additive: existing schema 1.2–1.7 datasets and cylindrical
+socket-head records are unchanged. Public catalogue/API exposure remains
+deferred; the button classification is internal-only in this milestone.
 
 ### Set-screw dimensions (schema 1.7)
 

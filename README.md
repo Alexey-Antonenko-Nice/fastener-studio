@@ -48,6 +48,10 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.10.4.1 - unified fastener summary and dimensional consistency: implemented (mock frontend).** Wrench sizes for external hex forms and Allen key sizes for internal hex drives now come from explicit fixture-derived mock records; summary groups are consistent across families. M10/M12 remain the synthetic ISO-like 16/18 mm series, not traditional DIN 17/19 mm.
 
+**M1.4.11.1.1 - continuous rounded button-head profile: implemented (synthetic internal geometry).** Replaced the 48-station polyline crown with one exact revolved elliptical `REVOLUTION` surface, reduced the rim/plateau proportions, and preserved the socket and accepted dimensions. The synthetic fixture revision is now `2026-12-05.6`; public integration remains deferred.
+
+**M1.4.11.1 - standard hexagon socket button head screw geometry: implemented (synthetic internal geometry).** Adds an analytical rounded button head with a short full-diameter rim, quarter-ellipse crown, flat top plateau and internal hex socket. The synthetic `synth-button-9095` dataset is development-only and is not yet exposed through the public catalogue, API or frontend; M1.4.11.2 is next.
+
 **M1.4.10.4 - smooth-flange fastener integration: implemented (synthetic development availability).** Hexagonal bolts now select Standard or Flanged heads; hexagonal nuts select Standard, Thin or Flanged forms. The existing mock configurator, catalogue/API resolution, real CAD worker and STEP artifact/cache path support the accepted smooth-flange variants. Production remains unavailable; live frontend/API integration is still deferred. M1.4.11.1 is next.
 
 **M1.4.10.3 / M1.4.10.3.1 / M1.4.10.3.2 — serrated flange research: closed; production integration deferred.** Additive protruding serrations are technically feasible and preserve a selectable smooth bearing plane at Z=0; subtractive serrations were rejected for the intended representation. No experimental geometry was integrated. See [Serrated flange feasibility](docs/research/SERRATED_FLANGE_FEASIBILITY.md). M1.4.10.4 — smooth-flange fastener integration — is next.

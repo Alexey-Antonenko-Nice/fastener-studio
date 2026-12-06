@@ -1,4 +1,4 @@
-# Fastener Studio frontend (M1.6.3.2.2)
+# Fastener Studio frontend (M1.6.3.3.3)
 
 The frontend is a dependency-free set of native ES modules served directly by
 Flask. The six-family workspace presents the `socket-cap` internal family as
@@ -26,7 +26,7 @@ startup with an empty production catalogue is a valid empty state.
 ```powershell
 cd frontend
 npm run build   # syntax validation only; no bundle is generated
-npm test        # Node built-in test runner, 61 focused tests
+npm test        # Node built-in test runner, 93 focused tests
 ```
 
 ## Live catalogue and options
@@ -35,7 +35,9 @@ M1.6.3.2 replaces the active mock engineering data with:
 
 - `GET /api/v1/catalogue` for supported family variants, standards and enums;
 - `POST /api/v1/catalogue/options` for compatible diameters, pitches, lengths,
-  coverages, exact threaded lengths, representations and standard identities.
+  coverages, exact threaded lengths, representations and standard identities;
+- `POST /api/v1/resolve` for authoritative standard identity, resolved
+  dimensions, nominal/thread metadata, provenance and eligibility.
 
 `api-client.js` is the only module that calls Fetch. It uses same-origin endpoints,
 validates response shape, maps structured API/network failures to
@@ -48,18 +50,24 @@ validates response shape, maps structured API/network failures to
 - a progressive options sequence establishes diameter → nominal length →
   exact thread option → pitch, preserving compatible values and falling back
   deterministically;
-- request epochs and AbortController prevent stale successful/error responses
-  from applying;
+- request epochs and AbortController prevent stale successful/error options and
+  resolve responses from applying; resolve requests carry their own epoch/key and
+  are invalidated immediately on any committed selection or identity change;
 - options failure clears obsolete dependent lists and standards while retaining
   current constraints for Retry; loading/empty/catalogue-error/unavailable are
   explicit and no illustrative dimensions are substituted;
 - upstream family/head/drive controls remain usable while dependent controls are
-  disabled during an options request; focus is restored after the response.
+  disabled during an options request; focus is restored after the response;
+- a unique automatic identity is not treated as an explicit preference across
+  later changes; an explicit identity is preserved only while compatible.
 
 `app.js` renders the accepted workspace and does not read mock dimensional
-records. Summary values are limited to authoritative selection/option data;
-resolved dimensions, tool sizes and standard identity remain pending for
-M1.6.3.3. Download STEP stays disabled.
+records. Once the option set is ready it resolves the committed selection:
+unique identities are selected explicitly and resolved automatically; multiple
+identities display geometry-first candidate cards and require an explicit choice.
+The central summary is built in `resolved-summary.js` from the actual
+`/api/v1/resolve` response. No dimension is reconstructed from labels, assets or
+nominal formulas. Download STEP and generation stay disabled.
 
 The direct API option lists are broad for each dependent control while the final
 selected combination remains catalogue-backed. The final thread request sends
@@ -106,6 +114,74 @@ control. A partial-only nominal length never shows Full. A numeric value equal t
 nominal length is never reinterpreted as Full. No local dimensional table or
 nominal-diameter formula is used.
 
+## Resolution and disambiguation
+
+After options are ready, `POST /api/v1/resolve` receives the canonical committed
+selection, exact threaded length, representation and, when selected, an explicit
+standard/dataset preference (`system`, `number`, part/edition/form, `dataset_id`).
+A unique compatible identity resolves automatically. Multiple identities produce
+the structured 409 `ambiguous_standard` state; candidate cards show the returned
+mechanical discriminators (wrench/Allen size, head/nut/washer dimensions,
+flange/crown/collar) and stable standard/edition/form/dataset/revision identity.
+No first candidate is selected automatically. Editing dimensions clears an
+incompatible identity and never locks the sliders to a chosen dataset.
+
+The summary distinguishes exact nominal threaded length, full coverage,
+not-established and not-applicable thread metadata. Missing expected dimensions
+are marked `Not established`; unrelated properties are omitted. Synthetic
+development datasets and production eligibility are shown. Resolve failures are
+separate from 409 ambiguity and expose a controlled Retry using the current
+selection and identity. No `/generate` or artifact request is made.
+
+## Simplified unavailable values and drive visibility
+
+Applicable properties awaiting resolution now display a neutral em dash, with
+`Pending resolution` retained only in the row's internal state and accessible
+description. Not-applicable values still display an em dash; applicable values
+missing after a successful resolution still display `Not established`. The
+summary title row carries one compact resolution message instead of repeating
+status text in every property.
+
+Drive selection controls are data-driven: the control is omitted when the live
+catalogue exposes exactly one compatible drive, but the canonical drive remains
+in committed selection state, in the Selection Summary and in every options and
+resolve payload. Countersunk and set-screw drive selectors remain available when
+multiple drives exist. If a future catalogue exposes multiple drives for a
+family, the selector appears automatically.
+
+## Automatic preferred-standard resolution
+
+A complete valid selection automatically selects the preferred catalogue identity
+and resolves. The preferred identity follows backend preference ordering (ISO
+first, then deterministic secondary keys); the frontend does not invent a
+ranking. The compact standard selector sits after geometry form/drive/point and
+before dimensional sliders. Multiple identities show the preferred candidate
+first, with explicit alternatives selectable; exactly one identity has no
+interactive selector. Automatically selected identities remain non-permanent;
+explicit alternatives are preserved while compatible and cleared on incompatible
+geometry changes.
+
+All options requests after identity selection carry the complete active standard;
+diameters, lengths, exact thread lengths and pitches are scoped to that standard.
+Compatible values survive standard changes, while incompatible values normalize
+deterministically. Candidate discriminators come from the existing 409 ambiguity
+response and are cached; no interface remains ambiguous and no CAD is generated.
+
+## Unified summary layout
+
+The summary is a declarative family schema, not separate resolved/unresolved
+layouts. Permanent sections are **Selection and thread** (Selection for
+washers), **Mechanical dimensions**, and **Standard and dataset**. Every family
+reserves fixed positions for its mechanical properties; switching socket heads,
+nut forms, countersunk drives, set-screw combinations or hex bolt forms does not
+move common properties. Non-applicable properties show an em dash, applicable
+unresolved ones show `Pending resolution`, and missing resolved dimensions show
+`Not established`. Thread appearance remains present for nuts and set screws.
+Standard provenance uses one complete designation plus part/form, dataset id and
+revision, synthetic/production status and eligibility; no duplicate Standard
+identity row appears. Fixed row heights and compact spacing keep summary and
+viewport heights stable within a family and keep Download STEP visible.
+
 ## Illustration generation
 
 Family assets are original shaded CAD-derived raster renders. All 21 parameter
@@ -138,6 +214,7 @@ At narrow breakpoints the layout stacks normally.
 - `dimension-input.js` — pure discrete value/index parsing and validation.
 - `api-client.js` — same-origin catalogue/options Fetch client.
 - `live-state.js` — live catalogue/options selection state, normalization, epochs.
+- `resolved-summary.js` — authoritative resolved-summary and candidate discriminator formatting.
 - `presentation.js` — static family labels, ids, assets and control defaults.
 - `state.js` / `mock-data.js` — legacy M1.6.1 test fixtures; no longer imported by
   the active configurator.

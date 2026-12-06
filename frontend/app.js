@@ -1,7 +1,7 @@
 // Fastener Studio M1.6.3.2 live catalogue/options configurator.
 // Vanilla ES modules: no framework, no bundler, no JavaScript geometry engine.
 
-import { fetchCatalogue, fetchOptions } from "./api-client.js";
+import { fetchCatalogue, fetchOptions, resolveSelection } from "./api-client.js";
 import { formatMetricDiameter, resolveDimensionInput, sliderIndexForValue } from "./dimension-input.js";
 import {
   FAMILIES,
@@ -10,15 +10,26 @@ import {
   applyCatalogueError,
   applyLiveOptions,
   applyLiveOptionsError,
+  applyResolveAmbiguous,
+  applyResolveError,
+  applyResolveSuccess,
   beginLiveOptionsRequest,
+  beginResolveRequest,
   createLiveState,
   headFormLabel,
+  identityKey,
+  liveResolveKey,
+  liveResolvePayload,
+  markResolveNoIdentity,
+  selectLiveIdentity,
+  selectionComplete,
   liveSelectionDescription,
   liveOptionsPayload,
   liveThreadLengthOptions,
   liveThreadLengthValue,
   normalizeLiveSelection,
   normalizeOptions,
+  preferredIdentitySelection,
   nutFormLabel,
   parseLiveThreadLength,
   selectLiveFamily,
@@ -27,12 +38,16 @@ import {
   visibleControls,
   canDownload,
 } from "./live-state.js";
+import { buildSummaryGroups, candidateDiscriminators } from "./resolved-summary.js";
 
 const byId = (id) => document.getElementById(id);
 let state = createLiveState();
 let optionsAbort = null;
 let optionsRun = 0;
+let resolveAbort = null;
+let resolveRun = 0;
 let pendingFocus = null;
+const candidateDetailCache = new Map();
 
 const DRIVE_LABELS = {
   external_hex: "External hex",
@@ -97,6 +112,7 @@ function makeDiscreteSlider({
   kind = "dimension",
   disabled = false,
   emptyMessage = "No compatible catalogue values.",
+  onUnresolved = null,
 }) {
   const group = document.createElement("div");
   group.className = "control-group dimension-control";
@@ -213,6 +229,10 @@ function makeDiscreteSlider({
     event.preventDefault();
     const item = resolveDimensionInput(input.value, items, kind);
     if (!item) {
+      if (onUnresolved && onUnresolved(input.value)) {
+        setValidation("Switching to a compatible standard…", "loading");
+        return;
+      }
       setValidation(`Unsupported value. Choose an available ${kind === "thread" ? "thread length" : "catalogue value"}.`, "invalid");
       return;
     }
@@ -452,10 +472,152 @@ function stale(run, token) {
   return run !== optionsRun || token !== state.optionsRequest.epoch;
 }
 
+function resolveKeyFor(identity) {
+  return liveResolveKey(
+    state.familyId,
+    state.selections,
+    identity,
+    state.selections?.appearance ?? null,
+  );
+}
+
+function resolveStale(run, token, key) {
+  return run !== resolveRun || token !== state.resolveRequest.epoch || key !== state.resolveRequest.key;
+}
+
+async function resolveWithIdentity(identity) {
+  if (!state.familyId || !state.selections || !selectionComplete(state.familyId, state.selections)) return;
+  const key = resolveKeyFor(identity);
+  if (!key) return;
+  if (state.resolveRequest.key === key && ["loading", "ready"].includes(state.resolveRequest.status)) return;
+  resolveRun += 1;
+  const run = resolveRun;
+  resolveAbort?.abort();
+  resolveAbort = new AbortController();
+  const started = beginResolveRequest(state, identity, key);
+  state = started.state;
+  const token = started.token;
+  render();
+  try {
+    const raw = await resolveSelection(
+      liveResolvePayload(state.familyId, state.selections, identity, state.selections.appearance),
+      { signal: resolveAbort.signal },
+    );
+    if (resolveStale(run, token, key)) return;
+    state = applyResolveSuccess(state, token, key, raw);
+    render();
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+    if (resolveStale(run, token, key)) return;
+    if (error?.status === 409 && error?.code === "ambiguous_standard") {
+      state = applyResolveAmbiguous(state, token, key, error);
+    } else {
+      state = applyResolveError(state, token, key, error);
+    }
+    render();
+  }
+}
+
+async function resolveUnqualified() {
+  if (!state.familyId || !state.selections || !selectionComplete(state.familyId, state.selections)) return;
+  const key = resolveKeyFor(null);
+  if (!key) return;
+  if (state.resolveRequest.key === key && ["loading", "ambiguous", "ready"].includes(state.resolveRequest.status)) return;
+  resolveRun += 1;
+  const run = resolveRun;
+  resolveAbort?.abort();
+  resolveAbort = new AbortController();
+  const started = beginResolveRequest(state, null, key);
+  state = started.state;
+  const token = started.token;
+  render();
+  try {
+    const raw = await resolveSelection(
+      liveResolvePayload(state.familyId, state.selections, null, state.selections.appearance),
+      { signal: resolveAbort.signal },
+    );
+    if (resolveStale(run, token, key)) return;
+    state = applyResolveSuccess(state, token, key, raw);
+    render();
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+    if (resolveStale(run, token, key)) return;
+    if (error?.status === 409 && error?.code === "ambiguous_standard") {
+      state = applyResolveAmbiguous(state, token, key, error);
+    } else {
+      state = applyResolveError(state, token, key, error);
+    }
+    render();
+  }
+}
+
+async function refreshResolution() {
+  if (state.catalogueRequest.status !== "ready" || state.catalogueEmpty ||
+      state.optionsRequest.status !== "ready" || !state.selections) return;
+  if (!selectionComplete(state.familyId, state.selections)) return;
+  const candidates = state.compatibleIdentities?.length
+    ? state.compatibleIdentities
+    : state.availableOptions.standards;
+  if (!candidates.length) {
+    state = markResolveNoIdentity(state);
+    render();
+    return;
+  }
+  const selected = state.selectedIdentity
+    ? candidates.find((candidate) => identityKey(candidate) === identityKey(state.selectedIdentity))
+    : null;
+  const active = selected ?? candidates[0] ?? null;
+  if (active) await resolveWithIdentity(active);
+}
+
+async function selectResolutionIdentity(key) {
+  const candidate = state.resolveCandidates.find((item) => identityKey(item) === key) ??
+    state.compatibleIdentities.find((item) => identityKey(item) === key);
+  if (!candidate) return;
+  if (state.selectedIdentity && identityKey(state.selectedIdentity) === key &&
+      state.selectedIdentitySource === "explicit" &&
+      ["ready", "loading"].includes(state.resolveRequest.status)) return;
+  state = selectLiveIdentity(state, candidate);
+  render();
+  await refreshOptions();
+}
+
+function retryResolution() {
+  if (state.selectedIdentity) resolveWithIdentity(state.selectedIdentity);
+  else if (state.resolveRequest.status === "error") resolveUnqualified();
+  else refreshResolution();
+}
+
+async function candidateDetailsFor(candidates, working, run, token) {
+  if (candidates.length <= 1) return candidates;
+  const key = liveResolveKey(state.familyId, working, null, working.appearance);
+  if (!key) return candidates;
+  if (candidateDetailCache.has(key)) return candidateDetailCache.get(key);
+  try {
+    await resolveSelection(
+      liveResolvePayload(state.familyId, working, null, working.appearance),
+      { signal: optionsAbort.signal },
+    );
+  } catch (error) {
+    if (error?.name === "AbortError") return candidates;
+    if (stale(run, token)) return candidates;
+    const details = error?.status === 409 && error?.code === "ambiguous_standard"
+      ? error.details?.candidates
+      : null;
+    if (Array.isArray(details) && details.length) {
+      candidateDetailCache.set(key, details);
+      return details;
+    }
+  }
+  return candidates;
+}
+
 async function refreshOptions() {
   if (!state.familyId || !state.selections || state.catalogueRequest.status !== "ready" || state.catalogueEmpty) return;
   const run = ++optionsRun;
   optionsAbort?.abort();
+  resolveAbort?.abort();
+  resolveRun += 1;
   optionsAbort = new AbortController();
   const started = beginLiveOptionsRequest(state);
   state = started.state;
@@ -463,20 +625,67 @@ async function refreshOptions() {
   render();
   const family = FAMILY_BY_ID[state.familyId];
   let working = { ...state.selections };
+  let candidateRaw = null;
+  let selectionRaw = null;
   let raw = null;
   let baseRaw = null;
   let diameterRaw = null;
   let lengthRaw = null;
   let threadRaw = null;
   try {
-    raw = await fetchOptions(liveOptionsPayload(state.familyId, working), { signal: optionsAbort.signal });
+    // Discover identities compatible with the upstream geometry. This request
+    // is deliberately unfiltered by standard so all alternatives stay visible.
+    candidateRaw = await fetchOptions(
+      liveOptionsPayload(state.familyId, working),
+      { signal: optionsAbort.signal },
+    );
+    if (stale(run, token)) return;
+    const candidateOptions = normalizeOptions(candidateRaw, working);
+    const candidates = candidateOptions.standards;
+    let selectionCandidates = candidates;
+    if (selectionComplete(state.familyId, working)) {
+      selectionRaw = await fetchOptions(
+        liveOptionsPayload(state.familyId, working, {
+          diameter: true, length: true, thread: true, pitch: true,
+        }),
+        { signal: optionsAbort.signal },
+      );
+      if (stale(run, token)) return;
+      selectionCandidates = normalizeOptions(selectionRaw, working).standards;
+    }
+    // Geometry selection outranks standard preference: an automatic choice
+    // must be compatible with the requested dimensions where possible. An
+    // explicit choice remains eligible so switching series can normalize its
+    // dimensions rather than silently dropping the user's standard.
+    const automaticPool = selectionCandidates.length ? selectionCandidates : candidates;
+    const choice = preferredIdentitySelection(
+      state.selectedIdentitySource === "explicit" ? candidates : automaticPool,
+      state.selectedIdentity,
+      state.selectedIdentitySource,
+    );
+    const active = choice.identity;
+    if (!active) {
+      state = applyLiveOptions(state, token, candidateRaw, working, []);
+      render();
+      await refreshResolution();
+      return;
+    }
+
+    // All dimensional requests are scoped to the active standard.
+    raw = await fetchOptions(
+      liveOptionsPayload(state.familyId, working, {}, active),
+      { signal: optionsAbort.signal },
+    );
     baseRaw = raw;
     if (stale(run, token)) return;
     let options = normalizeOptions(raw, working);
     working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability, { initial: true });
 
     if (working.diameterMm) {
-      raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true }), { signal: optionsAbort.signal });
+      raw = await fetchOptions(
+        liveOptionsPayload(state.familyId, working, { diameter: true }, active),
+        { signal: optionsAbort.signal },
+      );
       diameterRaw = raw;
       if (stale(run, token)) return;
       options = normalizeOptions(raw, working);
@@ -485,34 +694,47 @@ async function refreshOptions() {
 
     if (family.category === "headed_fastener" || family.category === "set_screw") {
       if (working.lengthMm) {
-        raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, length: true }), { signal: optionsAbort.signal });
+        raw = await fetchOptions(
+          liveOptionsPayload(state.familyId, working, { diameter: true, length: true }, active),
+          { signal: optionsAbort.signal },
+        );
         lengthRaw = raw;
         if (stale(run, token)) return;
         options = normalizeOptions(raw, working);
         working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
       }
       if (family.category === "headed_fastener" && working.threadLength) {
-        raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, length: true, thread: true }), { signal: optionsAbort.signal });
+        raw = await fetchOptions(
+          liveOptionsPayload(state.familyId, working, { diameter: true, length: true, thread: true }, active),
+          { signal: optionsAbort.signal },
+        );
         threadRaw = raw;
         if (stale(run, token)) return;
         options = normalizeOptions(raw, working);
         working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
       }
       if (working.pitchMm) {
-        raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, length: true, thread: true, pitch: true }), { signal: optionsAbort.signal });
+        raw = await fetchOptions(
+          liveOptionsPayload(state.familyId, working, { diameter: true, length: true, thread: true, pitch: true }, active),
+          { signal: optionsAbort.signal },
+        );
         if (stale(run, token)) return;
         options = normalizeOptions(raw, working);
         working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
       }
     } else if (family.category === "nut" && working.pitchMm) {
-      raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, pitch: true }), { signal: optionsAbort.signal });
-      pitchRaw = raw;
+      raw = await fetchOptions(
+        liveOptionsPayload(state.familyId, working, { diameter: true, pitch: true }, active),
+        { signal: optionsAbort.signal },
+      );
       if (stale(run, token)) return;
       options = normalizeOptions(raw, working);
       working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
     }
 
     if (raw) {
+      // Keep dimensional options scoped to the active standard; do not merge
+      // the cross-standard discovery response into the active series.
       const merged = {
         ...raw,
         options: {
@@ -530,9 +752,31 @@ async function refreshOptions() {
           representations: baseRaw?.options?.representations ?? raw.options?.representations ?? [],
         },
       };
-      state = applyLiveOptions(state, token, merged, working);
+      state = applyLiveOptions(state, token, merged, working, candidates);
+      const ordered = choice.source === "auto"
+        ? [active, ...candidates.filter((candidate) => identityKey(candidate) !== identityKey(active))]
+        : candidates;
+      state = {
+        ...state,
+        selectedIdentity: active,
+        selectedIdentitySource: choice.source,
+        compatibleIdentities: ordered,
+        resolveCandidates: ordered,
+      };
+      const details = await candidateDetailsFor(candidates, working, run, token);
+      if (!stale(run, token) && Array.isArray(details) && details.length) {
+        const byKey = new Map(details.map((candidate) => [identityKey(candidate), candidate]));
+        const enriched = ordered.map((candidate) => byKey.get(identityKey(candidate)) ?? candidate);
+        state = {
+          ...state,
+          selectedIdentity: byKey.get(identityKey(active)) ?? active,
+          compatibleIdentities: enriched,
+          resolveCandidates: enriched,
+        };
+      }
     }
     render();
+    await refreshResolution();
   } catch (error) {
     if (error?.name === "AbortError") return;
     if (stale(run, token)) return;
@@ -542,8 +786,11 @@ async function refreshOptions() {
 }
 
 async function loadCatalogue() {
+  candidateDetailCache.clear();
   optionsRun += 1;
   optionsAbort?.abort();
+  resolveRun += 1;
+  resolveAbort?.abort();
   state = setCatalogueLoading(state);
   render();
   try {
@@ -554,6 +801,191 @@ async function loadCatalogue() {
   } catch (error) {
     state = applyCatalogueError(state, error);
     render();
+  }
+}
+
+function identityCandidates() {
+  if (state.resolveCandidates?.length) return state.resolveCandidates;
+  if (state.compatibleIdentities?.length) return state.compatibleIdentities;
+  return state.availableOptions?.standards ?? [];
+}
+
+function makeIdentityOption(candidate, preferred = false) {
+  const label = document.createElement("label");
+  label.className = "identity-option";
+  const input = document.createElement("input");
+  input.type = "radio";
+  input.name = "standard-identity";
+  input.value = identityKey(candidate);
+  input.checked = Boolean(state.selectedIdentity && identityKey(state.selectedIdentity) === input.value);
+  input.disabled = state.resolveRequest.status === "loading";
+  input.addEventListener("change", () => selectResolutionIdentity(input.value));
+  const body = document.createElement("span");
+  body.className = "identity-option-body";
+  const titleRow = document.createElement("span");
+  titleRow.className = "identity-option-title";
+  const designation = document.createElement("strong");
+  designation.textContent = candidate.designation ?? `${candidate.system ?? ""} ${candidate.number ?? ""}`.trim();
+  titleRow.append(designation);
+  if (preferred) {
+    const badge = document.createElement("span");
+    badge.className = "identity-preferred";
+    badge.textContent = "Preferred";
+    titleRow.append(badge);
+  }
+  body.append(titleRow);
+  const discriminators = candidateDiscriminators(candidate, state.familyId, state.selections?.headForm);
+  if (discriminators.length) {
+    const detail = document.createElement("span");
+    detail.className = "identity-option-detail";
+    detail.textContent = discriminators.map(([key, value]) => `${key}: ${value}`).join(" · ");
+    body.append(detail);
+  }
+  const provenance = document.createElement("span");
+  provenance.className = "identity-option-provenance";
+  provenance.textContent = [candidate.edition, candidate.form, candidate.dataset_id, candidate.dataset_revision]
+    .filter(Boolean).join(" · ");
+  body.append(provenance);
+  label.append(input, body);
+  return label;
+}
+
+function renderIdentitySection() {
+  const group = document.createElement("div");
+  group.className = "control-group identity-control";
+  const heading = document.createElement("p");
+  heading.className = "control-label";
+  heading.textContent = "Standard and dimensional series";
+  group.append(heading);
+
+  if (state.catalogueRequest.status !== "ready" || state.catalogueEmpty) {
+    const note = document.createElement("p");
+    note.className = "help-text";
+    note.textContent = "Compatible identities load with the catalogue.";
+    group.append(note);
+    return group;
+  }
+  if (state.optionsRequest.status !== "ready") {
+    const note = document.createElement("p");
+    note.className = "help-text";
+    note.textContent = state.optionsRequest.status === "loading"
+      ? "Loading compatible identities…"
+      : "Compatible identities are unavailable.";
+    group.append(note);
+    return group;
+  }
+  if (!selectionComplete(state.familyId, state.selections)) {
+    const note = document.createElement("p");
+    note.className = "help-text";
+    note.textContent = "Complete the dimensional selection to resolve compatible identities.";
+    group.append(note);
+    return group;
+  }
+
+  const candidates = identityCandidates();
+  if (!candidates.length) {
+    const note = document.createElement("p");
+    note.className = "status-line is-error";
+    note.textContent = "No compatible standard or dataset identity.";
+    group.append(note);
+    return group;
+  }
+
+  if (candidates.length === 1) {
+    const candidate = candidates[0];
+    const card = document.createElement("div");
+    card.className = "identity-unique";
+    const designation = document.createElement("strong");
+    designation.textContent = candidate.designation ?? "Compatible identity";
+    const detail = document.createElement("span");
+    detail.className = "identity-option-provenance";
+    detail.textContent = [candidate.edition, candidate.form, candidate.dataset_id, candidate.dataset_revision]
+      .filter(Boolean).join(" · ");
+    card.append(designation, detail);
+    group.append(card);
+    const status = document.createElement("p");
+    status.className = "help-text";
+    status.textContent = state.resolveRequest.status === "loading"
+      ? "Unique identity selected. Resolving authoritative dimensions…"
+      : state.resolveRequest.status === "ready"
+        ? "Unique identity resolved."
+        : "Unique identity selected.";
+    group.append(status);
+  } else {
+    const help = document.createElement("p");
+    help.className = "help-text";
+    help.textContent = state.selectedIdentitySource === "explicit"
+      ? "Alternative dimensional series selected explicitly. Other compatible identities remain available."
+      : "Preferred identity selected automatically. Choose another identity only when a different dimensional series is required.";
+    group.append(help);
+    if (state.resolveRequest.status === "loading" && !state.resolveRequest.error) {
+      const checking = document.createElement("p");
+      checking.className = "help-text";
+      checking.textContent = "Checking mechanical differences…";
+      group.append(checking);
+    }
+    const fieldset = document.createElement("fieldset");
+    fieldset.className = "identity-options";
+    const legend = document.createElement("legend");
+    legend.className = "sr-only";
+    legend.textContent = "Compatible standard or dataset identity";
+    fieldset.append(legend);
+    for (const [index, candidate] of candidates.entries()) fieldset.append(makeIdentityOption(candidate, index === 0));
+    group.append(fieldset);
+  }
+
+  if (state.resolveRequest.status === "ambiguous") {
+    const note = document.createElement("p");
+    note.className = "status-line";
+    note.textContent = "The preferred identity could not be resolved automatically. Select an identity below.";
+    group.append(note);
+  } else if (state.resolveRequest.status === "error") {
+    const error = document.createElement("p");
+    error.className = "status-line is-error";
+    error.textContent = state.resolveRequest.error?.message ?? "Resolution failed.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "retry-button";
+    retry.textContent = "Retry resolution";
+    retry.addEventListener("click", retryResolution);
+    group.append(error, retry);
+  } else if (state.resolveRequest.status === "no_identity") {
+    const note = document.createElement("p");
+    note.className = "status-line is-error";
+    note.textContent = "No compatible identity exists for this complete selection.";
+    group.append(note);
+  }
+  return group;
+}
+
+async function tryCompatibleStandardForThread(text) {
+  if (!state.familyId || !state.selections) return false;
+  const mm = Number(String(text).replace(",", "."));
+  if (!Number.isFinite(mm) || mm <= 0) return false;
+  const mmText = mm.toFixed(1);
+  const requested = { ...state.selections, threadLength: { mode: "specific", mm: mmText } };
+  try {
+    const raw = await fetchOptions(
+      liveOptionsPayload(state.familyId, requested, {
+        diameter: true, length: true, thread: true, pitch: true,
+      }),
+      { signal: optionsAbort?.signal },
+    );
+    const candidates = normalizeOptions(raw, requested).standards;
+    if (!candidates.length) return false;
+    state = {
+      ...state,
+      selections: requested,
+      selectedIdentity: candidates[0],
+      selectedIdentitySource: "auto",
+      compatibleIdentities: candidates,
+    };
+    render();
+    await refreshOptions();
+    return true;
+  } catch (error) {
+    if (error?.name === "AbortError") return true;
+    return false;
   }
 }
 
@@ -590,7 +1022,7 @@ function renderControls() {
   }
 
   const family = FAMILY_BY_ID[state.familyId];
-  const controls = visibleControls(state.familyId);
+  const controls = visibleControls(state.familyId, state.availableOptions);
   const s = state.selections;
   const dependentDisabled = state.optionsRequest.status === "loading";
 
@@ -607,7 +1039,7 @@ function renderControls() {
       state.availableOptions.heads.map((value) => ({ value, label: headFormLabel(value), image: headFormImages[value] })),
       s.headForm,
       (value) => { state = updateLiveSelection(state, { headForm: value }); render(); refreshOptions(); },
-      "Head form availability comes from the live catalogue. Dimensions remain unresolved until the summary milestone.",
+      "Head form availability comes from the live catalogue. Dimensions resolve after compatible identity selection.",
       2, false,
     ));
   }
@@ -671,6 +1103,8 @@ function renderControls() {
     }
   }
 
+  container.append(renderIdentitySection());
+
   const diameterItems = state.availableOptions.diameters.map((value) => ({
     value, numeric: Number(value), text: formatMetricDiameter(value), label: formatMetricDiameter(value),
   }));
@@ -731,6 +1165,10 @@ function renderControls() {
       help: "Full or an exact partial length from the live catalogue. Enter Full or a numeric value.",
       kind: "thread",
       disabled: dependentDisabled,
+      onUnresolved: (text) => {
+        void tryCompatibleStandardForThread(text);
+        return true;
+      },
     }));
   }
   if (controls.includes("pitch")) {
@@ -755,55 +1193,45 @@ function renderControls() {
     }, "Representations advertised by the live catalogue.", dependentDisabled));
   }
 
-  const candidateCount = state.availableOptions.standards.length;
-  container.append(makeStatic(
-    "Standard identity",
-    candidateCount === 0
-      ? "No compatible identity"
-      : candidateCount === 1
-        ? state.availableOptions.standards[0].designation
-        : "Multiple candidates — disambiguation pending",
-    "Resolution and explicit standard selection follow in M1.6.3.3.",
-  ));
 }
 
 function summaryGroups() {
   if (state.catalogueRequest.status !== "ready") {
-    return [{ title: "Catalogue", rows: [["Status", state.catalogueRequest.status === "loading" ? "Loading authoritative catalogue" : "Catalogue request failed"]] }];
+    return [{ title: "Selection and thread", rows: [{ id: "catalogue", label: "Status", value: state.catalogueRequest.status === "loading" ? "Loading authoritative catalogue" : "Catalogue request failed", help: null }] }];
   }
-  if (state.catalogueEmpty || !state.selections) {
-    return [{ title: "Catalogue", rows: [["Status", "No eligible catalogue datasets"]] }];
+  if (state.catalogueEmpty || !state.selections || !state.familyId) {
+    return [{ title: "Selection and thread", rows: [{ id: "catalogue", label: "Status", value: "No eligible catalogue datasets", help: null }] }];
   }
-  const s = state.selections;
-  const family = FAMILY_BY_ID[state.familyId];
-  const thread = [];
-  const form = [];
-  const standard = [];
-  if (s.diameterMm) thread.push(["Nominal diameter", `M${displayMm(s.diameterMm)}`]);
-  if (s.lengthMm) thread.push(["Nominal length", `${displayMm(s.lengthMm)} mm`]);
-  if (state.familyId === "set-screw") thread.push(["Thread length", "Full length (fixed)"]);
-  else if (s.threadLength) thread.push(["Thread length", s.threadLength.mode === "full" ? "Full length" : `${displayMm(s.threadLength.mm)} mm`]);
-  if (s.pitchMm) thread.push(["Thread pitch", `${displayMm(s.pitchMm)} mm`]);
-  if (family.category !== "washer") thread.push(["Thread appearance", REPRESENTATION_LABELS[s.appearance] ?? s.appearance]);
+  const compatible = state.compatibleIdentities?.length
+    ? state.compatibleIdentities
+    : state.availableOptions?.standards ?? [];
+  return buildSummaryGroups({
+    familyId: state.familyId,
+    selections: state.selections,
+    resolved: state.resolved,
+    resolveStatus: state.resolveRequest.status,
+    selectedIdentity: state.selectedIdentity,
+    compatibleIdentities: compatible,
+  });
+}
 
-  if (s.headForm) form.push(["Head form", headFormLabel(s.headForm)]);
-  if (s.nutForm) form.push(["Nut form", nutFormLabel(s.nutForm)]);
-  if (s.washerForm) form.push(["Washer form", optionLabel("washerForm", s.washerForm)]);
-  if (s.drive) form.push(["Drive", optionLabel("drive", s.drive)]);
-  if (s.point) form.push(["Point", optionLabel("point", s.point)]);
-  if (s.drive === "external_hex") form.push(["Wrench size", "Pending resolution"]);
-  if (s.drive === "internal_hex") form.push(["Allen key size", "Pending resolution"]);
-
-  const count = state.availableOptions.standards.length;
-  standard.push(["Standards available", count ? String(count) : "Loading or unavailable"]);
-  standard.push(["Standard identity", count === 1 ? state.availableOptions.standards[0].designation : count > 1 ? "Multiple — disambiguation pending" : "Unresolved"]);
-  standard.push(["Resolution status", "Live options loaded; dimensions pending M1.6.3.3"]);
-
-  return [
-    { title: "Thread and body", rows: thread },
-    { title: "Head, form and drive", rows: form },
-    { title: "Standard and dataset", rows: standard },
-  ].filter((group) => group.rows.length > 0);
+function summaryNote(resolveStatus) {
+  if (state.catalogueRequest.status === "loading") return "Loading authoritative catalogue…";
+  if (state.catalogueRequest.status === "error") return "Catalogue unavailable.";
+  if (state.catalogueEmpty) return "No eligible catalogue datasets are available in this environment.";
+  if (state.optionsRequest.status === "loading") return "Resolving selection…";
+  if (state.optionsRequest.status === "error" || resolveStatus === "unavailable") {
+    return "Resolution unavailable for this selection.";
+  }
+  if (resolveStatus === "ready") return "Resolved from the authoritative catalogue.";
+  if (resolveStatus === "ambiguous") return "Select a standard to display mechanical dimensions.";
+  if (resolveStatus === "loading") return "Resolving selection…";
+  if (resolveStatus === "error") return "Resolution failed. Retry resolution.";
+  if (resolveStatus === "no_identity") return "No compatible standard identity exists for this selection.";
+  if (state.optionsRequest.status === "ready" && !selectionComplete(state.familyId, state.selections)) {
+    return "Complete the selection to display mechanical dimensions.";
+  }
+  return "Resolution is waiting for a complete selection and compatible options.";
 }
 
 function renderSummary() {
@@ -816,13 +1244,19 @@ function renderSummary() {
     heading.textContent = group.title;
     const rows = document.createElement("div");
     rows.className = "summary-section-rows";
-    for (const [label, value] of group.rows) {
+    for (const item of group.rows) {
       const row = document.createElement("div");
-      row.className = "summary-row";
+      row.className = item.id === "standard" ? "summary-row summary-row--standard" : "summary-row";
+      if (item.state) row.dataset.state = item.state;
       const term = document.createElement("dt");
-      term.textContent = label;
+      term.textContent = item.label;
       const description = document.createElement("dd");
-      description.textContent = value;
+      description.textContent = item.value;
+      description.title = item.value;
+      if (item.help) {
+        term.title = item.help;
+        description.title = item.help;
+      }
       row.append(term, description);
       rows.append(row);
     }
@@ -839,18 +1273,24 @@ function renderSummary() {
         : family
           ? `${family.label} · ${family.category.replaceAll("_", " ")}`
           : "Catalogue unavailable";
-  const catalogueLoaded = state.catalogueRequest.status === "ready" && !state.catalogueEmpty;
-  const loaded = catalogueLoaded && state.optionsRequest.status === "ready";
-  byId("summary-state").textContent = loaded
-    ? "LIVE OPTIONS"
-    : state.catalogueRequest.status === "loading" ||
-        (catalogueLoaded && !["ready", "error"].includes(state.optionsRequest.status))
-      ? "LOADING"
-      : "NOT AVAILABLE";
-  byId("summary-state").title = "Authoritative catalogue options; resolved dimensions and standard identity arrive in M1.6.3.3.";
-  byId("summary-note").textContent = loaded
-    ? "Authoritative catalogue options only. No dimensional or standard identity is fabricated; resolution and the resolved summary follow in M1.6.3.3. Generation and download remain disabled."
-    : "The workspace does not substitute illustrative dimensions when the catalogue is loading, empty or unavailable.";
+  const loaded = state.catalogueRequest.status === "ready" && !state.catalogueEmpty;
+  const resolveStatus = state.resolveRequest.status;
+  let badge = "LOADING";
+  if (!loaded) badge = state.catalogueRequest.status === "ready" ? "NOT AVAILABLE" : "LOADING";
+  else if (state.optionsRequest.status === "error" || resolveStatus === "unavailable") badge = "NOT AVAILABLE";
+  else if (resolveStatus === "ready") badge = "RESOLVED";
+  else if (resolveStatus === "ambiguous") badge = "SELECT STANDARD";
+  else if (resolveStatus === "loading") badge = "RESOLVING";
+  else if (resolveStatus === "error") badge = "RESOLVE ERROR";
+  else if (resolveStatus === "no_identity") badge = "NO IDENTITY";
+  else if (state.optionsRequest.status === "ready" && !selectionComplete(state.familyId, state.selections)) {
+    badge = "SELECT DIMENSIONS";
+  } else if (state.optionsRequest.status === "ready") {
+    badge = "WAITING";
+  }
+  byId("summary-state").textContent = badge;
+  byId("summary-state").title = "Authoritative resolved metadata from /api/v1/resolve; no CAD generated.";
+  byId("summary-note").textContent = summaryNote(resolveStatus);
   byId("placeholder-copy").textContent = loaded
     ? `${liveSelectionDescription(state)} — schematic placeholder, not generated CAD.`
     : byId("placeholder-copy").textContent;

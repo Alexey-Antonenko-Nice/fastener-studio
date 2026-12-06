@@ -220,29 +220,38 @@ test("desktop layout constrains workspace height and scrolls parameters independ
 
 test("summary exposes live head/form identity and pending tool resolution", async () => {
   const app = await read("app.js");
+  const summary = await read("resolved-summary.js");
   assert.match(app, /Head form/);
-  assert.match(app, /Wrench size/);
-  assert.match(app, /Allen key size/);
-  assert.match(app, /Pending resolution/);
+  assert.match(summary, /Wrench size \(s\)/);
+  assert.match(summary, /Allen key \(SW\)/);
+  assert.match(summary, /Pending resolution/);
   assert.match(app, /head-bolt-flanged\.svg/);
   assert.match(app, /nut-flanged\.svg/);
+  assert.match(app, /Resolving selection…/);
+  assert.match(app, /Select a standard to display mechanical dimensions\./);
+  assert.match(app, /Resolution failed\. Retry resolution\./);
+  assert.match(app, /Resolved from the authoritative catalogue\./);
+  assert.match(app, /Preferred identity selected automatically/);
+  assert.match(app, /preferredIdentitySelection/);
+  assert.match(app, /visibleControls\(state\.familyId, state\.availableOptions\)/);
 });
 
 
 test("summary uses stable semantic groups and explicit unavailable markers", async () => {
   const app = await read("app.js");
-  const thread = app.indexOf("Thread and body");
-  const head = app.indexOf("Head, form and drive");
-  const standard = app.indexOf("Standard and dataset");
-  assert.ok(thread >= 0 && head > thread && standard > head);
+  const summary = await read("resolved-summary.js");
+  const thread = summary.indexOf("Selection and thread");
+  const dimensions = summary.indexOf("Mechanical dimensions");
+  const standard = summary.indexOf("Standard and dataset");
+  assert.ok(thread >= 0 && dimensions > thread && standard > dimensions);
   for (const label of ["Nominal diameter", "Nominal length", "Thread pitch", "Thread length", "Thread appearance"]) {
-    assert.ok(app.includes(label), label);
+    assert.ok(summary.includes(label), label);
   }
-  for (const label of ["Wrench size", "Allen key size", "Standards available", "Resolution status"]) {
-    assert.ok(app.includes(label), label);
+  for (const label of ["Wrench size (s)", "Allen key (SW)", "Compatible identities", "Standard"]) {
+    assert.ok(app.includes(label) || summary.includes(label), label);
   }
-  assert.match(app, /Pending resolution/);
-  assert.match(app, /M1\.6\.3\.3/);
+  assert.match(app, /RESOLVED/);
+  assert.match(app, /SELECT STANDARD/);
 });
 
 
@@ -256,9 +265,11 @@ test("active configurator consumes live catalogue options rather than mock dimen
   assert.doesNotMatch(app, /mockDimensions/);
   assert.match(client, /\/api\/v1\/catalogue/);
   assert.match(client, /\/api\/v1\/catalogue\/options/);
+  assert.match(client, /\/api\/v1\/resolve/);
   assert.match(live, /thread_length_options/);
   assert.match(live, /standard_ambiguous/);
-  assert.match(html, /M1\.6\.3\.2/);
+  assert.match(live, /selectedIdentity/);
+  assert.match(html, /M1\.6\.3\.3/);
   assert.doesNotMatch(html, /Illustrative data/);
   assert.match(html, /Loading the authoritative catalogue/);
 });

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { ApiClientError, fetchCatalogue, fetchOptions } from "../api-client.js";
+import { ApiClientError, fetchCatalogue, fetchOptions, resolveSelection } from "../api-client.js";
 
 const originalFetch = globalThis.fetch;
 
@@ -77,4 +77,59 @@ test("AbortError is propagated rather than converted", async () => {
     throw error;
   };
   await assert.rejects(fetchCatalogue(), (error) => error.name === "AbortError");
+});
+
+
+test("resolve client posts the committed selection and validates resolution metadata", async () => {
+  let seen = null;
+  globalThis.fetch = async (path, init) => {
+    seen = { path, init };
+    return response({
+      mode: "development",
+      category: "headed_fastener",
+      selection: { category: "headed_fastener", diameter_um: 5000 },
+      standard: { designation: "SYNTH 9060:2026", dataset_id: "synth-hex-9060" },
+      dimensions: { width_across_flats: { value_mm: "8.0", kind: "length" } },
+      nominal: { diameter_mm: "5.0", pitch_mm: "0.8", length_mm: "20.0" },
+      thread: { coverage: "full", threaded_length_status: "full_length" },
+      production_supported: false,
+      synthetic: true,
+    });
+  };
+  const payload = {
+    category: "headed_fastener", head: "hex", drive: "external_hex",
+    diameter_mm: "5.0", pitch_mm: "0.8", length_mm: "20.0",
+    thread_coverage: "full", representation: "simplified",
+  };
+  const body = await resolveSelection(payload);
+  assert.equal(seen.path, "/api/v1/resolve");
+  assert.equal(seen.init.method, "POST");
+  assert.deepEqual(JSON.parse(seen.init.body), payload);
+  assert.equal(body.standard.designation, "SYNTH 9060:2026");
+  assert.equal(body.production_supported, false);
+});
+
+test("ambiguous resolve errors preserve structured candidate details", async () => {
+  globalThis.fetch = async () => response({
+    error: {
+      code: "ambiguous_standard",
+      message: "Multiple identities",
+      details: { candidates: [{ designation: "SYNTH 9090:2026", dataset_id: "a" }] },
+    },
+  }, { status: 409 });
+  await assert.rejects(resolveSelection({ category: "headed_fastener" }), (error) => {
+    assert.equal(error instanceof ApiClientError, true);
+    assert.equal(error.status, 409);
+    assert.equal(error.code, "ambiguous_standard");
+    assert.equal(error.details.candidates[0].dataset_id, "a");
+    return true;
+  });
+});
+
+test("malformed resolve responses are rejected", async () => {
+  globalThis.fetch = async () => response({ standard: {} });
+  await assert.rejects(resolveSelection({ category: "headed_fastener" }), (error) => {
+    assert.equal(error.code, "invalid_response");
+    return true;
+  });
 });

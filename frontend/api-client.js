@@ -1,5 +1,6 @@
 /**
- * Same-origin API v1 client for catalogue discovery and compatible options.
+ * Same-origin API v1 client for catalogue discovery, compatible options and
+ * authoritative resolution.
  * No development flags, hostnames, credentials or geometry data are supplied by
  * the browser. Fetch errors are mapped to one structured client error type.
  */
@@ -79,6 +80,23 @@ function validateCatalogue(body) {
   return body;
 }
 
+function validateResolution(body) {
+  if (!isObject(body) || !isObject(body.selection) || !isObject(body.standard) ||
+      !isObject(body.dimensions) || !isObject(body.nominal) || !isObject(body.thread)) {
+    throw new ApiClientError("The resolve response is incomplete.", {
+      code: "invalid_response",
+    });
+  }
+  if (typeof body.category !== "string" ||
+      typeof body.production_supported !== "boolean" ||
+      typeof body.synthetic !== "boolean") {
+    throw new ApiClientError("The resolve response is incomplete.", {
+      code: "invalid_response",
+    });
+  }
+  return body;
+}
+
 function validateOptions(body) {
   if (!isObject(body) || !isObject(body.options) || !Array.isArray(body.standards)) {
     throw new ApiClientError("The compatible-options response is incomplete.", {
@@ -117,4 +135,20 @@ export async function fetchOptions(payload, { signal } = {}) {
     signal,
   });
   return validateOptions(body);
+}
+
+
+export async function resolveSelection(payload, { signal } = {}) {
+  if (!isObject(payload)) {
+    throw new ApiClientError("A resolve payload is required.", {
+      code: "invalid_request",
+    });
+  }
+  const body = await requestJson("/api/v1/resolve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  return validateResolution(body);
 }

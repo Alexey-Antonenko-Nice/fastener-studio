@@ -9,10 +9,13 @@ import {
   canDownload,
   createLiveState,
   liveOptionsPayload,
+  liveResolvePayload,
   liveThreadLengthOptions,
   normalizeLiveSelection,
   normalizeOptions,
+  preferredIdentitySelection,
   selectLiveFamily,
+  updateLiveSelection,
   visibleControls,
 } from "../live-state.js";
 
@@ -291,4 +294,153 @@ test("presentation ordering does not change the committed Full default", () => {
     pitchMm: null, threadLength: null,
   }, options, applyCatalogue(createLiveState(), CATALOGUE).familyAvailability);
   assert.deepEqual(selection.threadLength, { mode: "full" });
+});
+
+
+test("drive controls are driven by compatible option counts", () => {
+  assert.equal(visibleControls("hex-bolt", { drives: ["external_hex"] }).includes("drive"), false);
+  assert.equal(visibleControls("socket-cap", { drives: ["internal_hex"] }).includes("drive"), false);
+  assert.equal(visibleControls("countersunk", { drives: ["phillips"] }).includes("drive"), false);
+  assert.equal(visibleControls("countersunk", { drives: [] }).includes("drive"), false);
+  assert.equal(
+    visibleControls("countersunk", { drives: ["phillips", "slotted", "pozidriv", "internal_hex", "hexalobular"] }).includes("drive"),
+    true,
+  );
+  assert.equal(visibleControls("set-screw", { drives: ["internal_hex", "slotted"] }).includes("drive"), true);
+  // Static family control lists remain available when no live options are supplied.
+  assert.equal(visibleControls("hex-bolt").includes("drive"), true);
+});
+
+test("hidden canonical drive remains committed and present in option and resolve payloads", () => {
+  let state = applyCatalogue(createLiveState(), CATALOGUE);
+  assert.equal(state.selections.drive, "external_hex");
+  assert.equal(visibleControls(state.familyId, state.availableOptions).includes("drive"), false);
+  let optionsPayload = liveOptionsPayload("hex-bolt", state.selections, { diameter: true, length: true });
+  assert.equal(optionsPayload.drive, "external_hex");
+
+  state = updateLiveSelection(state, { headForm: "flanged_hex" });
+  assert.equal(state.selections.drive, "external_hex");
+  assert.equal(liveOptionsPayload("hex-bolt", state.selections, { diameter: true }).drive, "external_hex");
+
+  state = selectLiveFamily(state, "socket-cap");
+  assert.equal(state.selections.drive, "internal_hex");
+  assert.equal(visibleControls(state.familyId, state.availableOptions).includes("drive"), false);
+  state = updateLiveSelection(state, { headForm: "button" });
+  assert.equal(state.selections.drive, "internal_hex");
+  optionsPayload = liveOptionsPayload("socket-cap", state.selections, { diameter: true, length: true });
+  assert.equal(optionsPayload.drive, "internal_hex");
+
+  const complete = {
+    ...state.selections,
+    diameterMm: "6.0", lengthMm: "20.0", pitchMm: "1.0",
+    threadLength: { mode: "full" },
+  };
+  const resolvePayload = liveResolvePayload("socket-cap", complete, null, "simplified");
+  assert.equal(resolvePayload.drive, "internal_hex");
+  assert.equal(resolvePayload.head, "button");
+  assert.equal(resolvePayload.category, "headed_fastener");
+});
+
+test("multiple compatible drives remain visible and selectable", () => {
+  let state = selectLiveFamily(applyCatalogue(createLiveState(), CATALOGUE), "countersunk");
+  const multi = options({
+    options: { ...options().options, drives: ["phillips", "slotted"] },
+  });
+  const started = beginLiveOptionsRequest(state);
+  state = applyLiveOptions(started.state, started.token, multi, {
+    ...started.state.selections,
+    headForm: "countersunk",
+    diameterMm: null,
+  });
+  assert.equal(visibleControls("countersunk", state.availableOptions).includes("drive"), true);
+  const next = updateLiveSelection(state, { drive: "slotted" });
+  assert.equal(next.selections.drive, "slotted");
+  assert.equal(liveOptionsPayload("countersunk", next.selections, { diameter: true }).drive, "slotted");
+});
+
+
+test("preferred identity follows catalogue ordering and active standard is in options payload", () => {
+  const A = { designation: "SYNTH A", system: "SYNTH", number: "9001", edition: "2026", dataset_id: "synth-a", dataset_revision: "r1" };
+  const B = { designation: "SYNTH B", system: "SYNTH", number: "9002", edition: "2026", dataset_id: "synth-b", dataset_revision: "r1" };
+  assert.equal(preferredIdentitySelection([B, A], null, null).identity.dataset_id, "synth-b");
+  assert.equal(preferredIdentitySelection([A, B], null, null).source, "auto");
+  const explicit = preferredIdentitySelection([A, B], B, "explicit");
+  assert.equal(explicit.identity.dataset_id, "synth-b");
+  assert.equal(explicit.source, "explicit");
+  const fallback = preferredIdentitySelection([B], A, "explicit");
+  assert.equal(fallback.identity.dataset_id, "synth-b");
+  assert.equal(fallback.source, "auto");
+  const payload = liveOptionsPayload("hex-bolt", {
+    headForm: "hex", drive: "external_hex", diameterMm: "6.0", lengthMm: "20.0",
+    pitchMm: "1.0", threadLength: { mode: "full" },
+  }, { diameter: true, length: true, thread: true, pitch: true }, A);
+  assert.deepEqual(payload.standard, {
+    system: "SYNTH", number: "9001", edition: "2026", dataset_id: "synth-a",
+  });
+});
+
+test("geometry changes clear the active identity; dimensional changes preserve explicit identity", () => {
+  const A = { designation: "SYNTH 9001:2026", system: "SYNTH", number: "9001", edition: "2026", dataset_id: "synth-a", dataset_revision: "r1" };
+  let state = applyCatalogue(createLiveState(), CATALOGUE);
+  state = { ...state, selectedIdentity: A, selectedIdentitySource: "explicit" };
+  state = updateLiveSelection(state, { diameterMm: "8.0" });
+  assert.equal(state.selectedIdentity.dataset_id, "synth-a");
+  assert.equal(state.selectedIdentitySource, "explicit");
+  state = updateLiveSelection(state, { headForm: "flanged_hex" });
+  assert.equal(state.selectedIdentity, null);
+  assert.equal(state.selectedIdentitySource, null);
+});
+
+test("an incompatible explicit identity falls back to the current preferred identity", () => {
+  const A = { designation: "SYNTH 9001:2026", system: "SYNTH", number: "9001", edition: "2026", dataset_id: "synth-a", dataset_revision: "r1" };
+  const B = { designation: "SYNTH 9002:2026", system: "SYNTH", number: "9002", edition: "2026", dataset_id: "synth-b", dataset_revision: "r1" };
+  let state = applyCatalogue(createLiveState(), CATALOGUE);
+  state = { ...state, selectedIdentity: A, selectedIdentitySource: "explicit" };
+  state = applyLiveOptions(state, state.optionsRequest.epoch, {
+    available: true,
+    options: { ...options().options },
+    standards: [B],
+    standard_ambiguous: false,
+  }, state.selections);
+  assert.equal(state.selectedIdentity.dataset_id, "synth-b");
+  assert.equal(state.selectedIdentitySource, "auto");
+});
+
+
+test("standard-filtered thread options preserve an exact compatible length", () => {
+  const raw = {
+    available: true,
+    options: {
+      diameters_mm: ["8.0"], pitches_mm: ["1.25"], lengths_mm: ["40.0"],
+      thread_coverages: ["partial"],
+      thread_length_options: [{ thread_coverage: "partial", threaded_length_mm: "24.0" }],
+      thread_length_options_require_length: false,
+      representations: ["simplified"],
+    },
+    standards: [],
+  };
+  const options = normalizeOptions(raw, { diameterMm: "8.0" });
+  const availability = applyCatalogue(createLiveState(), CATALOGUE).familyAvailability;
+  const normalized = normalizeLiveSelection("hex-bolt", {
+    headForm: "hex", drive: "external_hex", diameterMm: "8.0",
+    lengthMm: "40.0", pitchMm: "1.25", threadLength: { mode: "specific", mm: "24.0" },
+  }, options, availability);
+  assert.deepEqual(normalized.threadLength, { mode: "specific", mm: "24.0" });
+});
+
+test("resolve payload carries the complete explicit standard identity", () => {
+  const identity = {
+    designation: "SYNTH 9092:2026", system: "SYNTH", number: "9092",
+    edition: "2026", dataset_id: "synth-flange-hex-wrench-9092",
+    dataset_revision: "2026-12-05.2",
+  };
+  const payload = liveResolvePayload("hex-bolt", {
+    headForm: "flanged_hex", drive: "external_hex", diameterMm: "16.0",
+    lengthMm: "40.0", pitchMm: "2.0", threadLength: { mode: "full" },
+    appearance: "simplified",
+  }, identity, "simplified");
+  assert.deepEqual(payload.standard, {
+    system: "SYNTH", number: "9092", edition: "2026",
+    dataset_id: "synth-flange-hex-wrench-9092",
+  });
 });

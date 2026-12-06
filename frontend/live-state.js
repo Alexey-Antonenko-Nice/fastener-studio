@@ -178,7 +178,13 @@ export function createLiveState() {
     catalogueEmpty: false,
     catalogueRequest: { status: "loading", error: null, epoch: 0 },
     optionsRequest: { status: "idle", error: null, epoch: 0 },
+    compatibleIdentities: [],
+    selectedIdentity: null,
+    selectedIdentitySource: null,
+    resolveRequest: { status: "idle", error: null, epoch: 0, key: null },
+    resolveCandidates: [],
     resolved: null,
+    resolvedKey: null,
     artifact: null,
     preview: { status: "placeholder", message: "Schematic viewport." },
     request: { status: "idle", error: null, epoch: 0 },
@@ -190,6 +196,13 @@ export function setCatalogueLoading(state) {
     ...state,
     catalogueRequest: { status: "loading", error: null, epoch: state.catalogueRequest.epoch + 1 },
     optionsRequest: { status: "idle", error: null, epoch: state.optionsRequest.epoch + 1 },
+    compatibleIdentities: [],
+    selectedIdentity: null,
+    selectedIdentitySource: null,
+    resolveRequest: { status: "waiting", error: null, epoch: state.resolveRequest.epoch + 1, key: null },
+    resolveCandidates: [],
+    resolved: null,
+    resolvedKey: null,
   };
 }
 
@@ -210,6 +223,13 @@ export function applyCatalogue(state, catalogue) {
     availableOptions: emptyOptions(availability[chosen]),
     catalogueRequest: { status: "ready", error: null, epoch: state.catalogueRequest.epoch },
     optionsRequest: { status: "idle", error: null, epoch: state.optionsRequest.epoch },
+    compatibleIdentities: [],
+    selectedIdentity: null,
+    selectedIdentitySource: null,
+    resolveRequest: { status: "idle", error: null, epoch: state.resolveRequest.epoch + 1, key: null },
+    resolveCandidates: [],
+    resolved: null,
+    resolvedKey: null,
     request: { ...state.request, epoch: state.request.epoch + 1 },
   };
 }
@@ -224,6 +244,13 @@ export function applyCatalogueError(state, error) {
       epoch: state.catalogueRequest.epoch,
     },
     optionsRequest: { status: "idle", error: null, epoch: state.optionsRequest.epoch + 1 },
+    compatibleIdentities: [],
+    selectedIdentity: null,
+    selectedIdentitySource: null,
+    resolveRequest: { status: "unavailable", error: null, epoch: state.resolveRequest.epoch + 1, key: null },
+    resolveCandidates: [],
+    resolved: null,
+    resolvedKey: null,
   };
 }
 
@@ -235,7 +262,13 @@ export function selectLiveFamily(state, familyId) {
     familyId,
     selections,
     availableOptions: emptyOptions(state.familyAvailability[familyId]),
+    compatibleIdentities: [],
+    selectedIdentity: null,
+    selectedIdentitySource: null,
+    resolveRequest: { status: "idle", error: null, epoch: state.resolveRequest.epoch + 1, key: null },
+    resolveCandidates: [],
     resolved: null,
+    resolvedKey: null,
     artifact: null,
     preview: { status: "placeholder", message: "Selection changed." },
     request: { status: "idle", error: null, epoch: state.request.epoch + 1 },
@@ -267,10 +300,27 @@ function variantValues(state, selection) {
 
 export function updateLiveSelection(state, patch) {
   const merged = variantValues(state, { ...state.selections, ...patch });
+  const family = FAMILY_BY_ID[state.familyId];
+  const geometryKeys = family?.category === "nut"
+    ? ["nutForm"]
+    : family?.category === "washer"
+      ? ["washerForm"]
+      : family?.category === "set_screw"
+        ? ["point", "drive"]
+        : ["headForm", "drive"];
+  const geometryChanged = geometryKeys.some(
+    (key) => Object.prototype.hasOwnProperty.call(patch, key) && patch[key] !== state.selections?.[key],
+  );
   return {
     ...state,
     selections: merged,
+    ...(geometryChanged
+      ? { selectedIdentity: null, selectedIdentitySource: null, compatibleIdentities: [] }
+      : {}),
+    resolveRequest: { status: "idle", error: null, epoch: state.resolveRequest.epoch + 1, key: null },
+    resolveCandidates: [],
     resolved: null,
+    resolvedKey: null,
     artifact: null,
     preview: { status: "placeholder", message: "Selection changed." },
     request: { status: "idle", error: null, epoch: state.request.epoch + 1 },
@@ -281,7 +331,15 @@ export function updateLiveSelection(state, patch) {
 export function beginLiveOptionsRequest(state) {
   const epoch = state.optionsRequest.epoch + 1;
   return {
-    state: { ...state, optionsRequest: { status: "loading", error: null, epoch } },
+    state: {
+      ...state,
+      optionsRequest: { status: "loading", error: null, epoch },
+      compatibleIdentities: [],
+      resolveCandidates: [],
+      resolveRequest: { status: "waiting", error: null, epoch: state.resolveRequest.epoch + 1, key: null },
+      resolved: null,
+      resolvedKey: null,
+    },
     token: epoch,
   };
 }
@@ -317,7 +375,7 @@ export function normalizeLiveSelection(familyId, selections, options, availabili
   if (family.category === "headed_fastener" && family.id !== "countersunk") {
     if (!bucket.heads.includes(next.headForm)) next.headForm = preferred(bucket.heads, family.defaultHeadForm);
   }
-  const drives = options?.drives?.length ? options.drives : bucket.drives;
+  const drives = bucket.drives;
   if (!drives.includes(next.drive)) next.drive = preferred(drives, family.defaultDrive);
   if (family.category === "set_screw" && !bucket.points.includes(next.point)) {
     next.point = preferred(bucket.points, family.defaultPoint);
@@ -380,22 +438,41 @@ export function normalizeLiveSelection(familyId, selections, options, availabili
   return next;
 }
 
-export function applyLiveOptions(state, token, raw, selections = state.selections) {
+export function preferredIdentitySelection(candidates, previous = null, previousSource = null) {
+  const compatible = previous && candidates.find((candidate) => identityKey(candidate) === identityKey(previous));
+  if (previousSource === "explicit" && compatible) {
+    return { identity: compatible, source: "explicit" };
+  }
+  return candidates.length
+    ? { identity: candidates[0], source: "auto" }
+    : { identity: null, source: null };
+}
+
+export function applyLiveOptions(state, token, raw, selections = state.selections, candidatesOverride = null) {
   if (token !== state.optionsRequest.epoch) return state;
   const availability = state.familyAvailability?.[state.familyId];
   const normalized = normalizeOptions(raw, selections);
   const nextSelections = normalizeLiveSelection(state.familyId, selections, normalized, state.familyAvailability);
+  const candidates = Array.isArray(candidatesOverride) ? candidatesOverride : normalized.standards;
+  const choice = preferredIdentitySelection(candidates, state.selectedIdentity, state.selectedIdentitySource);
   return {
     ...state,
     selections: nextSelections,
     availableOptions: {
       ...normalized,
       heads: [...(availability?.heads ?? [])],
-      drives: normalized.drives.length ? normalized.drives : [...(availability?.drives ?? [])],
+      drives: [...(availability?.drives ?? [])],
       points: [...(availability?.points ?? [])],
       nutForms: [...(availability?.nutForms ?? [])],
       washerForms: [...(availability?.washerForms ?? [])],
     },
+    compatibleIdentities: [...candidates],
+    selectedIdentity: choice.identity,
+    selectedIdentitySource: choice.source,
+    resolveRequest: { status: "idle", error: null, epoch: state.resolveRequest.epoch + 1, key: null },
+    resolveCandidates: [],
+    resolved: null,
+    resolvedKey: null,
     optionsRequest: { status: "ready", error: null, epoch: token },
   };
 }
@@ -416,6 +493,18 @@ export function applyLiveOptionsError(state, token, error) {
       standards: [],
       standardAmbiguous: false,
     },
+    compatibleIdentities: [],
+    selectedIdentity: null,
+    selectedIdentitySource: null,
+    resolveRequest: {
+      status: "unavailable",
+      error: { message: "Compatible options are unavailable.", code: "options_error" },
+      epoch: state.resolveRequest.epoch + 1,
+      key: null,
+    },
+    resolveCandidates: [],
+    resolved: null,
+    resolvedKey: null,
     optionsRequest: {
       status: "error",
       error: { message: error?.message ?? "Compatible options could not be loaded.", code: error?.code ?? "error" },
@@ -433,7 +522,185 @@ const FAMILY_CONTROLS = {
   washer: ["washerForm", "diameter"],
 };
 
-export function liveOptionsPayload(familyId, selections, include = {}) {
+export function identityKey(identity) {
+  if (!identity) return null;
+  return [
+    identity.system ?? "",
+    identity.number ?? "",
+    identity.part ?? "",
+    identity.edition ?? "",
+    identity.form ?? "",
+    identity.dataset_id ?? "",
+    identity.dataset_revision ?? "",
+  ].join("|");
+}
+
+export function identityLabel(identity) {
+  return identity?.designation ?? (
+    identity?.system && identity?.number ? `${identity.system} ${identity.number}` : "Unknown identity"
+  );
+}
+
+export function identityPreference(identity) {
+  if (!identity) return null;
+  const preference = {};
+  for (const key of ["system", "number", "part", "edition", "form", "dataset_id"]) {
+    if (identity[key] != null) preference[key] = identity[key];
+  }
+  return preference;
+}
+
+export function candidatePreference(candidate) {
+  return identityPreference(candidate);
+}
+
+export function selectionComplete(familyId, selections) {
+  const family = FAMILY_BY_ID[familyId];
+  if (!family || !selections) return false;
+  if (family.category === "headed_fastener") {
+    return Boolean(
+      (family.id === "countersunk" || selections.headForm) &&
+      selections.drive && selections.diameterMm &&
+      selections.lengthMm && selections.pitchMm && selections.threadLength,
+    );
+  }
+  if (family.category === "set_screw") {
+    return Boolean(selections.point && selections.drive && selections.diameterMm &&
+      selections.lengthMm && selections.pitchMm);
+  }
+  if (family.category === "nut") {
+    return Boolean(selections.nutForm && selections.diameterMm && selections.pitchMm);
+  }
+  return Boolean(selections.washerForm && selections.diameterMm);
+}
+
+export function liveResolvePayload(familyId, selections, identity, appearance = null) {
+  if (!selectionComplete(familyId, selections)) return null;
+  const family = FAMILY_BY_ID[familyId];
+  const payload = liveOptionsPayload(familyId, selections, {
+    diameter: true, length: true, thread: true, pitch: true,
+  });
+  if (!payload) return null;
+  if (family.category === "washer") {
+    payload.representation = "not_applicable";
+  } else {
+    payload.representation = appearance ?? selections.appearance ?? "simplified";
+  }
+  if (identity) payload.standard = identityPreference(identity);
+  return payload;
+}
+
+export function liveResolveKey(familyId, selections, identity, appearance = null) {
+  const payload = liveResolvePayload(familyId, selections, identity, appearance);
+  return payload ? JSON.stringify(payload) : null;
+}
+
+export function beginResolveRequest(state, identity, key) {
+  const epoch = state.resolveRequest.epoch + 1;
+  return {
+    state: {
+      ...state,
+      selectedIdentity: identity ?? state.selectedIdentity,
+      resolveRequest: { status: "loading", error: null, epoch, key },
+      resolved: null,
+      resolvedKey: null,
+      artifact: null,
+      preview: { status: "placeholder", message: "Resolve pending." },
+      request: { status: "idle", error: null, epoch: state.request.epoch + 1 },
+    },
+    token: epoch,
+  };
+}
+
+export function applyResolveSuccess(state, token, key, raw) {
+  if (token !== state.resolveRequest.epoch || key !== state.resolveRequest.key) return state;
+  const identity = raw?.standard ?? state.selectedIdentity;
+  return {
+    ...state,
+    selectedIdentity: identity,
+    selectedIdentitySource: state.selectedIdentitySource ?? "auto",
+    compatibleIdentities: state.compatibleIdentities.length ? state.compatibleIdentities : [identity],
+    resolveCandidates: state.resolveCandidates,
+    resolveRequest: { status: "ready", error: null, epoch: token, key },
+    resolved: raw,
+    resolvedKey: key,
+    preview: { status: "placeholder", message: "Resolved metadata only; no model generated." },
+  };
+}
+
+export function applyResolveAmbiguous(state, token, key, error) {
+  if (token !== state.resolveRequest.epoch || key !== state.resolveRequest.key) return state;
+  const candidates = Array.isArray(error?.details?.candidates) ? error.details.candidates : [];
+  return {
+    ...state,
+    compatibleIdentities: candidates.length ? candidates : state.compatibleIdentities,
+    resolveCandidates: candidates,
+    selectedIdentity: null,
+    selectedIdentitySource: null,
+    resolveRequest: {
+      status: "ambiguous",
+      error: { message: error?.message ?? "Select a compatible standard or dataset.", code: error?.code ?? "ambiguous_standard" },
+      epoch: token,
+      key,
+    },
+    resolved: null,
+    resolvedKey: null,
+    preview: { status: "placeholder", message: "Identity selection required." },
+  };
+}
+
+export function markResolveNoIdentity(state) {
+  return {
+    ...state,
+    selectedIdentity: null,
+    selectedIdentitySource: null,
+    resolveRequest: { status: "no_identity", error: null, epoch: state.resolveRequest.epoch + 1, key: null },
+    resolved: null,
+    resolvedKey: null,
+  };
+}
+
+export function applyResolveNoIdentity(state, token, key) {
+  if (token !== state.resolveRequest.epoch || key !== state.resolveRequest.key) return state;
+  return {
+    ...state,
+    selectedIdentity: null,
+    resolveRequest: { status: "no_identity", error: null, epoch: token, key },
+    resolved: null,
+    resolvedKey: null,
+  };
+}
+
+export function applyResolveError(state, token, key, error) {
+  if (token !== state.resolveRequest.epoch || key !== state.resolveRequest.key) return state;
+  return {
+    ...state,
+    resolveRequest: {
+      status: "error",
+      error: { message: error?.message ?? "Resolution failed.", code: error?.code ?? "resolve_error" },
+      epoch: token,
+      key,
+    },
+    resolved: null,
+    resolvedKey: null,
+  };
+}
+
+export function selectLiveIdentity(state, identity) {
+  return {
+    ...state,
+    selectedIdentity: identity,
+    selectedIdentitySource: "explicit",
+    resolveRequest: { status: "idle", error: null, epoch: state.resolveRequest.epoch + 1, key: null },
+    resolved: null,
+    resolvedKey: null,
+    artifact: null,
+    preview: { status: "placeholder", message: "Identity selected; resolving." },
+    request: { status: "idle", error: null, epoch: state.request.epoch + 1 },
+  };
+}
+
+export function liveOptionsPayload(familyId, selections, include = {}, standard = null) {
   const family = FAMILY_BY_ID[familyId];
   if (!family || !selections) return null;
   const payload = { category: family.category };
@@ -459,11 +726,15 @@ export function liveOptionsPayload(familyId, selections, include = {}) {
       payload.threaded_length_mm = selections.threadLength.mm;
     }
   }
+  if (standard) payload.standard = identityPreference(standard);
   return payload;
 }
 
-export function visibleControls(familyId) {
-  return [...(FAMILY_CONTROLS[familyId] ?? [])];
+export function visibleControls(familyId, availableOptions = null) {
+  const controls = [...(FAMILY_CONTROLS[familyId] ?? [])];
+  if (!controls.includes("drive") || availableOptions == null) return controls;
+  const drives = availableOptions.drives ?? [];
+  return drives.length > 1 ? controls : controls.filter((control) => control !== "drive");
 }
 
 export function canDownload(state) {

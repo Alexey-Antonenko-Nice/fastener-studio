@@ -266,9 +266,101 @@ option array is not reordered. Slider `input` events update only the draft text;
 native `change` or a valid Enter/blur commit updates state and starts one
 progressive request sequence. Invalid drafts remain local and issue no request.
 
-Summary fields are authoritative selection/option values only. Tool dimensions,
-standard resolution and the resolved dimensional summary remain M1.6.3.3;
-generation stays a later disabled step.
+Summary fields are authoritative resolved values; standard resolution and tool
+dimensions come from `/api/v1/resolve` as described below. Generation remains
+M1.6.3.4 and Download stays disabled.
+
+## Authoritative resolution and disambiguation (M1.6.3.3)
+
+`api-client.js` adds `resolveSelection` as a same-origin POST to
+`/api/v1/resolve`; the successful response is validated for selection,
+classification, standard, dimensions, nominal, thread, mode and eligibility.
+`live-state.js` keeps committed selection, compatible identities, selected
+identity (and whether it was automatic or explicit), resolve epoch/key,
+resolve candidates, resolved payload and resolve error separate. A resolved
+payload is attached to the exact canonical selection/identity key; any
+committed change invalidates it immediately and increments the resolve epoch.
+AbortController plus run/key checks reject stale success and stale error
+responses.
+
+After compatible options are ready, the frontend requests a unique identity
+explicitly. With multiple identities it sends one unqualified resolve; the
+structured 409 `ambiguous_standard` response is a normal disambiguation state
+and supplies candidate dimensions. Candidate cards show only properties the
+resolver actually returned (wrench/Allen size, head/nut/washer dimensions,
+flange/crown/collar) plus stable standard/edition/form/dataset/revision
+identity. No first-candidate or ISO-first selection occurs. A user-selected
+identity is preserved only while it remains compatible; an automatic unique
+selection is not treated as an explicit preference across later changes.
+
+The resolved summary is built in `resolved-summary.js` from a declarative,
+family-specific property schema. Permanent sections are **Selection and thread**
+(Selection for washers), **Mechanical dimensions**, and **Standard and dataset**.
+The same schema renders pending, resolving, ambiguous, resolved and failed states;
+positions do not depend on which values happen to be present.
+
+Each family reserves stable mechanical positions. Ordinary/flanged hex bolts use
+Wrench size, Head height, Flange diameter, Flange thickness, Flange upper angle,
+Overall length and Length reference. All socket forms use Head diameter, Head
+height, Allen key, Socket depth, Flange diameter, Flange thickness, Overall
+length and Length reference. Countersunk drives keep the common head positions
+plus a fixed Drive details position; set screws keep fixed Allen/drive/point
+detail positions; nut and washer forms keep identical family positions.
+Non-applicable properties render an em dash, resolved missing properties render
+`Not established`, and unresolved applicable properties render `Pending
+resolution`. Thread metadata (`exact_nominal`, `full_length`, `not_established`,
+`not_applicable`) is never converted into a fabricated full/formed length.
+
+Unresolved applicable values are displayed as an em dash rather than repeating
+`Pending resolution` in every row. Each row carries an internal state
+(`pending`, `not_applicable`, `not_established` or `resolved`) and an accessible
+description, so the visible simplification does not erase the engineering
+distinction. Resolution state is communicated once in the summary title row,
+next to the status badge.
+
+Drive controls are rendered only when the catalogue reports more than one
+compatible drive for the family. Hexagonal bolts and hex socket screws normalize
+to their canonical external-hex/internal-hex drive, retain it in committed
+selection state, show it in the Selection Summary, and include it in every
+options and resolve request. Countersunk and set-screw families retain their
+graphical drive selector when the catalogue exposes multiple drives. The rule is
+option-driven, not a permanent family exclusion; zero compatible drives keep the
+existing unavailable/error path.
+
+A complete valid selection automatically commits the first catalogue identity
+returned by the backend's `preference_sort_key` ordering (ISO first, then system,
+number, part, edition, form and dataset id). The frontend does not maintain a
+separate engineering preference table and does not re-sort the response. This
+ordering is deterministic preference ordering, not a claim that a later edition
+is current; the backend still refuses unqualified ambiguity.
+
+The active identity lifecycle is explicit: exactly one or multiple identities
+select the preferred identity automatically; an explicit alternative is preserved
+while compatible; geometry-form changes clear it and re-evaluate; incompatible
+identities fall back to the current preferred identity. Automatically selected
+identities remain `auto` and are not user preferences. Resolve requests always
+carry the complete standard identity; `/api/v1/resolve` and `/api/v1/generate`
+retain their strict ambiguity safeguards.
+
+The options endpoint accepts a complete `standard` preference alongside upstream
+geometry filters. The frontend uses this to scope diameter, length, exact thread
+length and pitch options to the active standard, and to discover alternatives
+from the unfiltered upstream response. Changing standards recomputes options and
+preserves compatible values, normalizing incompatible ones deterministically.
+Candidate discriminators are obtained through the existing 409 ambiguity
+response, cached per selection, and do not leave the interface ambiguous.
+
+The compact standard selector is placed after geometry form/drive/point and
+before dimensional sliders. Multiple candidates show the preferred candidate
+first and clearly selected; exactly one identity shows no interactive selector.
+The Selection Summary always displays the active standard.
+
+The Standard and dataset section shows one complete designation, part/form,
+dataset id/revision, synthetic/production status and production eligibility;
+full provenance is available as row help. Ambiguous selections show the candidate
+count and instruct selection in Parameters. Compact fixed-height rows and stable
+family-level summary heights keep the summary and viewport stable within a family
+while Download remains visible and disabled. No CAD is generated.
 
 ## Geometry (M1.4.2)
 
@@ -420,8 +512,9 @@ from `frontend/`. `index.html` defines the permanent three-column workspace.
 `presentation.js` holds static family ids/labels/assets and control defaults;
 `api-client.js` is the same-origin Fetch boundary; `live-state.js` maps catalogue
 variants and normalizes progressive options with epochs/AbortController;
-`dimension-input.js` parses discrete slider/text values; `app.js` renders the live
-controls, states and unresolved summary. `state.js` and
+`dimension-input.js` parses discrete slider/text values; `resolved-summary.js`
+formats the authoritative resolved response; `app.js` renders the live controls,
+identity selection, resolve states and summary. `state.js` and
 `mock-data.js` remain only as legacy test fixtures and are not imported by the
 active configurator.
 

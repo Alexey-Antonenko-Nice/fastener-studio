@@ -241,7 +241,16 @@ def cache_identity(
             "category": resolved.category.value,
             "variant": dict(resolved.variant.to_dict()),
         },
-        "selection": dict(resolved.selection),
+        # The explicit exact threaded length is request criteria, not geometry:
+        # a uniquely resolvable omitted-partial request has the same resolved
+        # thread and dimensions. Keep the resolved thread/length/standard fields
+        # as the identity-bearing values, while preserving the raw selection in
+        # signed artifact tokens.
+        "selection": {
+            key: value
+            for key, value in resolved.selection.items()
+            if key != "threaded_length_um"
+        },
         "dimensions": dimensions,
         "thread": resolved.thread.to_dict() if resolved.thread is not None else None,
         "length": resolved.length.to_dict() if resolved.length is not None else None,

@@ -35,14 +35,95 @@ Accepts a partial selection and returns dependent option sets:
 ```
 
 The response includes available drives, diameters, pitches, lengths, coverages,
-standards and `standard_ambiguous`. It does not return a Cartesian product.
+standards, dataset revisions and `standard_ambiguous`. Only candidates with at
+least one compatible size and, when supplied, compatible length/coverage/thread
+constraints contribute to `standards`/`standard_ambiguous`; incompatible filters
+produce controlled empty lists. It does not return a
+Cartesian product.
+
+When a nominal length is supplied, the options also include:
+
+```json
+{
+  "thread_coverages": ["full", "partial"],
+  "thread_length_options": [
+    {"thread_coverage": "full"},
+    {"thread_coverage": "partial", "threaded_length_mm": "16.0"}
+  ],
+  "thread_length_options_require_length": false
+}
+```
+
+`thread_length_options` is derived only from matching eligible dataset entries.
+Full appears only when a full-coverage option exists; a numeric partial entry
+appears only when the dataset declares that exact nominal threaded length.
+Values are deduplicated and ordered full-first, then numerically. A partial-only
+length never advertises Full. When no nominal length is supplied the array is
+empty and `thread_length_options_require_length` is true; the frontend requests
+the thread options after selecting length. An exact `threaded_length_mm` filter
+returns only the matching partial entry.
+
+### Standard selection behavior
+
+Options expose every compatible standard identity and set `standard_ambiguous`
+when more than one exists. For a complete selection, the public API resolves only
+when exactly one compatible candidate identity remains:
+
+- zero candidates: existing structured failure;
+- one candidate: normal resolution;
+- multiple distinct candidate identities: HTTP 409 `ambiguous_standard`;
+- explicit `standard`/`dataset_id` resolving to one candidate: normal;
+- explicit preference still matching multiple editions/forms/datasets: structured
+  ambiguity.
+
+Candidates are ordered deterministically by `preference_sort_key` (ISO first,
+then system, number, part, edition, form, dataset id). Ordering is only for the
+response; it never authorizes selecting the first candidate. The internal domain
+resolver retains its established default for non-API callers/tools, but the HTTP
+boundary always requires a unique identity.
+
+For the synthetic M16 flange-bolt series (`SYNTH 9090`/`9091`/`9092` with
+24/21/22 mm WAF), an unqualified complete request returns 409 with all three
+candidates and their WAF discriminators. Explicit standard identity selects
+9090=24, 9091=21 or 9092=22. Clients must handle `standard_ambiguous` and require
+explicit user selection; no silent default is available from the public API.
 
 ### `POST /api/v1/resolve`
 
 Accepts a complete public selection and returns safe resolution metadata:
-selection, classification, standard/edition, nominal dimensions, resolved
-`dimensions` (decimal `value_mm`/`value_deg`, canonical internal units),
-coverage, representations and coordinate conventions. It never invokes CAD.
+selection, classification, standard/edition plus dataset identity/revision,
+nominal dimensions, resolved `dimensions` (decimal `value_mm`/`value_deg`,
+canonical internal units), thread/length metadata, representations and
+coordinate conventions. It never invokes CAD.
+
+For headed fasteners the resolved response includes:
+
+```json
+{
+  "nominal": {
+    "diameter_mm": "8.0",
+    "pitch_mm": "1.25",
+    "length_mm": "30.0",
+    "length_reference": "from_bearing_face",
+    "overall_length_mm": "35.3",
+    "overall_length_source": "derived_bearing_face_plus_head_height"
+  },
+  "thread": {
+    "coverage": "partial",
+    "nominal_threaded_length_mm": "16.0",
+    "threaded_length_status": "exact_nominal"
+  },
+  "thread_coverage": "partial",
+  "requested_representation": "simplified"
+}
+```
+
+Status values are `exact_nominal` (partial with explicit nominal threaded
+length), `full_length` (full-coverage length where the domain establishes it),
+`not_established` (coverage exists but no numerical nominal threaded length is
+declared) and `not_applicable` (no external thread length, including nuts and
+washers). Null is not used to mean several different things. No unthreaded or
+fully-formed-thread length is fabricated.
 
 Development catalogue support includes the accepted synthetic `flanged_hex`
 headed variant, `flanged` nut variant, and the `button` / `flanged_button`
@@ -86,7 +167,8 @@ not implemented.
   "diameter_mm": "6",
   "pitch_mm": "1",
   "length_mm": "20",
-  "thread_coverage": "full",
+  "thread_coverage": "partial",
+  "threaded_length_mm": "13",
   "representation": "simplified",
   "standard": {"system": "ISO", "number": "4017", "edition": "2022"}
 }
@@ -111,19 +193,46 @@ keys or filesystem paths, and default to a one-hour lifetime
 Lookup recalculates the expected canonical cache identity and rejects a token
 when dataset revision, resolved dimensions, generator/exporter/kernel
 compatibility or representation has changed. Identifiers are
-process/configuration scoped; a server restart may invalidate them. Expired, corrupted, evicted or ineligible artifacts return 404 and are not
-regenerated automatically.
+process/configuration scoped; a server restart may invalidate them. The geometry cache identity is intentionally request-insensitive to an explicitly supplied exact threaded length when the resolved thread is otherwise identical: an exact and a unique unqualified partial selection share one STEP cache entry, while their signed tokens preserve their different request criteria. Different resolved threaded lengths remain distinct. Expired, corrupted, evicted or ineligible artifacts return 404 and are not
+regenerated automatically. Tokens created before `threaded_length_um` existed
+remain decodable because the field is omitted for full and unqualified partial
+selections. Exact-length tokens include the field. An old token for an omitted
+partial selection that is now ambiguous is rejected rather than reconstructed
+against an arbitrary candidate.
 
-## Thread-length integration gap
+## Exact threaded-length selection
 
-API v1 currently accepts `thread_coverage` (`full` or `partial`) but has no
-`threaded_length_mm` request field. Resolution returns nominal diameter, pitch,
-coverage and nominal length, but does not expose a resolved specific threaded
-length. The M1.6.1 combined **Thread length** control therefore remains mock-only:
-a specific UI value conceptually maps to `thread_coverage: "partial"` plus a
-future `threaded_length_mm`, while full maps to `thread_coverage: "full"`.
-M1.6.3 must extend the selection/resolution contract before this control drives
-real generation. No such backend support is claimed now.
+`threaded_length_mm` is an optional decimal millimetre string (the existing
+numeric convention also accepts JSON numbers) converted exactly to canonical
+micrometres. It is valid only for headed fasteners with
+`thread_coverage: "partial"`.
+
+Rules:
+
+- Full coverage: omit `threaded_length_mm`.
+- Partial with exact: `thread_coverage: "partial"` plus
+  `threaded_length_mm`, which must equal a declared
+  `partial_thread_length_um` for the selected nominal length.
+- Partial without exact: retained for compatibility. If only one candidate
+  nominal threaded length exists it resolves; if distinct candidates exist the
+  API returns `409 ambiguous_standard` with `fields:
+  ["threaded_length_mm"]` and candidates carrying dataset identity,
+  revision, relevant dimensions and `threaded_length_mm`.
+- Full + exact, exact >= nominal length, exact on set screws/nuts/washers and
+  unknown exact lengths are rejected. Set screws remain full-only; nuts and
+  washers have no external threaded-length selection.
+- Countersunk nominal length includes the head; `threaded_length_mm` remains the
+  catalogue nominal threaded length, never the overall length or visual groove
+  length.
+
+The synthetic M16 flange-bolt comparison datasets remain distinct standards
+(`SYNTH 9090`/`9091`/`9092`) with 24/21/22 mm width across flats. Options list
+all three identities and revisions; explicit standard selection resolves the
+intended candidate. These are not normative DIN/ISO series claims.
+
+The exact value travels unchanged through `/resolve`, `/generate`, the signed
+selection payload, worker reconstruction and cache identity. A partial request
+is never turned into an arbitrary client-supplied geometry length.
 
 ## Errors
 
@@ -135,7 +244,7 @@ Structured envelope:
 
 Representative codes: `invalid_request`, `invalid_selection`,
 `unsupported_configuration`, `unsupported_representation`,
-`no_matching_dataset`, `ambiguous_standard`, `dataset_not_production_eligible`,
+`no_matching_dataset`, `ambiguous_standard` (including exact-thread ambiguity), `dataset_not_production_eligible`,
 `artifact_not_found`, `artifact_expired`, `worker_saturated`,
 `worker_timeout`, `artifact_cache_capacity_exhausted`. Responses retain stable
 status classes and `Retry-After` where the existing worker gate supplies it.

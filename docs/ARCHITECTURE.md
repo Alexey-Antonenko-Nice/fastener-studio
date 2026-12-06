@@ -41,7 +41,7 @@ is not. Verified decisions:
   common/variant/length dimension composition, explicit nominal/min/max/CAD values and modelling
   policies, rule identifiers and provenance/publication metadata ([DATASET_SCHEMA.md](DATASET_SCHEMA.md)).
 - Integer micrometre/millidegree representation; exact diameter, pitch and length matching.
-- Pure resolver with deterministic ISO-first default preference, exact explicit standard matching,
+- Pure domain resolver with deterministic ISO-first ordering/default preference for internal callers, exact explicit standard matching,
   distinct invalid-combination and missing-dataset errors, and a typed resolved definition.
 - Production eligibility gate: verified **and** publication-permitted only.
 - Twelve synthetic fixtures under `tests/fixtures/datasets/`; `data/datasets/` remains empty and no
@@ -102,7 +102,7 @@ resolved definition domain/resolved.py         typed values + provenance + eligi
   size dimensions, per-variant overrides and per-length overrides, validated against the exact
   selected variant.
 - **Resolution** is pure: it filters datasets by classification, applies the explicit preference
-  or the ISO-first default, validates the size/pitch/length/coverage combination for the exact
+  or the internal ISO-first default, validates the size/pitch/length/coverage combination for the exact
   variant, resolves dimensions through the declared modelling policy, and returns a
   `ResolvedFastener` recording the variant, standard, dataset revision, dimension sources and
   policies, thread tolerance, product grade, length reference, provenance and production
@@ -176,11 +176,60 @@ Family switching intentionally resets to family defaults rather than restoring a
 prior configuration.
 
 Selection mutation and options-response tokens use the existing monotonic epoch
-mechanism. M1.6.3 should extend it with correlated catalogue/options/resolve/
-generation request slices and selection signatures; ambiguous standards must
-surface candidates rather than selecting the first match. The exact live-API
-transition contract is recorded in the external M1.6.2 audit and summarized in
-the frontend README. The mock per-length thread-coverage limitation remains.
+mechanism. The authoritative backend exact threaded-length contract and options
+arrived in M1.6.3.1. M1.6.3.2 should extend the frontend with correlated
+catalogue/options/resolve/generation request slices and selection signatures;
+ambiguous standards must surface candidates rather than selecting the first
+match. The exact live-API transition contract is recorded in the external M1.6.2
+audit.
+
+## Authoritative threaded-length contract (M1.6.3.1)
+
+`threaded_length_mm` is an optional exact nominal partial-thread selection. It is
+parsed through the existing decimal millimetre-to-micrometre path, stored as
+`HeadedSelection.threaded_length_um`, included in the canonical selection mapping
+and filtered against the dataset's explicit `LengthOption.partial_thread_length_um`.
+It never applies an arbitrary client length to geometry.
+
+Full coverage carries no exact threaded length. Partial coverage may omit the
+field only when the candidate is unique; distinct partial lengths produce the
+existing ambiguity response with candidate identities and dimensional
+discriminators. Contradictory full+exact requests are rejected. Options expose
+`thread_length_options` only for a selected nominal length, deduplicated and
+ordered (full first, then numeric), plus `thread_length_options_require_length`.
+All other option lists remain derived from eligible datasets.
+
+Cache identity versus request identity: the raw signed selection keeps
+`threaded_length_um` when supplied, but the geometry cache identity excludes that
+request-only field. Resolved thread/dimensions/standard/dataset/policy already
+carry geometry equivalence, so an explicit unique partial length and the same
+unqualified partial request share one cache key and one STEP artifact while their
+signed tokens may differ. Different resolved threaded lengths remain distinct
+through the resolved thread fields. Cache schema/compatibility revisions were
+not changed.
+
+Resolved responses add `nominal.length_reference`, overall length/source, and a
+`thread` object with coverage, exact nominal threaded length and status
+(`exact_nominal`, `full_length`, `not_established`, `not_applicable`). Cache
+identity already consumes the canonical selection and resolved thread, so full,
+partial and exact variants are distinct; no compatibility revision changed.
+Signed tokens that omit the new field remain decodable. Exact values are included
+in new tokens.
+
+## Public API identity uniqueness (M1.6.3.1.2)
+
+The HTTP boundary calls the pure resolver with a unique-identity requirement. A
+complete unqualified selection with more than one compatible standard/dataset
+identity returns structured 409 ambiguity rather than the resolver's internal
+preference-ordered default. Candidate ordering remains ISO-first/system/number/
+part/edition/form/dataset, and every candidate carries identity, revision,
+nominal dimensions, threaded length and relevant dimensional discriminators.
+Explicit standard/dataset preference still resolves normally and still refuses
+multiple remaining editions/forms/datasets. `/generate` uses the same policy, so
+ambiguous requests fail before the cache or CAD worker. Internal tools/tests keep
+the established default resolver behavior. Artifact reconstruction uses the same
+unique-identity policy; legacy tokens that now match multiple identities are
+rejected as unavailable rather than reassigned.
 
 ## Geometry (M1.4.2)
 
@@ -355,7 +404,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-857 tests: 437 infrastructure and 420 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
+879 tests: 457 infrastructure and 422 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

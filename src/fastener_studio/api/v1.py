@@ -10,8 +10,8 @@ from flask import Blueprint, Response, current_app, g, jsonify, request
 from ..cad.cache import CacheService, cache_identity
 from ..config import Settings
 from ..domain.catalogue import Catalogue
-from ..domain.classification import selection_category, selection_to_mapping
-from ..domain.errors import ApiError
+from ..domain.classification import ComponentCategory, selection_category, selection_to_mapping
+from ..domain.errors import AmbiguousStandard, ApiError
 from ..domain.policy import GenerationPolicy
 from ..domain.resolver import resolve
 from ..domain.units import format_mm
@@ -82,13 +82,27 @@ def _options(representation: str):
 
 
 def _resolve(selection):
-    return resolve(_catalogue(), selection, require_production=not _settings().development_enabled)
+    return resolve(
+        _catalogue(),
+        selection,
+        require_production=not _settings().development_enabled,
+        require_unique_identity=True,
+    )
 
 
-def _resolution_payload(resolved, selection) -> dict[str, Any]:
+def _resolution_payload(resolved, selection, representation: str = "simplified") -> dict[str, Any]:
     thread = resolved.thread
     length = resolved.length
     category = selection_category(selection)
+    threaded_length_um = thread.threaded_length_um if thread is not None else None
+    if thread is None or category is ComponentCategory.NUT:
+        threaded_status = "not_applicable"
+    elif thread.coverage == "partial" and threaded_length_um is not None:
+        threaded_status = "exact_nominal"
+    elif thread.coverage == "full" and threaded_length_um is not None:
+        threaded_status = "full_length"
+    else:
+        threaded_status = "not_established"
     return {
         "mode": _mode(),
         "category": category.value,
@@ -111,8 +125,23 @@ def _resolution_payload(resolved, selection) -> dict[str, Any]:
             "diameter_mm": format_mm(thread.diameter_um) if thread is not None else None,
             "pitch_mm": format_mm(thread.pitch_um) if thread is not None else None,
             "length_mm": format_mm(length.nominal_um) if length is not None else None,
+            "length_reference": length.reference if length is not None else None,
+            "overall_length_mm": (
+                format_mm(length.overall_um)
+                if length is not None and length.overall_um is not None
+                else None
+            ),
+            "overall_length_source": length.overall_source if length is not None else None,
+        },
+        "thread": {
+            "coverage": thread.coverage if thread is not None else None,
+            "nominal_threaded_length_mm": (
+                format_mm(threaded_length_um) if threaded_length_um is not None else None
+            ),
+            "threaded_length_status": threaded_status,
         },
         "thread_coverage": thread.coverage if thread is not None else None,
+        "requested_representation": representation,
         "representations": supported_representations(category),
         "coordinate_and_length_conventions": {
             "units": "mm",
@@ -145,9 +174,20 @@ def _safe_artifact_filename(category: str, key: str) -> str:
     return candidate
 
 
-def _generation_payload(result, selection, requested: str) -> dict[str, Any]:
+def _generation_payload(result, selection, requested: str, resolved=None) -> dict[str, Any]:
     manifest = result.manifest
     standard = manifest.get("standard", {})
+    if resolved is not None:
+        standard = {
+            "designation": resolved.standard.designation,
+            "system": resolved.standard.system,
+            "number": resolved.standard.number,
+            "part": resolved.standard.part,
+            "edition": resolved.standard.edition,
+            "form": resolved.standard.form,
+            "dataset_id": resolved.standard.dataset_id,
+            "dataset_revision": resolved.standard.dataset_revision,
+        }
     measurements = manifest.get("measurements", {})
     bbox = measurements.get("bbox_mm", [])
     volume = measurements.get("volume_mm3")
@@ -185,6 +225,7 @@ def _generation_payload(result, selection, requested: str) -> dict[str, Any]:
             "designation": standard.get("designation"),
             "edition": standard.get("edition"),
             "dataset_id": standard.get("dataset_id"),
+            "dataset_revision": standard.get("dataset_revision"),
         },
         "classification": classification,
         "selection": selection_map,
@@ -216,7 +257,14 @@ def _artifact_context(artifact_id: str):
         representation = "simplified"
     if representation not in {"simplified", "visual"}:
         raise ApiError("Artifact identifier is invalid.", code="artifact_not_found", status=404)
-    resolved = _resolve(selection)
+    try:
+        resolved = _resolve(selection)
+    except AmbiguousStandard as exc:
+        raise ApiError(
+            "Artifact selection is no longer uniquely resolvable.",
+            code="artifact_not_found",
+            status=404,
+        ) from exc
     options = _options(representation)
     policy = GenerationPolicy.DEVELOPMENT if namespace == "development" else GenerationPolicy.PRODUCTION
     expected_key, _expected_namespace = cache_identity(resolved, options, policy)
@@ -248,8 +296,8 @@ def catalogue_options() -> Response:
 
 @v1_bp.post("/resolve")
 def resolve_selection() -> Response:
-    selection, _representation = selection_payload(_json_body())
-    return jsonify(_resolution_payload(_resolve(selection), selection))
+    selection, representation = selection_payload(_json_body())
+    return jsonify(_resolution_payload(_resolve(selection), selection, representation))
 
 
 @v1_bp.post("/generate")
@@ -263,7 +311,7 @@ def generate() -> Response:
         GenerationPolicy.DEVELOPMENT if _settings().development_enabled else GenerationPolicy.PRODUCTION,
     )
     try:
-        return jsonify(_generation_payload(result, selection, representation))
+        return jsonify(_generation_payload(result, selection, representation, resolved))
     finally:
         result.close()
 
@@ -308,9 +356,9 @@ class _ArtifactStream:
 
 @v1_bp.get("/artifacts/<artifact_id>")
 def artifact_metadata(artifact_id: str) -> Response:
-    result, _resolved, selection, representation = _artifact_context(artifact_id)
+    result, resolved, selection, representation = _artifact_context(artifact_id)
     try:
-        return jsonify(_generation_payload(result, selection, representation))
+        return jsonify(_generation_payload(result, selection, representation, resolved))
     finally:
         result.close()
 

@@ -46,6 +46,7 @@ from .dataset import (
     Variant,
     required_dimension_keys,
 )
+from .units import format_mm
 from .errors import (
     AmbiguousStandard,
     DatasetNotProductionEligible,
@@ -179,8 +180,15 @@ def resolve(
     selection: Any,
     *,
     require_production: bool = False,
+    require_unique_identity: bool = False,
 ) -> ResolvedFastener:
-    """Resolve one user selection into a typed geometry definition."""
+    """Resolve one user selection into a typed geometry definition.
+
+    ``require_unique_identity`` is an API-boundary policy: without an explicit
+    standard preference, multiple compatible dataset identities raise structured
+    ambiguity instead of selecting the first preference-ordered candidate.
+    Default internal callers retain their established deterministic default.
+    """
 
     category = selection_category(selection)
     filters = _selection_filters(selection)
@@ -205,6 +213,38 @@ def resolve(
                 },
             )
         if len(exact) > 1:
+            resolutions: dict[str, ResolvedFastener] = {}
+            attempts: list[tuple[Dataset, InvalidCombination]] = []
+            for dataset in exact:
+                try:
+                    resolutions[dataset.dataset_id] = _resolve_with_dataset(
+                        dataset,
+                        selection,
+                        category,
+                        basis="explicit_standard",
+                        considered=(dataset.dataset_id,),
+                    )
+                except InvalidCombination as exc:
+                    attempts.append((dataset, exc))
+            if len(resolutions) > 1:
+                ordered = sorted(
+                    resolutions.values(), key=lambda item: preference_sort_key(item.standard)
+                )
+                ordered_datasets = tuple(
+                    dataset
+                    for dataset in exact
+                    if dataset.dataset_id
+                    in {item.standard.dataset_id for item in ordered}
+                )
+                raise _ambiguity(
+                    f"More than one dataset matches the requested standard "
+                    f"{preference.designation}.",
+                    ordered_datasets,
+                    preference.designation,
+                    resolutions=resolutions,
+                )
+            if len(resolutions) == 1:
+                return next(iter(resolutions.values()))
             raise _ambiguity(
                 f"More than one dataset matches the requested standard "
                 f"{preference.designation}.",
@@ -316,41 +356,123 @@ def resolve(
             },
         )
 
+    dataset_by_id = {dataset.dataset_id: dataset for dataset in candidates}
+    requested_threaded = getattr(selection, "threaded_length_um", None)
+    if (
+        isinstance(selection, HeadedSelection)
+        and selection.thread_coverage is ThreadCoverage.PARTIAL
+        and requested_threaded is None
+    ):
+        threaded_values = {
+            candidate.thread.threaded_length_um
+            for candidate in resolutions.values()
+            if candidate.thread is not None
+            and candidate.thread.threaded_length_um is not None
+        }
+        if len(threaded_values) > 1:
+            candidates_with_lengths = tuple(
+                dataset_by_id[dataset_id] for dataset_id in resolutions
+            )
+            raise _ambiguity(
+                "Multiple partial threaded lengths can serve this selection; "
+                "specify threaded_length_mm.",
+                candidates_with_lengths,
+                " or ".join(str(value) for value in sorted(threaded_values)),
+                resolutions=resolutions,
+                field="threaded_length_mm",
+                kind="threaded_length",
+            )
+
     # Ambiguity: two datasets with the same system/number/part that can both serve
     # the request must be disambiguated by edition, form or dataset id.
     by_key: dict[tuple[str, str, str | None], list[Dataset]] = {}
-    dataset_by_id = {dataset.dataset_id: dataset for dataset in candidates}
     for dataset_id in resolutions:
         dataset = dataset_by_id[dataset_id]
         by_key.setdefault(dataset.standard.key, []).append(dataset)
     for key, group in by_key.items():
-        if len(group) > 1:
+        if len(group) > 1 and not require_unique_identity:
             raise _ambiguity(
                 "Multiple datasets with the same standard number can serve this "
                 "selection; specify the edition, form or dataset.",
                 tuple(group),
                 " or ".join(dataset.standard.designation for dataset in group),
+                resolutions=resolutions,
             )
 
     ordered = sorted(resolutions.values(), key=lambda item: preference_sort_key(item.standard))
+    if require_unique_identity and len(ordered) > 1:
+        ordered_datasets = tuple(dataset_by_id[item.standard.dataset_id] for item in ordered)
+        raise _ambiguity(
+            "Multiple compatible standard or dataset identities can serve this "
+            "selection; specify the standard or dataset.",
+            ordered_datasets,
+            "explicit standard or dataset identity required",
+            resolutions=resolutions,
+        )
     return ordered[0]
 
 
-def _ambiguity(message: str, datasets: tuple[Dataset, ...], requested: str) -> AmbiguousStandard:
+def _ambiguity(
+    message: str,
+    datasets: tuple[Dataset, ...],
+    requested: str,
+    *,
+    resolutions: dict[str, ResolvedFastener] | None = None,
+    field: str = "standard_preference",
+    kind: str = "standard_identity",
+) -> AmbiguousStandard:
+    candidates = []
+    for dataset in datasets:
+        candidate = {
+            "designation": dataset.standard.designation,
+            "system": dataset.standard.system,
+            "number": dataset.standard.number,
+            "part": dataset.standard.part,
+            "edition": dataset.standard.edition,
+            "form": dataset.standard.form,
+            "dataset_id": dataset.dataset_id,
+            "dataset_revision": dataset.standard.dataset_revision,
+        }
+        resolved = resolutions.get(dataset.dataset_id) if resolutions else None
+        if resolved is not None:
+            discriminator_keys = (
+                "width_across_flats",
+                "drive_recess_across_flats",
+                "head_height",
+                "head_diameter",
+                "flange_diameter",
+                "nut_height",
+                "external_diameter",
+            )
+            candidate["dimensions"] = {
+                key: format_mm(resolved.dimensions[key].value_um)
+                for key in discriminator_keys
+                if key in resolved.dimensions
+                and resolved.dimensions[key].value_um is not None
+            }
+            if resolved.thread is not None:
+                candidate["thread_coverage"] = resolved.thread.coverage
+                candidate["nominal"] = {
+                    "diameter_mm": format_mm(resolved.thread.diameter_um),
+                    "pitch_mm": format_mm(resolved.thread.pitch_um),
+                    "length_mm": (
+                        format_mm(resolved.length.nominal_um)
+                        if resolved.length is not None
+                        else None
+                    ),
+                }
+                if resolved.thread.threaded_length_um is not None:
+                    candidate["threaded_length_mm"] = format_mm(
+                        resolved.thread.threaded_length_um
+                    )
+        candidates.append(candidate)
     return AmbiguousStandard(
         message,
-        field="standard_preference",
+        field=field,
         details={
             "requested": requested,
-            "candidates": [
-                {
-                    "designation": dataset.standard.designation,
-                    "edition": dataset.standard.edition,
-                    "form": dataset.standard.form,
-                    "dataset_id": dataset.dataset_id,
-                }
-                for dataset in datasets
-            ],
+            "ambiguity_kind": kind,
+            "candidates": candidates,
         },
     )
 
@@ -415,6 +537,21 @@ def _resolve_with_dataset(
                 field="length_um",
                 dataset_id=dataset.dataset_id,
                 details={"available_lengths_um": [entry.length_um for entry in size.lengths]},
+            )
+        requested_threaded = getattr(selection, "threaded_length_um", None)
+        if requested_threaded is not None and option.partial_thread_length_um != requested_threaded:
+            raise InvalidCombination(
+                f"Dataset {dataset.dataset_id} does not declare threaded length "
+                f"{requested_threaded} um at nominal length {length_um} um.",
+                field="threaded_length_um",
+                dataset_id=dataset.dataset_id,
+                details={
+                    "available_threaded_lengths_um": (
+                        [option.partial_thread_length_um]
+                        if option.partial_thread_length_um is not None
+                        else []
+                    )
+                },
             )
         if option.variants is not None and variant not in option.variants:
             raise InvalidCombination(
@@ -634,7 +771,10 @@ def _thread_spec(
 
     threaded_length: int | None
     if coverage is ThreadCoverage.PARTIAL:
-        threaded_length = option.partial_thread_length_um
+        requested_threaded = getattr(selection, "threaded_length_um", None)
+        threaded_length = (
+            requested_threaded if requested_threaded is not None else option.partial_thread_length_um
+        )
         if threaded_length is None:
             raise MissingDimension(
                 f"Dataset {dataset.dataset_id} does not provide a partial thread length "

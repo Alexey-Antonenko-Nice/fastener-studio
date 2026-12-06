@@ -47,6 +47,7 @@ def headed(
     length: str = "30",
     coverage: str = "full",
     standard: StandardPreference | None = None,
+    threaded: str | None = None,
 ) -> HeadedSelection:
     return HeadedSelection(
         head=head,
@@ -56,6 +57,7 @@ def headed(
         length_um=mm(length),
         thread_coverage=coverage,
         standard_preference=standard,
+        threaded_length_um=mm(threaded) if threaded is not None else None,
     )
 
 
@@ -325,13 +327,22 @@ def test_resolved_definition_is_json_serialisable() -> None:
 
 def test_selection_values_are_never_changed() -> None:
     catalogue = fixture_catalogue()
-    selection = headed(pitch="1.25", length="40", coverage="partial")
+    selection = headed(pitch="1.25", length="40", coverage="partial", threaded="22")
     resolved = resolve(catalogue, selection)
     assert resolved.thread is not None
     assert resolved.thread.diameter_um == selection.diameter_um
     assert resolved.thread.pitch_um == selection.pitch_um
     assert resolved.length is not None
     assert resolved.length.nominal_um == selection.length_um
+
+
+def test_omitted_partial_threaded_length_is_ambiguous_across_candidates() -> None:
+    catalogue = fixture_catalogue()
+    with pytest.raises(AmbiguousStandard) as caught:
+        resolve(catalogue, headed(pitch="1.25", length="40", coverage="partial"))
+    candidates = caught.value.details["candidates"]
+    assert {candidate["threaded_length_mm"] for candidate in candidates} == {"22.0", "24.0"}
+    assert caught.value.field == "threaded_length_mm"
 
 
 def test_overall_length_derivation_is_explicit() -> None:
@@ -465,3 +476,30 @@ def test_resolved_contract_carries_variant_provenance_grade_and_modelling() -> N
     assert head_height["modelling"] == "midpoint"
     assert head_height["value_um"] == 5300
     assert head_height["value_mm"] == "5.3"
+
+
+def test_exact_threaded_length_selects_between_distinct_partial_candidates() -> None:
+    import copy
+
+    catalogue = fixture_catalogue()
+    document = copy.deepcopy(dataset_dict())
+    document["dataset_id"] = "synth-headed-9099"
+    document["standard"]["number"] = "9099"
+    document["dataset_revision"] = "test-1"
+    for size in document["sizes"]:
+        for option in size.get("lengths", []):
+            if option.get("length") == "30" and option.get("threaded_length") == "15":
+                option["threaded_length"] = "18"
+    catalogue = Catalogue((*tuple(catalogue), parse(document)))
+    base = headed(diameter="6.0", pitch="1.0", length="30", coverage="partial")
+    with pytest.raises(AmbiguousStandard) as caught:
+        resolve(catalogue, base)
+    assert {c["threaded_length_mm"] for c in caught.value.details["candidates"]} == {"15.0", "18.0"}
+    selected_15 = resolve(catalogue, replace(base, threaded_length_um=mm("15")))
+    selected_18 = resolve(catalogue, replace(base, threaded_length_um=mm("18")))
+    assert selected_15.standard.number != "9099"
+    assert selected_18.standard.number == "9099"
+    assert selected_15.thread.threaded_length_um == 15000
+    assert selected_18.thread.threaded_length_um == 18000
+    with pytest.raises(InvalidCombination):
+        resolve(catalogue, replace(base, threaded_length_um=mm("19")))

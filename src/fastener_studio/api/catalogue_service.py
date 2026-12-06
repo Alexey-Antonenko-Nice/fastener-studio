@@ -27,7 +27,7 @@ from ..domain.classification import (
 )
 from ..domain.dataset import Dataset, SizeSpec, Variant
 from ..domain.errors import ApiError, SelectionError
-from ..domain.standards import StandardIdentity, StandardPreference
+from ..domain.standards import StandardIdentity, StandardPreference, preference_sort_key
 from ..domain.units import QuantityError, format_mm, parse_length_um
 
 HEAD_DRIVE_SUPPORT: dict[HeadGeometry, frozenset[DriveType]] = {
@@ -177,6 +177,7 @@ def _standard_payload(standard: StandardIdentity) -> dict[str, Any]:
         "edition": standard.edition,
         "form": standard.form,
         "dataset_id": standard.dataset_id,
+        "dataset_revision": standard.dataset_revision,
     }
 
 
@@ -291,11 +292,12 @@ _OPTION_FIELDS = {
     "pitch_mm",
     "length_mm",
     "thread_coverage",
+    "threaded_length_mm",
     "standard",
 }
 
 
-def _partial_filters(payload: Mapping[str, Any]) -> tuple[ComponentCategory, dict[str, Any], int | None, int | None, int | None, ThreadCoverage | None, StandardPreference | None]:
+def _partial_filters(payload: Mapping[str, Any]) -> tuple[ComponentCategory, dict[str, Any], int | None, int | None, int | None, ThreadCoverage | None, int | None, StandardPreference | None]:
     unknown = sorted(set(payload) - _OPTION_FIELDS)
     if unknown:
         raise ApiError(
@@ -326,12 +328,23 @@ def _partial_filters(payload: Mapping[str, Any]) -> tuple[ComponentCategory, dic
     pitch = _mm(payload["pitch_mm"], "pitch_mm") if "pitch_mm" in payload else None
     length_um = _mm(payload["length_mm"], "length_mm") if "length_mm" in payload else None
     coverage = _enum(payload["thread_coverage"], ThreadCoverage, "thread_coverage") if "thread_coverage" in payload else None
+    threaded = _mm(payload["threaded_length_mm"], "threaded_length_mm") if "threaded_length_mm" in payload else None
+    if threaded is not None:
+        if coverage is ThreadCoverage.FULL:
+            raise ApiError(
+                "threaded_length_mm is only valid with partial thread coverage.",
+                code="invalid_request",
+                status=422,
+                fields=["threaded_length_mm"],
+            )
+        if coverage is None:
+            coverage = ThreadCoverage.PARTIAL
     preference = _preference(payload.get("standard"))
-    return category, filters, diameter, pitch, length_um, coverage, preference
+    return category, filters, diameter, pitch, length_um, coverage, threaded, preference
 
 
 def options_payload(catalogue: Catalogue, payload: Mapping[str, Any], *, development: bool) -> dict[str, Any]:
-    category, filters, diameter, pitch, length_um, coverage, preference = _partial_filters(payload)
+    category, filters, diameter, pitch, length_um, coverage, threaded, preference = _partial_filters(payload)
     matched: list[tuple[Dataset, Variant]] = []
     for dataset in _eligible_datasets(catalogue, development):
         if dataset.category is not category:
@@ -353,9 +366,10 @@ def options_payload(catalogue: Catalogue, payload: Mapping[str, Any], *, develop
     pitches: set[int] = set()
     lengths: set[int] = set()
     coverages: set[str] = set()
+    thread_length_options: list[dict[str, Any]] = []
     standards = {}
     for dataset, variant in matched:
-        standards[(dataset.standard.system, dataset.standard.number, dataset.standard.edition, dataset.standard.dataset_id)] = dataset.standard
+        viable_standard = False
         for size in _sizes_for(dataset, variant):
             if diameter is not None and size.diameter_um != diameter:
                 continue
@@ -364,22 +378,73 @@ def options_payload(catalogue: Catalogue, payload: Mapping[str, Any], *, develop
             diameters.add(size.diameter_um)
             if size.pitch_um is not None:
                 pitches.add(size.pitch_um)
-            for option in _lengths_for(size, variant):
+            options_for_size = list(_lengths_for(size, variant))
+            if length_um is None:
+                viable_standard = True
+            for option in options_for_size:
                 if coverage is not None and coverage not in option.coverages:
                     continue
                 if length_um is not None and option.length_um != length_um:
                     continue
+                if threaded is not None and option.partial_thread_length_um != threaded:
+                    continue
+                viable_standard = True
                 lengths.add(option.length_um)
-                coverages.update(item.value for item in option.coverages)
+                if threaded is not None:
+                    coverages.add(ThreadCoverage.PARTIAL.value)
+                elif coverage is not None:
+                    coverages.add(coverage.value)
+                else:
+                    coverages.update(item.value for item in option.coverages)
+                if length_um is not None and option.length_um == length_um:
+                    if (
+                        ThreadCoverage.FULL in option.coverages
+                        and threaded is None
+                        and (coverage is None or coverage is ThreadCoverage.FULL)
+                    ):
+                        thread_length_options.append({"thread_coverage": "full"})
+                    if (
+                        ThreadCoverage.PARTIAL in option.coverages
+                        and option.partial_thread_length_um is not None
+                        and (coverage is None or coverage is ThreadCoverage.PARTIAL)
+                    ):
+                        thread_length_options.append(
+                            {
+                                "thread_coverage": "partial",
+                                "threaded_length_mm": format_mm(
+                                    option.partial_thread_length_um
+                                ),
+                            }
+                        )
+        if viable_standard:
+            standards[
+                (
+                    dataset.standard.system,
+                    dataset.standard.number,
+                    dataset.standard.edition,
+                    dataset.standard.dataset_id,
+                )
+            ] = dataset.standard
     representations = list(WASHER_OPTIONS if category is ComponentCategory.WASHER else THREAD_OPTIONS)
+    deduped_thread_options: dict[tuple[str, str | None], dict[str, Any]] = {}
+    for item in thread_length_options:
+        key = (item["thread_coverage"], item.get("threaded_length_mm"))
+        deduped_thread_options[key] = item
+    ordered_thread_options = sorted(
+        deduped_thread_options.values(),
+        key=lambda item: (
+            0 if item["thread_coverage"] == "full" else 1,
+            float(item.get("threaded_length_mm", "0")),
+        ),
+    )
     standard_payloads = [
-        _standard_payload(item) for item in sorted(standards.values(), key=lambda s: (s.system, s.number, s.edition, s.dataset_id))
+        _standard_payload(item) for item in sorted(standards.values(), key=preference_sort_key)
     ]
     return {
         "mode": "development" if development else "production",
         "production": not development,
         "category": category.value,
-        "available": bool(matched),
+        "available": bool(standards),
         "options": {
             "heads": heads,
             "drives": drives,
@@ -390,6 +455,8 @@ def options_payload(catalogue: Catalogue, payload: Mapping[str, Any], *, develop
             "pitches_mm": [format_mm(item) for item in sorted(pitches)],
             "lengths_mm": [format_mm(item) for item in sorted(lengths)],
             "thread_coverages": sorted(coverages),
+            "thread_length_options": ordered_thread_options,
+            "thread_length_options_require_length": length_um is None,
             "representations": representations,
         },
         "standards": standard_payloads,
@@ -398,7 +465,7 @@ def options_payload(catalogue: Catalogue, payload: Mapping[str, Any], *, develop
 
 
 _ALLOWED = {
-    ComponentCategory.HEADED_FASTENER: {"category", "representation", "standard", "head", "drive", "diameter_mm", "pitch_mm", "length_mm", "thread_coverage"},
+    ComponentCategory.HEADED_FASTENER: {"category", "representation", "standard", "head", "drive", "diameter_mm", "pitch_mm", "length_mm", "thread_coverage", "threaded_length_mm"},
     ComponentCategory.SET_SCREW: {"category", "representation", "standard", "point", "drive", "diameter_mm", "pitch_mm", "length_mm"},
     ComponentCategory.NUT: {"category", "representation", "standard", "nut_geometry", "diameter_mm", "pitch_mm"},
     ComponentCategory.WASHER: {"category", "representation", "standard", "washer_geometry", "diameter_mm", "form"},
@@ -451,6 +518,7 @@ def selection_payload(payload: Mapping[str, Any]) -> tuple[Any, str]:
                 length_um=_mm(payload["length_mm"], "length_mm"),
                 thread_coverage=_enum(payload["thread_coverage"], ThreadCoverage, "thread_coverage"),
                 standard_preference=preference,
+                threaded_length_um=_mm(payload["threaded_length_mm"], "threaded_length_mm") if "threaded_length_mm" in payload else None,
             )
         elif category is ComponentCategory.SET_SCREW:
             required = {"point", "drive", "diameter_mm", "pitch_mm", "length_mm"}
@@ -503,7 +571,7 @@ def selection_from_mapping(mapping: Mapping[str, Any]) -> Any:
     category = _enum(mapping["category"], ComponentCategory, "category")
     preference = mapping.get("standard_preference")
     if category is ComponentCategory.HEADED_FASTENER:
-        return HeadedSelection(head=mapping["head"], drive=mapping["drive"], diameter_um=mapping["diameter_um"], pitch_um=mapping["pitch_um"], length_um=mapping["length_um"], thread_coverage=mapping["thread_coverage"], standard_preference=preference)
+        return HeadedSelection(head=mapping["head"], drive=mapping["drive"], diameter_um=mapping["diameter_um"], pitch_um=mapping["pitch_um"], length_um=mapping["length_um"], thread_coverage=mapping["thread_coverage"], standard_preference=preference, threaded_length_um=mapping.get("threaded_length_um"))
     if category is ComponentCategory.SET_SCREW:
         return SetScrewSelection(point=mapping["point"], drive=mapping["drive"], diameter_um=mapping["diameter_um"], pitch_um=mapping["pitch_um"], length_um=mapping["length_um"], standard_preference=preference)
     if category is ComponentCategory.NUT:

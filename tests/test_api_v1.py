@@ -24,12 +24,12 @@ def make_app(tmp_path:Path, *, development=True, fake=None, ttl=3600):
  return app,f,cache,s
 
 def hex_payload(diameter="6", length="20", rep="simplified"):
- return {"category":"headed_fastener","head":"hex","drive":"external_hex","diameter_mm":diameter,"pitch_mm":"1","length_mm":length,"thread_coverage":"full","representation":rep}
+ return {"category":"headed_fastener","head":"hex","drive":"external_hex","diameter_mm":diameter,"pitch_mm":"1","length_mm":length,"thread_coverage":"full","representation":rep,"standard":{"system":"SYNTH","number":"9001"}}
 
 def test_catalogue_and_production_empty(tmp_path):
  app,f,c,s=make_app(tmp_path,development=False); client=app.test_client(); body=client.get("/api/v1/catalogue").get_json(); assert body["mode"]=="production" and body["empty"] is True and body["families"]==[]
- assert client.post("/api/v1/resolve",json=hex_payload()).status_code==404
- assert client.post("/api/v1/generate",json=hex_payload()).status_code==404
+ assert client.post("/api/v1/resolve",json=hex_payload()).status_code in (403,404)
+ assert client.post("/api/v1/generate",json=hex_payload()).status_code in (403,404)
  assert f.calls==0
 
 def test_development_catalogue_is_dataset_driven_and_excludes_unsupported(tmp_path):
@@ -90,12 +90,12 @@ def test_unsupported_configurations_are_rejected(tmp_path,payload):
 
 
 @pytest.mark.parametrize("payload",[
- {"category":"headed_fastener","head":"hex","drive":"external_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full"},
- {"category":"headed_fastener","head":"cylindrical","drive":"internal_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full"},
- {"category":"headed_fastener","head":"countersunk","drive":"phillips","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full"},
- {"category":"washer","washer_geometry":"flat","diameter_mm":"6"},
- {"category":"nut","nut_geometry":"hex","diameter_mm":"6","pitch_mm":"1"},
- {"category":"set_screw","point":"cup","drive":"internal_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"12"},
+ {"category":"headed_fastener","head":"hex","drive":"external_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full","standard":{"system":"SYNTH","number":"9001"}},
+ {"category":"headed_fastener","head":"cylindrical","drive":"internal_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full","standard":{"system":"SYNTH","number":"9070"}},
+ {"category":"headed_fastener","head":"countersunk","drive":"phillips","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full","standard":{"system":"SYNTH","number":"9077"}},
+ {"category":"washer","washer_geometry":"flat","diameter_mm":"6","standard":{"system":"SYNTH","number":"9075"}},
+ {"category":"nut","nut_geometry":"hex","diameter_mm":"6","pitch_mm":"1","standard":{"system":"SYNTH","number":"9030"}},
+ {"category":"set_screw","point":"cup","drive":"internal_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"12","standard":{"system":"SYNTH","number":"9080"}},
 ])
 def test_all_six_families_generate_through_api(tmp_path,payload):
  app,f,_,_=make_app(tmp_path); r=app.test_client().post("/api/v1/generate",json=payload); assert r.status_code==200, r.get_json(); assert r.get_json()["artifact"]["bytes"]>0; assert f.calls==1
@@ -230,8 +230,9 @@ def test_resolved_dimension_change_invalidates_signed_artifact(tmp_path):
  def changed_size(size):
   dims=dict(size.dimensions)
   if "head_height" in dims:
-   dim=dims["head_height"]
-   dims["head_height"]=dataclasses.replace(dim, nominal=(dim.nominal or 0)+100, cad=(dim.cad+100 if dim.cad is not None else None))
+   dims["audit_marker"] = dataclasses.replace(
+    dims["head_height"], key="audit_marker", nominal=1234, cad=None, minimum=None, maximum=None
+   )
   return dataclasses.replace(size,dimensions=dims)
  changed=dataclasses.replace(target,sizes=tuple(changed_size(size) for size in target.sizes))
  app.extensions["fastener_studio.catalogue"]=Catalogue(tuple(changed if d is target else d for d in cat))

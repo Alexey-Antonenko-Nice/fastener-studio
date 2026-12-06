@@ -213,6 +213,7 @@ class HeadedSelection:
     length_um: int
     thread_coverage: ThreadCoverage
     standard_preference: StandardPreference | None = None
+    threaded_length_um: int | None = None
 
     def __post_init__(self) -> None:
         head = _as_enum(self.head, HeadGeometry, "head")
@@ -224,6 +225,20 @@ class HeadedSelection:
         object.__setattr__(self, "diameter_um", _positive_um(self.diameter_um, "diameter_um"))
         object.__setattr__(self, "pitch_um", _positive_um(self.pitch_um, "pitch_um"))
         object.__setattr__(self, "length_um", _positive_um(self.length_um, "length_um"))
+        threaded_length = self.threaded_length_um
+        if threaded_length is not None:
+            threaded_length = _positive_um(threaded_length, "threaded_length_um")
+            if coverage is not ThreadCoverage.PARTIAL:
+                raise SelectionError(
+                    "threaded_length_um is only valid with partial thread coverage.",
+                    field="threaded_length_um",
+                )
+            if threaded_length >= self.length_um:
+                raise SelectionError(
+                    "threaded_length_um must be shorter than length_um.",
+                    field="threaded_length_um",
+                )
+        object.__setattr__(self, "threaded_length_um", threaded_length)
         object.__setattr__(
             self, "standard_preference", _preference(self.standard_preference)
         )
@@ -336,6 +351,8 @@ def selection_to_mapping(selection: AnySelection) -> dict[str, Any]:
             length_um=selection.length_um,
             thread_coverage=selection.thread_coverage.value,
         )
+        if selection.threaded_length_um is not None:
+            base["threaded_length_um"] = selection.threaded_length_um
     elif isinstance(selection, SetScrewSelection):
         base.update(
             point=selection.point.value,

@@ -177,11 +177,10 @@ prior configuration.
 
 Selection mutation and options-response tokens use the existing monotonic epoch
 mechanism. The authoritative backend exact threaded-length contract and options
-arrived in M1.6.3.1. M1.6.3.2 should extend the frontend with correlated
-catalogue/options/resolve/generation request slices and selection signatures;
-ambiguous standards must surface candidates rather than selecting the first
-match. The exact live-API transition contract is recorded in the external M1.6.2
-audit.
+arrived in M1.6.3.1; the active catalogue/options frontend and request epochs
+arrived in M1.6.3.2. M1.6.3.3 adds standard disambiguation and the resolved dimensional
+summary; generation remains a later step. Ambiguous standards must surface candidates
+rather than selecting the first match.
 
 ## Authoritative threaded-length contract (M1.6.3.1)
 
@@ -230,6 +229,28 @@ ambiguous requests fail before the cache or CAD worker. Internal tools/tests kee
 the established default resolver behavior. Artifact reconstruction uses the same
 unique-identity policy; legacy tokens that now match multiple identities are
 rejected as unavailable rather than reassigned.
+
+## Live frontend catalogue/options (M1.6.3.2)
+
+The active frontend keeps static presentation metadata in `presentation.js` and
+loads all engineering availability from same-origin API v1 endpoints. `api-client.js`
+is the only Fetch boundary and sends no development flags. `live-state.js` maps
+the six static families to catalogue variants, then runs a progressive options
+sequence (variant → diameter → pitch → length → exact thread option) using
+AbortController and monotonic epochs. Only the latest sequence may apply. The UI
+distinguishes catalogue loading, empty catalogue, catalogue error, options loading,
+options error and unavailable options; it never substitutes mock dimensional
+records. The final dependency lists are merged from the stage responses while
+thread options come from the final length-filtered response. The final request
+includes the selected coverage/exact thread criteria so M8 22/24 restrict the
+compatible standard identities; the full numeric list remains available. An
+options failure clears obsolete dependent lists/standards but retains selection
+constraints for Retry. Upstream family/head/drive controls remain enabled while
+dependent controls load, and focus is restored after the async response.
+
+Summary fields are authoritative selection/option values only. Tool dimensions,
+standard resolution and the resolved dimensional summary remain M1.6.3.3;
+generation stays a later disabled step.
 
 ## Geometry (M1.4.2)
 
@@ -374,9 +395,26 @@ directory is deleted afterwards and the slot is released.
 launches untrusted code, so this is a robustness boundary rather than an exposed attack surface.
 The worker's working directory is a per-request scratch directory, not a security sandbox.
 
-## Configurator workspace (M1.6.1)
+## Configurator workspace (M1.6.3.2)
 
-The frontend is a dependency-free native ES-module application served by Flask from `frontend/`. `index.html` defines the permanent three-column workspace (family selection, viewport placeholder, dependent configuration), `app.js` renders family tiles and controls, `state.js` separates selections/options/resolved/artifact/preview/request slices and invalidates downstream state, and `mock-data.js` is explicitly illustrative. Family tiles use original static raster renders generated from the accepted CAD models. Countersunk drive and set-screw point selectors use separate orthographic HLR line SVGs; the point SVGs are axial-section drawings. These are illustrations, not the interactive generated model. The central viewport is clearly labelled as a placeholder and no JavaScript geometry engine is used. The combined Thread length dropdown maps full/specific values conceptually to coverage/partial-thread inputs, but API v1 does not yet accept a specific threaded length; that is a documented M1.6.3 extension. A responsive CSS system supports desktop 22/50/28 proportions and collapses on smaller screens. On desktop (≥1181 px) the shell is constrained to 100vh, the workspace to `minmax(0,1fr)` rows, and `.config-controls` scrolls independently under a stationary heading; the central Selection Summary has a fixed minimum height so family changes do not move it. On narrower breakpoints the page returns to normal stacked scrolling. All 15 parameter selectors use uniform HLR visible-edge line assets. Countersunk drives are top views; set drives and nut/washer forms are isometric; point selectors are full axial sections with a common scale group. The accepted shaded family tiles remain raster assets. The frontend has no build bundle; `npm run build` is syntax validation and `npm test` uses Node's built-in runner.
+The frontend is a dependency-free native ES-module application served by Flask
+from `frontend/`. `index.html` defines the permanent three-column workspace.
+`presentation.js` holds static family ids/labels/assets and control defaults;
+`api-client.js` is the same-origin Fetch boundary; `live-state.js` maps catalogue
+variants and normalizes progressive options with epochs/AbortController; `app.js`
+renders the live controls, states and unresolved summary. `state.js` and
+`mock-data.js` remain only as legacy test fixtures and are not imported by the
+active configurator.
+
+Catalogue loading, empty catalogue, catalogue error, options loading/error and
+unavailable options have explicit UI states. No mock dimensions are substituted.
+The combined Thread length control is populated from API
+`thread_length_options`, including partial-only exact lengths. All 21 parameter
+selectors use the accepted HLR assets. The central viewport stays clearly
+labelled as a schematic placeholder and no JavaScript geometry engine exists.
+Responsive 22/50/28 desktop proportions, independent Parameters scrolling and
+mobile stacking are unchanged. `npm run build` performs syntax validation;
+`npm test` uses Node's built-in runner.
 
 ## Generation API and artifact services (M1.5.1-M1.5.4)
 

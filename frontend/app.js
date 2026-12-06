@@ -1,29 +1,37 @@
-// Fastener Studio M1.6.1 configurator shell.
+// Fastener Studio M1.6.3.2 live catalogue/options configurator.
 // Vanilla ES modules: no framework, no bundler, no JavaScript geometry engine.
 
+import { fetchCatalogue, fetchOptions } from "./api-client.js";
 import {
   FAMILIES,
   FAMILY_BY_ID,
-  applyOptionsResponse,
-  beginOptionsRequest,
-  canDownload,
-  createInitialState,
+  applyCatalogue,
+  applyCatalogueError,
+  applyLiveOptions,
+  applyLiveOptionsError,
+  beginLiveOptionsRequest,
+  createLiveState,
   headFormLabel,
-  headLabel,
-  isHeaded,
-  mockDimensions,
+  liveSelectionDescription,
+  liveOptionsPayload,
+  liveThreadLengthOptions,
+  liveThreadLengthValue,
+  normalizeLiveSelection,
+  normalizeOptions,
   nutFormLabel,
-  parseThreadLengthValue,
-  selectFamily,
-  selectionDescription,
-  threadLengthOptions,
-  threadLengthValue,
-  updateSelection,
+  parseLiveThreadLength,
+  selectLiveFamily,
+  setCatalogueLoading,
+  updateLiveSelection,
   visibleControls,
-} from "./state.js";
+  canDownload,
+} from "./live-state.js";
 
 const byId = (id) => document.getElementById(id);
-let state = createInitialState("hex-bolt");
+let state = createLiveState();
+let optionsAbort = null;
+let optionsRun = 0;
+let pendingFocus = null;
 
 const DRIVE_LABELS = {
   external_hex: "External hex",
@@ -33,21 +41,14 @@ const DRIVE_LABELS = {
   pozidriv: "Pozidriv-style cross",
   hexalobular: "Hexalobular",
 };
-
-const POINT_LABELS = {
-  cup: "Cup point",
-  flat: "Flat point",
-  cone: "Cone point",
-  dog: "Dog point",
-};
-
+const POINT_LABELS = { cup: "Cup point", flat: "Flat point", cone: "Cone point", dog: "Dog point" };
 const NUT_LABELS = { hex: "Normal", thin_hex: "Thin", flanged: "Flanged" };
 const WASHER_LABELS = { flat: "Standard flat", large_flat: "Large series flat" };
-const REPRESENTATION_LABELS = {
-  simplified: "Simplified",
-  visual: "Visual",
-  not_applicable: "Not applicable",
-};
+const REPRESENTATION_LABELS = { simplified: "Simplified", visual: "Visual", not_applicable: "Not applicable" };
+
+function displayMm(value) {
+  return String(value ?? "").replace(/\.0$/, "");
+}
 
 function optionLabel(kind, value) {
   if (kind === "drive") return DRIVE_LABELS[value] ?? value;
@@ -58,7 +59,7 @@ function optionLabel(kind, value) {
   return String(value);
 }
 
-function makeSelect(id, label, options, value, onChange, help) {
+function makeSelect(id, label, options, value, onChange, help, disabled = false) {
   const group = document.createElement("div");
   group.className = "control-group";
   const labelNode = document.createElement("label");
@@ -66,6 +67,7 @@ function makeSelect(id, label, options, value, onChange, help) {
   labelNode.textContent = label;
   const select = document.createElement("select");
   select.id = id;
+  select.disabled = disabled;
   for (const item of options) {
     const option = document.createElement("option");
     option.value = String(item.value ?? item);
@@ -103,7 +105,24 @@ function makeStatic(label, value, help) {
   return group;
 }
 
-function makeRadioRow(label, name, options, value, onChange, help) {
+function makeStatus(message, { error = false } = {}) {
+  const node = document.createElement("p");
+  node.className = error ? "catalogue-status is-error" : "catalogue-status";
+  node.setAttribute("role", "status");
+  node.textContent = message;
+  return node;
+}
+
+function makeRetry(label, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "retry-button";
+  button.textContent = label;
+  button.addEventListener("click", action);
+  return button;
+}
+
+function makeRadioRow(label, name, options, value, onChange, help, disabled = false) {
   const fieldset = document.createElement("fieldset");
   fieldset.className = "control-group";
   fieldset.style.border = "0";
@@ -123,6 +142,7 @@ function makeRadioRow(label, name, options, value, onChange, help) {
     input.name = name;
     input.value = item.value ?? item;
     input.checked = input.value === String(value);
+    input.disabled = disabled;
     input.addEventListener("change", () => {
       if (input.checked) onChange(input.value);
     });
@@ -141,7 +161,7 @@ function makeRadioRow(label, name, options, value, onChange, help) {
   return fieldset;
 }
 
-function makeGraphicChoice(label, name, options, value, onChange, help, columns = 2) {
+function makeGraphicChoice(label, name, options, value, onChange, help, columns = 2, disabled = false) {
   const fieldset = document.createElement("fieldset");
   fieldset.className = "control-group graphic-choice";
   fieldset.style.border = "0";
@@ -162,6 +182,7 @@ function makeGraphicChoice(label, name, options, value, onChange, help, columns 
     input.name = name;
     input.value = item.value;
     input.checked = input.value === String(value);
+    input.disabled = disabled;
     input.addEventListener("change", () => {
       if (input.checked) onChange(input.value);
     });
@@ -197,29 +218,36 @@ function driveImage(familyId, drive) {
 function renderFamilyTiles() {
   const grid = byId("family-grid");
   grid.replaceChildren();
+  const catalogueReady = state.catalogueRequest.status === "ready" && !state.catalogueEmpty;
+  const availableFamilies = FAMILIES.filter((family) => catalogueReady && state.familyAvailability?.[family.id]?.available);
   for (const family of FAMILIES) {
+    const available = availableFamilies.includes(family);
     const tile = document.createElement("button");
     tile.type = "button";
     tile.className = "family-tile";
+    if (!available) tile.classList.add("is-unavailable");
     tile.dataset.family = family.id;
+    tile.disabled = !available;
     tile.setAttribute("role", "radio");
-    tile.setAttribute("aria-checked", String(family.id === state.familyId));
-    tile.tabIndex = family.id === state.familyId ? 0 : -1;
+    tile.setAttribute("aria-checked", String(family.id === state.familyId && available));
+    tile.tabIndex = family.id === state.familyId && available ? 0 : -1;
     tile.innerHTML = `<img class="family-image" src="/${family.asset}" alt=""><span class="family-tile-label">${family.label}</span>`;
     tile.addEventListener("click", () => {
-      state = selectFamily(state, family.id);
+      if (!available) return;
+      state = selectLiveFamily(state, family.id);
       render();
-      byId(`family-${family.id}`)?.focus();
+      refreshOptions();
     });
     tile.addEventListener("keydown", (event) => {
       const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"];
-      if (!keys.includes(event.key)) return;
+      if (!keys.includes(event.key) || availableFamilies.length === 0) return;
       event.preventDefault();
-      const index = FAMILIES.findIndex((item) => item.id === family.id);
+      const index = availableFamilies.findIndex((item) => item.id === family.id);
       const delta = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
-      const next = FAMILIES[(index + delta + FAMILIES.length) % FAMILIES.length];
-      state = selectFamily(state, next.id);
+      const next = availableFamilies[(Math.max(index, 0) + delta + availableFamilies.length) % availableFamilies.length];
+      state = selectLiveFamily(state, next.id);
       render();
+      refreshOptions();
       byId(`family-${next.id}`)?.focus();
     });
     tile.id = `family-${family.id}`;
@@ -228,30 +256,173 @@ function renderFamilyTiles() {
 }
 
 function renderViewport() {
-  const family = FAMILY_BY_ID[state.familyId];
+  const family = FAMILY_BY_ID[state.familyId] ?? FAMILIES[0];
   const placeholder = byId("placeholder-icon");
   placeholder.innerHTML = `<img src="/${family.asset}" alt="">`;
-  byId("placeholder-title").textContent = family.label;
-  const copy = isHeaded(state.familyId)
-    ? "Schematic placeholder. The generated CAD model and interactive view arrive in a later milestone."
-    : "Schematic placeholder. This illustration is not a generated CAD model.";
+  const loading = state.catalogueRequest.status === "loading";
+  const failed = state.catalogueRequest.status === "error";
+  const empty = state.catalogueEmpty;
+  byId("placeholder-title").textContent = loading
+    ? "Loading catalogue"
+    : failed
+      ? "Catalogue unavailable"
+      : empty
+        ? "No catalogue datasets"
+        : family.label;
+  const copy = loading
+    ? "Requesting the authoritative catalogue and compatible selections from API v1."
+    : failed
+      ? "The catalogue service could not be reached. Use Retry in the Parameters panel."
+      : empty
+        ? "The server returned no eligible catalogue families. No illustrative dimensions are substituted."
+        : "Schematic placeholder. The generated CAD model and interactive view arrive in a later milestone.";
   byId("placeholder-copy").textContent = copy;
   byId("viewport-badge").textContent = "SCHEMATIC PLACEHOLDER";
   byId("toolbar-status").textContent = "Preview unavailable · placeholder view";
 }
 
+function stale(run, token) {
+  return run !== optionsRun || token !== state.optionsRequest.epoch;
+}
+
+async function refreshOptions() {
+  if (!state.familyId || !state.selections || state.catalogueRequest.status !== "ready" || state.catalogueEmpty) return;
+  const run = ++optionsRun;
+  optionsAbort?.abort();
+  optionsAbort = new AbortController();
+  const started = beginLiveOptionsRequest(state);
+  state = started.state;
+  const token = started.token;
+  render();
+  const family = FAMILY_BY_ID[state.familyId];
+  let working = { ...state.selections };
+  let raw = null;
+  let baseRaw = null;
+  let diameterRaw = null;
+  let pitchRaw = null;
+  let lengthRaw = null;
+  let threadRaw = null;
+  try {
+    raw = await fetchOptions(liveOptionsPayload(state.familyId, working), { signal: optionsAbort.signal });
+    baseRaw = raw;
+    if (stale(run, token)) return;
+    let options = normalizeOptions(raw, working);
+    working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability, { initial: true });
+
+    if (working.diameterMm) {
+      raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true }), { signal: optionsAbort.signal });
+      diameterRaw = raw;
+      if (stale(run, token)) return;
+      options = normalizeOptions(raw, working);
+      working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
+    }
+    if (family.category === "headed_fastener" || family.category === "set_screw") {
+      if (working.pitchMm) {
+        raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, pitch: true }), { signal: optionsAbort.signal });
+        pitchRaw = raw;
+        if (stale(run, token)) return;
+        options = normalizeOptions(raw, working);
+        working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
+      }
+      if (working.lengthMm) {
+        raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, pitch: true, length: true }), { signal: optionsAbort.signal });
+        lengthRaw = raw;
+        if (stale(run, token)) return;
+        options = normalizeOptions(raw, working);
+        working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
+        if (working.threadLength) {
+          raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, pitch: true, length: true, thread: true }), { signal: optionsAbort.signal });
+          threadRaw = raw;
+          if (stale(run, token)) return;
+          options = normalizeOptions(raw, working);
+          working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
+        }
+      }
+    } else if (family.category === "nut" && working.pitchMm) {
+      raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, pitch: true }), { signal: optionsAbort.signal });
+      pitchRaw = raw;
+      if (stale(run, token)) return;
+      options = normalizeOptions(raw, working);
+      working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
+    }
+    if (raw) {
+      const merged = {
+        ...raw,
+        options: {
+          ...(raw.options ?? {}),
+          diameters_mm: baseRaw?.options?.diameters_mm ?? raw.options?.diameters_mm ?? [],
+          pitches_mm: diameterRaw?.options?.pitches_mm ?? raw.options?.pitches_mm ?? [],
+          lengths_mm: pitchRaw?.options?.lengths_mm ?? baseRaw?.options?.lengths_mm ?? raw.options?.lengths_mm ?? [],
+          thread_length_options: lengthRaw?.options?.thread_length_options ?? raw.options?.thread_length_options ?? [],
+          thread_coverages: lengthRaw?.options?.thread_coverages ?? raw.options?.thread_coverages ?? [],
+          representations: baseRaw?.options?.representations ?? raw.options?.representations ?? [],
+        },
+      };
+      state = applyLiveOptions(state, token, merged, working);
+    }
+    render();
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+    if (stale(run, token)) return;
+    state = applyLiveOptionsError(state, token, error);
+    render();
+  }
+}
+
+async function loadCatalogue() {
+  optionsRun += 1;
+  optionsAbort?.abort();
+  state = setCatalogueLoading(state);
+  render();
+  try {
+    const catalogue = await fetchCatalogue();
+    state = applyCatalogue(state, catalogue);
+    render();
+    if (!state.catalogueEmpty) await refreshOptions();
+  } catch (error) {
+    state = applyCatalogueError(state, error);
+    render();
+  }
+}
+
 function renderControls() {
   const container = byId("config-controls");
   container.replaceChildren();
+  container.classList.toggle("is-busy", state.optionsRequest.status === "loading");
+
+  if (state.catalogueRequest.status === "loading") {
+    container.append(makeStatus("Loading authoritative catalogue…"));
+    return;
+  }
+  if (state.catalogueRequest.status === "error") {
+    container.append(makeStatus(state.catalogueRequest.error?.message ?? "Catalogue request failed.", { error: true }));
+    container.append(makeRetry("Retry catalogue", loadCatalogue));
+    return;
+  }
+  if (state.catalogueEmpty) {
+    container.append(makeStatus("No eligible catalogue datasets are available in this environment.", { error: true }));
+    return;
+  }
+  if (!state.familyId || !state.selections) {
+    container.append(makeStatus("No selectable family is available.", { error: true }));
+    return;
+  }
+
+  if (state.optionsRequest.status === "loading") {
+    container.append(makeStatus("Loading compatible options…"));
+  } else if (state.optionsRequest.status === "error") {
+    container.append(makeStatus(state.optionsRequest.error?.message ?? "Compatible options could not be loaded.", { error: true }));
+    container.append(makeRetry("Retry options", refreshOptions));
+  } else if (!state.availableOptions.available) {
+    container.append(makeStatus("No compatible catalogue options exist for this selection.", { error: true }));
+  }
+
   const family = FAMILY_BY_ID[state.familyId];
   const controls = visibleControls(state.familyId);
   const s = state.selections;
+  const dependentDisabled = state.optionsRequest.status === "loading";
 
-  if (isHeaded(state.familyId) && !controls.includes("headForm")) {
-    container.append(makeStatic("Head geometry", headLabel(state.familyId), "Family form selected in the left panel."));
-  }
-
-  if (controls.includes("headForm")) {
+  if (family.category === "headed_fastener" && family.id !== "countersunk") {
     const headFormImages = {
       hex: "assets/fasteners/head-bolt-standard.svg",
       flanged_hex: "assets/fasteners/head-bolt-flanged.svg",
@@ -260,239 +431,171 @@ function renderControls() {
       flanged_button: "assets/fasteners/head-socket-flanged-button.svg",
     };
     container.append(makeGraphicChoice(
-      "Head form",
-      "head-form",
-      state.availableOptions.headForms.map((value) => ({
-        value,
-        label: headFormLabel(value),
-        image: headFormImages[value],
-      })),
+      "Head form", "head-form",
+      state.availableOptions.heads.map((value) => ({ value, label: headFormLabel(value), image: headFormImages[value] })),
       s.headForm,
-      (value) => {
-        state = updateSelection(state, { headForm: value });
-        render();
-      },
-      state.familyId === "socket-cap"
-        ? "Cylindrical, button and flanged button forms all use the internal hex drive. Dimensions are illustrative fixture-derived mock values."
-        : "Standard and flanged forms share the same nominal thread and drive; flange dimensions are illustrative mock values.",
-      2,
+      (value) => { state = updateLiveSelection(state, { headForm: value }); render(); refreshOptions(); },
+      "Head form availability comes from the live catalogue. Dimensions remain unresolved until the summary milestone.",
+      2, false,
     ));
   }
 
   if (controls.includes("point")) {
     container.append(makeGraphicChoice(
-      "Point",
-      "set-point",
-      state.availableOptions.points.map((value) => ({
-        value,
-        label: optionLabel("point", value),
-        image: `assets/fasteners/point-${value}.svg`,
-      })),
+      "Point", "set-point",
+      state.availableOptions.points.map((value) => ({ value, label: optionLabel("point", value), image: `assets/fasteners/point-${value}.svg` })),
       s.point,
-      (value) => {
-        state = updateSelection(state, { point: value });
-        render();
-      },
-      "Axial-section point illustrations from the accepted set-screw model; the cup cavity is the internal notch. The point is included in nominal length.",
+      (value) => { state = updateLiveSelection(state, { point: value }); render(); refreshOptions(); },
+      "Point availability comes from the live catalogue. The point is included in nominal length.",
+      2, false,
     ));
   }
 
   if (controls.includes("nutForm")) {
     container.append(makeGraphicChoice(
-      "Nut form",
-      "nut-form",
+      "Nut form", "nut-form",
       state.availableOptions.nutForms.map((value) => ({
         value,
         label: optionLabel("nutForm", value),
-        image: value === "thin_hex"
-          ? "assets/fasteners/nut-thin.svg"
-          : value === "flanged"
-            ? "assets/fasteners/nut-flanged.svg"
-            : "assets/fasteners/nut-normal.svg",
+        image: value === "thin_hex" ? "assets/fasteners/nut-thin.svg" : value === "flanged" ? "assets/fasteners/nut-flanged.svg" : "assets/fasteners/nut-normal.svg",
       })),
       s.nutForm,
-      (value) => {
-        state = updateSelection(state, { nutForm: value });
-        render();
-      },
-      "Relative proportions are illustrative; dataset availability will come from API v1.",
+      (value) => { state = updateLiveSelection(state, { nutForm: value }); render(); refreshOptions(); },
+      "Nut form availability comes from the live catalogue.",
+      2, false,
     ));
   }
 
   if (controls.includes("washerForm")) {
     container.append(makeGraphicChoice(
-      "Washer form",
-      "washer-form",
+      "Washer form", "washer-form",
       state.availableOptions.washerForms.map((value) => ({
         value,
         label: optionLabel("washerForm", value),
         image: value === "large_flat" ? "assets/fasteners/washer-large.svg" : "assets/fasteners/washer-normal.svg",
       })),
       s.washerForm,
-      (value) => {
-        state = updateSelection(state, { washerForm: value });
-        render();
-      },
-      "Relative proportions are illustrative; dataset availability will come from API v1.",
+      (value) => { state = updateLiveSelection(state, { washerForm: value }); render(); refreshOptions(); },
+      "Washer form availability comes from the live catalogue.",
+      2, false,
     ));
   }
 
   if (controls.includes("drive")) {
     const driveOptions = state.availableOptions.drives.map((value) => ({
-      value,
-      label: optionLabel("drive", value),
-      image: driveImage(state.familyId, value),
+      value, label: optionLabel("drive", value), image: driveImage(state.familyId, value),
     }));
     if (driveOptions.some((item) => item.image)) {
       container.append(makeGraphicChoice(
-        "Drive",
-        `${state.familyId}-drive`,
-        driveOptions,
-        s.drive,
-        (value) => {
-          state = updateSelection(state, { drive: value });
-          render();
-        },
-        "Original approximate drive-recess illustrations. Not a certified screwdriver compatibility claim.",
-        2,
+        "Drive", `${state.familyId}-drive`, driveOptions, s.drive,
+        (value) => { state = updateLiveSelection(state, { drive: value }); render(); refreshOptions(); },
+        "Original approximate drive-recess illustrations. Drive availability comes from the live catalogue.",
+        2, false,
       ));
     } else {
       container.append(makeSelect("drive-control", "Drive", driveOptions, s.drive, (value) => {
-        state = updateSelection(state, { drive: value });
-        render();
-      }));
+        state = updateLiveSelection(state, { drive: value }); render(); refreshOptions();
+      }, null, false));
     }
   }
 
-  const diameterOptions = state.availableOptions.diameters.map((value) => ({ value, label: `M${value}` }));
-  const lengthOptions = (state.availableOptions.lengths ?? []).map((value) => ({ value, label: `${value} mm` }));
-  const pitchOptions = (state.availableOptions.pitches?.[s.diameterMm] ?? []).map((value) => ({ value, label: `${value} mm` }));
+  const diameterOptions = state.availableOptions.diameters.map((value) => ({ value, label: `M${displayMm(value)}` }));
+  const lengthOptions = state.availableOptions.lengths.map((value) => ({ value, label: `${displayMm(value)} mm` }));
+  const pitchOptions = (state.availableOptions.pitches?.[s.diameterMm] ?? []).map((value) => ({ value, label: `${displayMm(value)} mm` }));
 
   if (controls.includes("diameter")) {
     container.append(makeSelect("diameter-control", "Nominal diameter", diameterOptions, s.diameterMm, (value) => {
-      state = updateSelection(state, { diameterMm: value });
-      render();
-    }));
+      state = updateLiveSelection(state, { diameterMm: value }); render(); refreshOptions();
+    }, null, dependentDisabled || diameterOptions.length === 0));
   }
-
   if (controls.includes("length")) {
-    const lengthHelp = state.familyId === "countersunk"
+    const help = state.familyId === "countersunk"
       ? "Nominal length includes the countersunk head."
       : state.familyId === "set-screw"
         ? "Nominal length includes the point."
         : null;
     container.append(makeSelect("length-control", "Nominal length", lengthOptions, s.lengthMm, (value) => {
-      state = updateSelection(state, { lengthMm: value });
-      render();
-    }, lengthHelp));
+      state = updateLiveSelection(state, { lengthMm: value }); render(); refreshOptions();
+    }, help, dependentDisabled || lengthOptions.length === 0));
   }
-
   if (controls.includes("pitch")) {
     container.append(makeSelect("pitch-control", "Thread pitch", pitchOptions, s.pitchMm, (value) => {
-      state = updateSelection(state, { pitchMm: value });
-      render();
-    }));
+      state = updateLiveSelection(state, { pitchMm: value }); render(); refreshOptions();
+    }, null, dependentDisabled || pitchOptions.length === 0));
   }
-
   if (controls.includes("threadLength")) {
-    const options = threadLengthOptions(state);
+    const options = liveThreadLengthOptions(state);
     const help = options.length <= 1
-      ? "Only full length is available for this illustrative selection."
-      : "One control: full length or a specific nominal threaded length. Specific values are not a separate coverage setting.";
-    container.append(makeSelect("thread-length-control", "Thread length", options, threadLengthValue(state), (value) => {
-      state = updateSelection(state, { threadLength: parseThreadLengthValue(value) });
-      render();
-    }, help));
+      ? "The live catalogue exposes only one thread-length choice for this selection."
+      : "One control: full length or an exact nominal partial threaded length from the live catalogue.";
+    container.append(makeSelect("thread-length-control", "Thread length", options, liveThreadLengthValue(state), (value) => {
+      state = updateLiveSelection(state, { threadLength: parseLiveThreadLength(value) }); render(); refreshOptions();
+    }, help, dependentDisabled || options.length === 0 || !state.availableOptions.available));
   }
-
   if (controls.includes("appearance")) {
     container.append(makeRadioRow("Thread appearance", "thread-appearance", [
       { value: "simplified", label: "Simplified" },
       { value: "visual", label: "Visual" },
     ], s.appearance, (value) => {
-      state = updateSelection(state, { appearance: value });
-      render();
-    }, "Simplified: lightweight CAD geometry. Visual: recognizable non-helical thread geometry. Detailed helical representation is deferred."));
+      state = updateLiveSelection(state, { appearance: value }); render(); refreshOptions();
+    }, "Representations advertised by the live catalogue.", dependentDisabled));
   }
 
-  container.append(makeStatic("Standard identity", state.selections.standard ?? "Resolved from shape", "The authoritative standard and edition will be resolved by API v1 in a later integration step."));
+  const candidateCount = state.availableOptions.standards.length;
+  container.append(makeStatic(
+    "Standard identity",
+    candidateCount === 0
+      ? "No compatible identity"
+      : candidateCount === 1
+        ? state.availableOptions.standards[0].designation
+        : "Multiple candidates — disambiguation pending",
+    "Resolution and explicit standard selection follow in M1.6.3.3.",
+  ));
 }
 
 function summaryGroups() {
+  if (state.catalogueRequest.status !== "ready") {
+    return [{ title: "Catalogue", rows: [["Status", state.catalogueRequest.status === "loading" ? "Loading authoritative catalogue" : "Catalogue request failed"]] }];
+  }
+  if (state.catalogueEmpty || !state.selections) {
+    return [{ title: "Catalogue", rows: [["Status", "No eligible catalogue datasets"]] }];
+  }
   const s = state.selections;
-  const dimensions = mockDimensions(state);
-  const externalHex = state.familyId === "hex-bolt" || state.familyId === "hex-nut";
-  const internalHex = s.drive === "internal_hex";
+  const family = FAMILY_BY_ID[state.familyId];
   const thread = [];
   const form = [];
   const standard = [];
+  if (s.diameterMm) thread.push(["Nominal diameter", `M${displayMm(s.diameterMm)}`]);
+  if (s.lengthMm) thread.push(["Nominal length", `${displayMm(s.lengthMm)} mm`]);
+  if (s.pitchMm) thread.push(["Thread pitch", `${displayMm(s.pitchMm)} mm`]);
+  if (state.familyId === "set-screw") thread.push(["Thread length", "Full length (fixed)"]);
+  else if (s.threadLength) thread.push(["Thread length", s.threadLength.mode === "full" ? "Full length" : `${displayMm(s.threadLength.mm)} mm`]);
+  if (family.category !== "washer") thread.push(["Thread appearance", REPRESENTATION_LABELS[s.appearance] ?? s.appearance]);
 
-  // Thread and body, in a stable order for every family where it applies.
-  if (s.diameterMm) thread.push(["Nominal diameter", `M${s.diameterMm}`]);
-  if (s.lengthMm) thread.push(["Nominal length", `${s.lengthMm} mm`]);
-  if (s.pitchMm) thread.push(["Thread pitch", `${s.pitchMm} mm`]);
-  if (state.familyId === "set-screw") {
-    thread.push(["Thread length", "Full length (fixed)"]);
-  } else if (s.threadLength) {
-    thread.push(["Thread length", s.threadLength.mode === "full" ? "Full length" : `${s.threadLength.mm} mm`]);
-  }
-  if (dimensions?.thickness) thread.push(["Washer thickness", `${dimensions.thickness} mm`]);
-  if (dimensions?.holeDiameter) thread.push(["Washer hole", `${dimensions.holeDiameter} mm`]);
-  if (dimensions?.externalDiameter) thread.push(["Washer outside", `${dimensions.externalDiameter} mm`]);
-  if (state.familyId !== "washer") {
-    thread.push(["Thread appearance", REPRESENTATION_LABELS[s.appearance] ?? s.appearance]);
-  }
-
-  // Head, form and drive, including the tool size explicitly resolved for the
-  // selected manufacturing form.
   if (s.headForm) form.push(["Head form", headFormLabel(s.headForm)]);
-  else if (isHeaded(state.familyId)) form.push(["Head form", headLabel(state.familyId)]);
   if (s.nutForm) form.push(["Nut form", nutFormLabel(s.nutForm)]);
   if (s.washerForm) form.push(["Washer form", optionLabel("washerForm", s.washerForm)]);
   if (s.drive) form.push(["Drive", optionLabel("drive", s.drive)]);
   if (s.point) form.push(["Point", optionLabel("point", s.point)]);
+  if (s.drive === "external_hex") form.push(["Wrench size", "Pending resolution"]);
+  if (s.drive === "internal_hex") form.push(["Allen key size", "Pending resolution"]);
 
-  if (externalHex) {
-    form.push(["Wrench size (s)", dimensions?.s != null ? `${dimensions.s} mm` : "Unavailable"]);
-  }
-  if (internalHex) {
-    form.push(["Allen key size (SW)", dimensions?.recess != null ? `${dimensions.recess} mm` : "Unavailable"]);
-  }
-  if (dimensions?.headDiameter != null) {
-    form.push(["Head diameter", `${dimensions.headDiameter} mm`]);
-  }
-  if (s.headForm || isHeaded(state.familyId)) {
-    form.push(["Head height", dimensions?.k != null ? `${dimensions.k} mm` : "Unavailable"]);
-  }
-  if (s.nutForm) {
-    form.push(["Nut height", dimensions?.m != null ? `${dimensions.m} mm` : "Unavailable"]);
-  }
-  if (s.headForm === "flanged_hex" || s.headForm === "flanged_button" || s.nutForm === "flanged") {
-    form.push(["Flange diameter", dimensions?.flangeDiameter != null ? `${dimensions.flangeDiameter} mm` : "Unavailable"]);
-    if (dimensions?.flangeThickness != null) {
-      form.push(["Flange thickness", `${dimensions.flangeThickness} mm`]);
-    }
-  }
+  const count = state.availableOptions.standards.length;
+  standard.push(["Standards available", count ? String(count) : "Loading or unavailable"]);
+  standard.push(["Standard identity", count === 1 ? state.availableOptions.standards[0].designation : count > 1 ? "Multiple — disambiguation pending" : "Unresolved"]);
+  standard.push(["Resolution status", "Live options loaded; dimensions pending M1.6.3.3"]);
 
-  // Standard and dataset identity are deliberately last; the summary badge
-  // still states that these values are illustrative mock data.
-  standard.push(["Standard", dimensions?.dataset ?? "Unavailable (mock)"]);
-  standard.push(["Resolution status", "Illustrative mock"]);
-
-  const groups = [
+  return [
     { title: "Thread and body", rows: thread },
     { title: "Head, form and drive", rows: form },
     { title: "Standard and dataset", rows: standard },
-  ];
-  return groups.filter((group) => group.rows.length > 0);
+  ].filter((group) => group.rows.length > 0);
 }
 
-
 function renderSummary() {
-  const groups = summaryGroups();
   const list = byId("summary-list");
   list.replaceChildren();
-  for (const group of groups) {
+  for (const group of summaryGroups()) {
     const section = document.createElement("div");
     section.className = "summary-section";
     const heading = document.createElement("h4");
@@ -512,11 +615,31 @@ function renderSummary() {
     section.append(heading, rows);
     list.append(section);
   }
-  byId("family-context").textContent = `${FAMILY_BY_ID[state.familyId].label} · ${FAMILY_BY_ID[state.familyId].category.replaceAll("_", " ")}`;
-  byId("summary-state").textContent = "Illustrative";
-  byId("summary-state").title = "Illustrative frontend data; not a resolved or production catalogue offering.";
-  byId("summary-note").textContent = "Illustrative frontend selection. Not a production offering. Tool sizes follow synthetic fixture records: M10 is 16 mm and M12 is 18 mm (ISO-like), not traditional DIN 17/19 mm. Standard identity, dimensions and downloads are placeholders until API integration.";
-  byId("placeholder-copy").textContent = `${selectionDescription(state)} — schematic placeholder, not generated CAD.`;
+  const family = FAMILY_BY_ID[state.familyId];
+  byId("family-context").textContent = state.catalogueRequest.status === "loading"
+    ? "Loading catalogue"
+    : state.catalogueRequest.status === "error"
+      ? "Catalogue unavailable"
+      : state.catalogueEmpty
+        ? "No catalogue datasets"
+        : family
+          ? `${family.label} · ${family.category.replaceAll("_", " ")}`
+          : "Catalogue unavailable";
+  const catalogueLoaded = state.catalogueRequest.status === "ready" && !state.catalogueEmpty;
+  const loaded = catalogueLoaded && state.optionsRequest.status === "ready";
+  byId("summary-state").textContent = loaded
+    ? "LIVE OPTIONS"
+    : state.catalogueRequest.status === "loading" ||
+        (catalogueLoaded && !["ready", "error"].includes(state.optionsRequest.status))
+      ? "LOADING"
+      : "NOT AVAILABLE";
+  byId("summary-state").title = "Authoritative catalogue options; resolved dimensions and standard identity arrive in M1.6.3.3.";
+  byId("summary-note").textContent = loaded
+    ? "Authoritative catalogue options only. No dimensional or standard identity is fabricated; resolution and the resolved summary follow in M1.6.3.3. Generation and download remain disabled."
+    : "The workspace does not substitute illustrative dimensions when the catalogue is loading, empty or unavailable.";
+  byId("placeholder-copy").textContent = loaded
+    ? `${liveSelectionDescription(state)} — schematic placeholder, not generated CAD.`
+    : byId("placeholder-copy").textContent;
 }
 
 function renderDownload() {
@@ -524,31 +647,40 @@ function renderDownload() {
   const enabled = canDownload(state);
   button.disabled = !enabled;
   button.setAttribute("aria-disabled", String(!enabled));
-  const status = byId("download-status");
-  if (!enabled) {
-    status.textContent = "No generated artifact yet.";
-  }
+  if (!enabled) byId("download-status").textContent = "No generated artifact. Generation remains disabled until a later milestone.";
 }
 
 function render() {
   const active = document.activeElement;
-  const activeId = active?.id || null;
-  const activeName = active?.getAttribute?.("name") || null;
-  const activeValue = active?.value ?? null;
+  const focus = active && active !== document.body
+    ? {
+        id: active.id || null,
+        name: active.getAttribute?.("name") || null,
+        value: active.value ?? null,
+      }
+    : pendingFocus;
   renderFamilyTiles();
   renderViewport();
   renderControls();
   renderSummary();
   renderDownload();
-  // Controls are rebuilt on selection changes. Restore focus to the equivalent
-  // rebuilt control so keyboard users can continue without tabbing from scratch.
-  if (activeId) {
-    byId(activeId)?.focus({ preventScroll: true });
-  } else if (activeName && activeValue != null) {
-    const replacement = Array.from(document.querySelectorAll(`input[name="${activeName}"]`))
-      .find((input) => input.value === activeValue);
-    replacement?.focus({ preventScroll: true });
+  if (!focus) return;
+  let replacement = focus.id ? byId(focus.id) : null;
+  if (!replacement && focus.name && focus.value != null) {
+    replacement = Array.from(document.querySelectorAll(`input[name="${focus.name}"]`))
+      .find((input) => input.value === focus.value);
+  }
+  if (replacement && !replacement.disabled) {
+    replacement.focus({ preventScroll: true });
+    pendingFocus = null;
+  } else if (replacement) {
+    // The focused control is temporarily disabled while options load. Restore
+    // it on the next enabled render once the authoritative response applies.
+    pendingFocus = focus;
+  } else {
+    pendingFocus = null;
   }
 }
 
 render();
+loadCatalogue();

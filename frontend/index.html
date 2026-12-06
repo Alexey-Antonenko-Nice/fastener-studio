@@ -16,8 +16,8 @@
       <p class="brand-subtitle">Geometry-first fastener workspace</p>
     </div>
     <div class="topbar-meta">
-      <span class="build-tag">M1.6.1 · WORKSPACE</span>
-      <span class="mock-tag" title="Frontend-only illustrative data">Illustrative data</span>
+      <span class="build-tag">M1.6.3.2 · LIVE CATALOGUE</span>
+      <span class="mock-tag" title="Authoritative API v1 catalogue options">Live catalogue</span>
     </div>
   </header>
 
@@ -29,7 +29,7 @@
         <p class="panel-copy">Choose a form. Parameters update to match the selected family.</p>
       </div>
       <div class="family-grid" id="family-grid" role="radiogroup" aria-labelledby="family-heading"></div>
-      <p class="mock-note">Schematic selection illustrations. Catalogue availability is illustrative in this build.</p>
+      <p class="mock-note">Catalogue availability and dimensional options load from API v1. Illustrations remain schematic.</p>
     </aside>
 
     <section class="viewport-region" aria-labelledby="viewport-heading">
@@ -47,7 +47,7 @@
         <div class="viewport-placeholder" id="viewport-placeholder">
           <div class="placeholder-icon" id="placeholder-icon" aria-hidden="true"></div>
           <h3 id="placeholder-title">Schematic viewport</h3>
-          <p id="placeholder-copy">Select a family and configuration. Generated CAD preview is not connected in M1.6.1.</p>
+          <p id="placeholder-copy">Loading the authoritative catalogue and compatible selections.</p>
           <p class="placeholder-note">This is not a generated model.</p>
         </div>
         <div class="viewport-axis" aria-hidden="true">
@@ -56,11 +56,11 @@
       </div>
 
       <div class="viewport-toolbar" role="toolbar" aria-label="Model view controls (placeholder)">
-        <button type="button" disabled title="Model interaction arrives in M1.6.2">Rotate</button>
-        <button type="button" disabled title="Model interaction arrives in M1.6.2">Zoom</button>
-        <button type="button" disabled title="Model interaction arrives in M1.6.2">Pan</button>
-        <button type="button" disabled title="Model interaction arrives in M1.6.2">Fit</button>
-        <button type="button" disabled title="Model interaction arrives in M1.6.2">Reset</button>
+        <button type="button" disabled title="Model interaction is not connected in this milestone">Rotate</button>
+        <button type="button" disabled title="Model interaction is not connected in this milestone">Zoom</button>
+        <button type="button" disabled title="Model interaction is not connected in this milestone">Pan</button>
+        <button type="button" disabled title="Model interaction is not connected in this milestone">Fit</button>
+        <button type="button" disabled title="Model interaction is not connected in this milestone">Reset</button>
         <span class="toolbar-status" id="toolbar-status" role="status" aria-live="polite">Preview unavailable · placeholder view</span>
       </div>
       <p class="viewport-footnote">The final interactive 3D view and STEP delivery are planned for subsequent milestones. No JavaScript geometry engine is used.</p>
@@ -79,9 +79,9 @@
           Download STEP
         </button>
         <p class="download-status" id="download-status" role="status" aria-live="polite">No generated artifact yet.</p>
-        <p class="download-hint">The control is intentionally disabled until a generated artifact is available.</p>
+        <p class="download-hint">Resolved dimensions and standard identity follow in M1.6.3.3.</p>
       </section>
-        <p class="summary-note" id="summary-note">Illustrative frontend selection. The API will resolve the authoritative catalogue entry in M1.6.3.</p>
+        <p class="summary-note" id="summary-note">Authoritative catalogue options only. Dimensions and standard identity remain unresolved in this milestone.</p>
       </div>
 
     </section>
@@ -100,7 +100,7 @@
 
   <footer class="app-footer">
     <span>Fastener Studio · local engineering workspace</span>
-    <span>Geometry first · standards resolved from shape</span>
+    <span>Geometry first · live catalogue options</span>
   </footer>
 </div>
 <script type="module" src="/app.js"></script>

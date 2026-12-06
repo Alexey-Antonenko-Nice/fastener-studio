@@ -836,3 +836,50 @@ h1 {
   .summary-note { display: none; }
   .download-hint { display: none; }
 }
+
+/* Live catalogue/options states (M1.6.3.2) */
+.family-tile.is-unavailable,
+.family-tile:disabled {
+  cursor: wait;
+  opacity: 0.46;
+  filter: grayscale(0.55);
+}
+
+.family-tile:disabled:hover {
+  border-color: var(--line);
+  transform: none;
+}
+
+.catalogue-status {
+  margin: 0 0 7px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  background: var(--paper-soft, #f6f8f9);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.catalogue-status.is-error {
+  color: #7a2f2f;
+  border-color: #d8b9b9;
+  background: #fbf3f3;
+}
+
+.retry-button {
+  width: fit-content;
+  margin: 0 0 9px;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.retry-button:hover { border-color: var(--steel); color: var(--deep); }
+
+.config-controls.is-busy { cursor: progress; }

@@ -216,11 +216,12 @@ test("desktop layout constrains workspace height and scrolls parameters independ
 });
 
 
-test("summary exposes flange form, wrench size and flange diameter", async () => {
+test("summary exposes live head/form identity and pending tool resolution", async () => {
   const app = await read("app.js");
   assert.match(app, /Head form/);
-  assert.match(app, /Wrench size \(s\)/);
-  assert.match(app, /Flange diameter/);
+  assert.match(app, /Wrench size/);
+  assert.match(app, /Allen key size/);
+  assert.match(app, /Pending resolution/);
   assert.match(app, /head-bolt-flanged\.svg/);
   assert.match(app, /nut-flanged\.svg/);
 });
@@ -235,8 +236,27 @@ test("summary uses stable semantic groups and explicit unavailable markers", asy
   for (const label of ["Nominal diameter", "Nominal length", "Thread pitch", "Thread length", "Thread appearance"]) {
     assert.ok(app.includes(label), label);
   }
-  for (const label of ["Wrench size (s)", "Allen key size (SW)", "Head height", "Nut height", "Flange diameter"]) {
+  for (const label of ["Wrench size", "Allen key size", "Standards available", "Resolution status"]) {
     assert.ok(app.includes(label), label);
   }
-  assert.match(app, /Unavailable/);
+  assert.match(app, /Pending resolution/);
+  assert.match(app, /M1\.6\.3\.3/);
+});
+
+
+test("active configurator consumes live catalogue options rather than mock dimensions", async () => {
+  const app = await read("app.js");
+  const live = await read("live-state.js");
+  const client = await read("api-client.js");
+  const html = await read("index.html");
+  assert.match(app, /fetchCatalogue/);
+  assert.match(app, /fetchOptions/);
+  assert.doesNotMatch(app, /mockDimensions/);
+  assert.match(client, /\/api\/v1\/catalogue/);
+  assert.match(client, /\/api\/v1\/catalogue\/options/);
+  assert.match(live, /thread_length_options/);
+  assert.match(live, /standard_ambiguous/);
+  assert.match(html, /M1\.6\.3\.2/);
+  assert.doesNotMatch(html, /Illustrative data/);
+  assert.match(html, /Loading the authoritative catalogue/);
 });

@@ -6,7 +6,7 @@ Fastener Studio is the second parametric CAD project intended for mrbrico.pro, f
 ## User workflow
 1. Select component family and visual geometry.
 2. Select compatible drive (where applicable).
-3. Select nominal metric diameter, pitch and length where applicable.
+3. Select nominal diameter, nominal length, thread length and thread pitch in that order where applicable.
 4. Select full/partial threading if supported. Partial thread length comes from verified standard-specific data, never from a formula.
 5. Resolve matching standards. ISO is preferred by default when several datasets qualify; an explicitly requested standard is matched exactly and never substituted.
 6. View a rotatable model, key dimensions and exact designation.
@@ -17,10 +17,12 @@ Only verified valid combinations are offered. Invalid or ambiguous requests must
 ## Component families
 | Family | User-facing selections |
 |---|---|
-| Headed fasteners (bolts and screws) | Head geometry, drive, diameter, pitch, nominal length, thread coverage, optional standard preference |
-| Set screws | Point (flat/cone/dog/cup), drive, diameter, pitch, nominal length, optional standard preference |
-| Nuts | Nut geometry, diameter, pitch, optional standard preference |
+| Headed fasteners (bolts and screws) | Head geometry, drive, nominal diameter, nominal length, thread coverage/length, thread pitch, optional standard preference |
+| Set screws | Point (flat/cone/dog/cup), drive, nominal diameter, nominal length, thread pitch, optional standard preference |
+| Nuts | Nut geometry, nominal diameter, thread pitch, optional standard preference |
 | Washers | Washer geometry, associated fastener diameter, optional standard form, optional standard preference |
+
+Dimensional parameters use discrete sliders over the authoritative catalogue choices in the approved order: headed diameter → nominal length → thread length → pitch; set-screw diameter → nominal length → pitch; nut diameter → pitch; washer diameter only. Slider positions are indices into ordered catalogue lists, not continuous millimetres. Each slider has an adjacent editable value field: equivalent decimal spellings and `M`-prefixed diameters are accepted, but unsupported values are rejected without rounding or snapping. Committed diameters display conventional metric notation (`M8`, `M10`, fractional `M2.5`) without redundant trailing zeros while the backend decimal string remains canonical. Thread-length sliders present numeric partial lengths in ascending order and place Full last when available; Full remains a distinct semantic choice. Slider movement updates the draft field; only a completed change or valid typed commit updates the committed selection and requests options. Full thread length and exact partial threaded lengths remain distinct; a numeric value equal to nominal length is not converted to Full.
 
 Later: pins, retaining rings and other standard mechanical components.
 

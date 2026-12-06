@@ -375,12 +375,8 @@ def options_payload(catalogue: Catalogue, payload: Mapping[str, Any], *, develop
                 continue
             if pitch is not None and size.pitch_um != pitch:
                 continue
-            diameters.add(size.diameter_um)
-            if size.pitch_um is not None:
-                pitches.add(size.pitch_um)
             options_for_size = list(_lengths_for(size, variant))
-            if length_um is None:
-                viable_standard = True
+            size_viable = not options_for_size and length_um is None
             for option in options_for_size:
                 if coverage is not None and coverage not in option.coverages:
                     continue
@@ -388,7 +384,7 @@ def options_payload(catalogue: Catalogue, payload: Mapping[str, Any], *, develop
                     continue
                 if threaded is not None and option.partial_thread_length_um != threaded:
                     continue
-                viable_standard = True
+                size_viable = True
                 lengths.add(option.length_um)
                 if threaded is not None:
                     coverages.add(ThreadCoverage.PARTIAL.value)
@@ -416,6 +412,11 @@ def options_payload(catalogue: Catalogue, payload: Mapping[str, Any], *, develop
                                 ),
                             }
                         )
+            if size_viable:
+                diameters.add(size.diameter_um)
+                if size.pitch_um is not None:
+                    pitches.add(size.pitch_um)
+                viable_standard = True
         if viable_standard:
             standards[
                 (

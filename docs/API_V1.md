@@ -54,6 +54,13 @@ When a nominal length is supplied, the options also include:
 }
 ```
 
+When diameter, length, coverage or exact thread criteria are supplied, the
+advertised `diameters_mm` and `pitches_mm` include only sizes that retain at least
+one option satisfying those criteria. This lets clients discover lengths before
+pitch and discover pitches after the thread selection without receiving a pitch
+that has no viable configuration (for example M8 x 40 exact 22 advertises only
+1.25 mm pitch).
+
 `thread_length_options` is derived only from matching eligible dataset entries.
 Full appears only when a full-coverage option exists; a numeric partial entry
 appears only when the dataset declares that exact nominal threaded length.

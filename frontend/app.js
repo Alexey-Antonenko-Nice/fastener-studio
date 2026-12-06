@@ -2,6 +2,7 @@
 // Vanilla ES modules: no framework, no bundler, no JavaScript geometry engine.
 
 import { fetchCatalogue, fetchOptions } from "./api-client.js";
+import { formatMetricDiameter, resolveDimensionInput, sliderIndexForValue } from "./dimension-input.js";
 import {
   FAMILIES,
   FAMILY_BY_ID,
@@ -77,6 +78,172 @@ function makeSelect(id, label, options, value, onChange, help, disabled = false)
   }
   select.addEventListener("change", () => onChange(select.value));
   group.append(labelNode, select);
+  if (help) {
+    const note = document.createElement("p");
+    note.className = "help-text";
+    note.textContent = help;
+    group.append(note);
+  }
+  return group;
+}
+
+function makeDiscreteSlider({
+  id,
+  label,
+  items,
+  value,
+  onCommit,
+  help,
+  kind = "dimension",
+  disabled = false,
+  emptyMessage = "No compatible catalogue values.",
+}) {
+  const group = document.createElement("div");
+  group.className = "control-group dimension-control";
+  const heading = document.createElement("div");
+  heading.className = "dimension-heading";
+  const labelNode = document.createElement("label");
+  labelNode.htmlFor = `${id}-input`;
+  labelNode.className = "control-label";
+  labelNode.textContent = label;
+  const input = document.createElement("input");
+  input.type = "text";
+  input.id = `${id}-input`;
+  input.className = "dimension-input";
+  input.autocomplete = "off";
+  input.inputMode = kind === "thread" ? "text" : "decimal";
+  input.disabled = disabled || items.length === 0;
+  heading.append(labelNode, input);
+  group.append(heading);
+
+  const range = document.createElement("input");
+  range.type = "range";
+  range.id = `${id}-slider`;
+  range.className = "dimension-slider";
+  range.min = "0";
+  range.max = String(Math.max(items.length - 1, 0));
+  range.step = "1";
+  range.disabled = disabled || items.length <= 1;
+  range.setAttribute("aria-label", `${label} slider`);
+  group.append(range);
+
+  const scale = document.createElement("div");
+  scale.className = "slider-scale";
+  const first = document.createElement("span");
+  const last = document.createElement("span");
+  first.textContent = items.length ? items[0].label : "Unavailable";
+  last.textContent = items.length ? items[items.length - 1].label : "";
+  if (items.length <= 1) last.textContent = "";
+  scale.append(first, last);
+  group.append(scale);
+
+  const validation = document.createElement("p");
+  validation.className = "dimension-validation";
+  validation.id = `${id}-validation`;
+  validation.setAttribute("role", "status");
+  validation.setAttribute("aria-live", "polite");
+  group.append(validation);
+  const setValidation = (message, state = "") => {
+    validation.textContent = message;
+    validation.classList.toggle("is-invalid", state === "invalid");
+    validation.classList.toggle("is-loading", state === "loading");
+  };
+  input.setAttribute("aria-describedby", `${id}-validation`);
+  range.setAttribute("aria-describedby", `${id}-validation`);
+
+  let committed = items.find((item) => item.value === String(value)) ?? items[0] ?? null;
+  const showCommitted = () => {
+    if (!committed) {
+      input.value = "";
+      range.value = "0";
+      input.setAttribute("aria-label", `${label} value`);
+      range.setAttribute("aria-valuetext", "No compatible values");
+      return;
+    }
+    input.value = committed.text;
+    range.value = String(Math.max(items.indexOf(committed), 0));
+    input.setAttribute("aria-label", `${label} value`);
+    range.setAttribute("aria-valuetext", committed.label);
+  };
+  showCommitted();
+  if (!items.length) setValidation(emptyMessage, "loading");
+  else if (disabled) setValidation("Loading compatible options…", "loading");
+
+  const clearValidation = () => {
+    if (items.length) setValidation(disabled ? "Loading compatible options…" : "", disabled ? "loading" : "");
+  };
+  const chooseIndex = (index, { commit = false } = {}) => {
+    const item = items[index];
+    if (!item) return;
+    if (commit) {
+      committed = item;
+      input.value = item.text;
+      range.setAttribute("aria-valuetext", item.label);
+      setValidation("");
+      onCommit(item.value);
+    } else {
+      input.value = item.text;
+      range.setAttribute("aria-valuetext", item.label);
+      setValidation("");
+    }
+  };
+
+  range.addEventListener("input", () => {
+    chooseIndex(Number(range.value), { commit: false });
+  });
+  range.addEventListener("change", () => {
+    const item = items[Number(range.value)];
+    if (!item) return;
+    if (committed?.value === item.value) {
+      input.value = item.text;
+      return;
+    }
+    chooseIndex(Number(range.value), { commit: true });
+  });
+
+  input.addEventListener("input", clearValidation);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      showCommitted();
+      setValidation("");
+      return;
+    }
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    const item = resolveDimensionInput(input.value, items, kind);
+    if (!item) {
+      setValidation(`Unsupported value. Choose an available ${kind === "thread" ? "thread length" : "catalogue value"}.`, "invalid");
+      return;
+    }
+    if (item.value === committed?.value) {
+      input.value = item.text;
+      setValidation("");
+      return;
+    }
+    committed = item;
+    chooseIndex(items.indexOf(item), { commit: true });
+  });
+  input.addEventListener("blur", () => {
+    if (input.value === committed?.text) {
+      setValidation("");
+      return;
+    }
+    const item = resolveDimensionInput(input.value, items, kind);
+    if (!item) {
+      showCommitted();
+      setValidation("Invalid value restored to the committed catalogue value.", "invalid");
+      return;
+    }
+    if (item.value === committed?.value) {
+      input.value = item.text;
+      setValidation("");
+      return;
+    }
+    committed = item;
+    chooseIndex(items.indexOf(item), { commit: true });
+  });
+
   if (help) {
     const note = document.createElement("p");
     note.className = "help-text";
@@ -299,7 +466,6 @@ async function refreshOptions() {
   let raw = null;
   let baseRaw = null;
   let diameterRaw = null;
-  let pitchRaw = null;
   let lengthRaw = null;
   let threadRaw = null;
   try {
@@ -316,27 +482,27 @@ async function refreshOptions() {
       options = normalizeOptions(raw, working);
       working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
     }
+
     if (family.category === "headed_fastener" || family.category === "set_screw") {
-      if (working.pitchMm) {
-        raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, pitch: true }), { signal: optionsAbort.signal });
-        pitchRaw = raw;
-        if (stale(run, token)) return;
-        options = normalizeOptions(raw, working);
-        working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
-      }
       if (working.lengthMm) {
-        raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, pitch: true, length: true }), { signal: optionsAbort.signal });
+        raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, length: true }), { signal: optionsAbort.signal });
         lengthRaw = raw;
         if (stale(run, token)) return;
         options = normalizeOptions(raw, working);
         working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
-        if (working.threadLength) {
-          raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, pitch: true, length: true, thread: true }), { signal: optionsAbort.signal });
-          threadRaw = raw;
-          if (stale(run, token)) return;
-          options = normalizeOptions(raw, working);
-          working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
-        }
+      }
+      if (family.category === "headed_fastener" && working.threadLength) {
+        raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, length: true, thread: true }), { signal: optionsAbort.signal });
+        threadRaw = raw;
+        if (stale(run, token)) return;
+        options = normalizeOptions(raw, working);
+        working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
+      }
+      if (working.pitchMm) {
+        raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, length: true, thread: true, pitch: true }), { signal: optionsAbort.signal });
+        if (stale(run, token)) return;
+        options = normalizeOptions(raw, working);
+        working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
       }
     } else if (family.category === "nut" && working.pitchMm) {
       raw = await fetchOptions(liveOptionsPayload(state.familyId, working, { diameter: true, pitch: true }), { signal: optionsAbort.signal });
@@ -345,16 +511,22 @@ async function refreshOptions() {
       options = normalizeOptions(raw, working);
       working = normalizeLiveSelection(state.familyId, working, options, state.familyAvailability);
     }
+
     if (raw) {
       const merged = {
         ...raw,
         options: {
           ...(raw.options ?? {}),
           diameters_mm: baseRaw?.options?.diameters_mm ?? raw.options?.diameters_mm ?? [],
-          pitches_mm: diameterRaw?.options?.pitches_mm ?? raw.options?.pitches_mm ?? [],
-          lengths_mm: pitchRaw?.options?.lengths_mm ?? baseRaw?.options?.lengths_mm ?? raw.options?.lengths_mm ?? [],
+          lengths_mm: diameterRaw?.options?.lengths_mm ?? raw.options?.lengths_mm ?? [],
           thread_length_options: lengthRaw?.options?.thread_length_options ?? raw.options?.thread_length_options ?? [],
           thread_coverages: lengthRaw?.options?.thread_coverages ?? raw.options?.thread_coverages ?? [],
+          pitches_mm:
+            threadRaw?.options?.pitches_mm ??
+            lengthRaw?.options?.pitches_mm ??
+            diameterRaw?.options?.pitches_mm ??
+            raw.options?.pitches_mm ??
+            [],
           representations: baseRaw?.options?.representations ?? raw.options?.representations ?? [],
         },
       };
@@ -499,38 +671,80 @@ function renderControls() {
     }
   }
 
-  const diameterOptions = state.availableOptions.diameters.map((value) => ({ value, label: `M${displayMm(value)}` }));
-  const lengthOptions = state.availableOptions.lengths.map((value) => ({ value, label: `${displayMm(value)} mm` }));
-  const pitchOptions = (state.availableOptions.pitches?.[s.diameterMm] ?? []).map((value) => ({ value, label: `${displayMm(value)} mm` }));
+  const diameterItems = state.availableOptions.diameters.map((value) => ({
+    value, numeric: Number(value), text: formatMetricDiameter(value), label: formatMetricDiameter(value),
+  }));
+  const lengthItems = state.availableOptions.lengths.map((value) => ({
+    value, numeric: Number(value), text: String(value), label: `${displayMm(value)} mm`,
+  }));
+  const pitchItems = (state.availableOptions.pitches?.[s.diameterMm] ?? []).map((value) => ({
+    value, numeric: Number(value), text: String(value), label: `${displayMm(value)} mm`,
+  }));
+  const threadItems = liveThreadLengthOptions(state).map((item) => ({
+    value: item.value,
+    numeric: item.value === "full" ? null : Number(item.value.slice("specific:".length)),
+    text: item.value === "full" ? "Full" : item.value.slice("specific:".length),
+    label: item.label,
+  }));
 
   if (controls.includes("diameter")) {
-    container.append(makeSelect("diameter-control", "Nominal diameter", diameterOptions, s.diameterMm, (value) => {
-      state = updateLiveSelection(state, { diameterMm: value }); render(); refreshOptions();
-    }, null, dependentDisabled || diameterOptions.length === 0));
+    container.append(makeDiscreteSlider({
+      id: "diameter",
+      label: "Nominal diameter",
+      items: diameterItems,
+      value: s.diameterMm,
+      onCommit: (value) => {
+        state = updateLiveSelection(state, { diameterMm: value }); render(); refreshOptions();
+      },
+      help: "Discrete catalogue diameters. Enter M8, 8, 8.0 or 8,0.",
+      kind: "diameter",
+      disabled: dependentDisabled,
+    }));
   }
   if (controls.includes("length")) {
     const help = state.familyId === "countersunk"
-      ? "Nominal length includes the countersunk head."
+      ? "Nominal length includes the countersunk head. Discrete catalogue lengths only."
       : state.familyId === "set-screw"
-        ? "Nominal length includes the point."
-        : null;
-    container.append(makeSelect("length-control", "Nominal length", lengthOptions, s.lengthMm, (value) => {
-      state = updateLiveSelection(state, { lengthMm: value }); render(); refreshOptions();
-    }, help, dependentDisabled || lengthOptions.length === 0));
-  }
-  if (controls.includes("pitch")) {
-    container.append(makeSelect("pitch-control", "Thread pitch", pitchOptions, s.pitchMm, (value) => {
-      state = updateLiveSelection(state, { pitchMm: value }); render(); refreshOptions();
-    }, null, dependentDisabled || pitchOptions.length === 0));
+        ? "Nominal length includes the point. Discrete catalogue lengths only."
+        : "Discrete catalogue lengths. Enter 20, 20.0 or 20,0.";
+    container.append(makeDiscreteSlider({
+      id: "length",
+      label: "Nominal length",
+      items: lengthItems,
+      value: s.lengthMm,
+      onCommit: (value) => {
+        state = updateLiveSelection(state, { lengthMm: value }); render(); refreshOptions();
+      },
+      help,
+      disabled: dependentDisabled,
+    }));
   }
   if (controls.includes("threadLength")) {
-    const options = liveThreadLengthOptions(state);
-    const help = options.length <= 1
-      ? "The live catalogue exposes only one thread-length choice for this selection."
-      : "One control: full length or an exact nominal partial threaded length from the live catalogue.";
-    container.append(makeSelect("thread-length-control", "Thread length", options, liveThreadLengthValue(state), (value) => {
-      state = updateLiveSelection(state, { threadLength: parseLiveThreadLength(value) }); render(); refreshOptions();
-    }, help, dependentDisabled || options.length === 0 || !state.availableOptions.available));
+    container.append(makeDiscreteSlider({
+      id: "thread-length",
+      label: "Thread length",
+      items: threadItems,
+      value: liveThreadLengthValue(state),
+      onCommit: (value) => {
+        state = updateLiveSelection(state, { threadLength: parseLiveThreadLength(value) }); render(); refreshOptions();
+      },
+      help: "Full or an exact partial length from the live catalogue. Enter Full or a numeric value.",
+      kind: "thread",
+      disabled: dependentDisabled,
+    }));
+  }
+  if (controls.includes("pitch")) {
+    container.append(makeDiscreteSlider({
+      id: "pitch",
+      label: "Thread pitch",
+      items: pitchItems,
+      value: s.pitchMm,
+      onCommit: (value) => {
+        state = updateLiveSelection(state, { pitchMm: value }); render(); refreshOptions();
+      },
+      help: "Discrete catalogue pitches. Enter 1.25 or 1,25.",
+      disabled: dependentDisabled,
+    }));
   }
   if (controls.includes("appearance")) {
     container.append(makeRadioRow("Thread appearance", "thread-appearance", [
@@ -567,9 +781,9 @@ function summaryGroups() {
   const standard = [];
   if (s.diameterMm) thread.push(["Nominal diameter", `M${displayMm(s.diameterMm)}`]);
   if (s.lengthMm) thread.push(["Nominal length", `${displayMm(s.lengthMm)} mm`]);
-  if (s.pitchMm) thread.push(["Thread pitch", `${displayMm(s.pitchMm)} mm`]);
   if (state.familyId === "set-screw") thread.push(["Thread length", "Full length (fixed)"]);
   else if (s.threadLength) thread.push(["Thread length", s.threadLength.mode === "full" ? "Full length" : `${displayMm(s.threadLength.mm)} mm`]);
+  if (s.pitchMm) thread.push(["Thread pitch", `${displayMm(s.pitchMm)} mm`]);
   if (family.category !== "washer") thread.push(["Thread appearance", REPRESENTATION_LABELS[s.appearance] ?? s.appearance]);
 
   if (s.headForm) form.push(["Head form", headFormLabel(s.headForm)]);

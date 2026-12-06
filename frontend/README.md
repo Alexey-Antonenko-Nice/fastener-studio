@@ -1,4 +1,4 @@
-# Fastener Studio frontend (M1.6.3.2)
+# Fastener Studio frontend (M1.6.3.2.2)
 
 The frontend is a dependency-free set of native ES modules served directly by
 Flask. The six-family workspace presents the `socket-cap` internal family as
@@ -26,7 +26,7 @@ startup with an empty production catalogue is a valid empty state.
 ```powershell
 cd frontend
 npm run build   # syntax validation only; no bundle is generated
-npm test        # Node built-in test runner, 51 focused tests
+npm test        # Node built-in test runner, 61 focused tests
 ```
 
 ## Live catalogue and options
@@ -45,8 +45,8 @@ validates response shape, maps structured API/network failures to
 
 - static presentation metadata comes from `presentation.js`;
 - catalogue availability maps the six static families to API variants;
-- a progressive options sequence establishes diameter → pitch → length →
-  exact thread option, preserving compatible values and falling back
+- a progressive options sequence establishes diameter → nominal length →
+  exact thread option → pitch, preserving compatible values and falling back
   deterministically;
 - request epochs and AbortController prevent stale successful/error responses
   from applying;
@@ -71,23 +71,40 @@ fields.
 ## Selection workflow
 
 The six families use a family-first dependency chain. Changing head/nut/washer
-form, set-screw point/drive, diameter, pitch, length, exact thread length or
+form, set-screw point/drive, diameter, nominal length, thread length or pitch,
 representation clears downstream resolution/artifact state and reloads compatible
 options. Family switching intentionally resets to that family's defaults.
 Graphical controls are native radio groups with keyboard focus restoration after
-rerender. Controls are disabled while options are in flight so a second
-incompatible request cannot start from an intermediate state.
+rerender. Dimensional controls are native discrete range inputs with adjacent
+text fields. While options are in flight, upstream family/head/drive controls
+remain usable and dependent controls are temporarily disabled; family switching
+is never blocked.
 
 Options stages:
 
-- headed fastener: variant → diameter → pitch → length → thread;
-- set screw: point/drive → diameter → pitch → length (full only);
+- headed fastener: variant → diameter → nominal length → exact thread → pitch;
+- set screw: point/drive → diameter → nominal length → pitch (full only);
 - nut: form → diameter → pitch;
 - washer: form → diameter.
 
+Dimensional sliders use integer indices into ordered authoritative option lists.
+No continuous millimetre interval is selectable. Diameter, length and pitch are
+ordered numerically and deduplicated. Nominal-diameter fields display conventional
+metric notation (`M3`, `M8`, `M10`, fractional `M2.5`) without redundant trailing
+zeros while committed state keeps the backend decimal string. Thread-length
+presentation is numeric ascending first, then Full last when advertised; this is
+a frontend-only presentation order and the backend array remains full-first. Slider `input` updates only the adjacent draft field;
+native `change`, Enter or a valid blur commits one request sequence. Text entry
+accepts `8`, `8.0`, `8.00`, `M8`, `m8` and unambiguous decimal-comma forms such as
+`1,25`, resolves them to the authoritative backend string, and rejects unsupported
+values without rounding. Escape restores the committed value; invalid blur
+restores it and leaves a concise message. A slider movement that is not committed
+never updates the summary or API state.
+
 `thread_length_options` from the API defines the one combined Thread length
-control. A partial-only nominal length never shows Full. No local dimensional
-table or nominal-diameter formula is used.
+control. A partial-only nominal length never shows Full. A numeric value equal to
+nominal length is never reinterpreted as Full. No local dimensional table or
+nominal-diameter formula is used.
 
 ## Illustration generation
 
@@ -118,6 +135,7 @@ At narrow breakpoints the layout stacks normally.
 - `index.html` — permanent three-column workspace shell.
 - `styles.css` — engineering visual system, responsive and status states.
 - `app.js` — live catalogue rendering, controls, orchestration and summary.
+- `dimension-input.js` — pure discrete value/index parsing and validation.
 - `api-client.js` — same-origin catalogue/options Fetch client.
 - `live-state.js` — live catalogue/options selection state, normalization, epochs.
 - `presentation.js` — static family labels, ids, assets and control defaults.

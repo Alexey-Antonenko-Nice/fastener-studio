@@ -334,13 +334,6 @@ export function normalizeLiveSelection(familyId, selections, options, availabili
       next.diameterMm = preferred(options.diameters, initial ? DEFAULT_DIAMETER : next.diameterMm);
     }
   }
-  const pitches = next.diameterMm ? options?.pitches?.[next.diameterMm] ?? [] : [];
-  if (pitches.length && !pitches.includes(next.pitchMm)) {
-    next.pitchMm = preferred(pitches, "1.0");
-  } else if (!pitches.length && next.pitchMm == null && options?.diameters?.length && family.category !== "washer") {
-    next.pitchMm = null;
-  }
-
   if (family.category === "headed_fastener" || family.category === "set_screw") {
     if (options?.lengths?.length) {
       const preferredLength = family.category === "set_screw" ? DEFAULT_SET_LENGTH : DEFAULT_LENGTH;
@@ -367,6 +360,13 @@ export function normalizeLiveSelection(familyId, selections, options, availabili
     }
   } else if (!options?.requireLengthForThreadOptions) {
     next.threadLength = null;
+  }
+
+  const pitches = next.diameterMm ? options?.pitches?.[next.diameterMm] ?? [] : [];
+  if (pitches.length && !pitches.includes(next.pitchMm)) {
+    next.pitchMm = preferred(pitches, next.pitchMm ?? "1.0");
+  } else if (!pitches.length && next.pitchMm == null && options?.diameters?.length && family.category !== "washer") {
+    next.pitchMm = null;
   }
 
   const representations = options?.representations?.length
@@ -425,9 +425,9 @@ export function applyLiveOptionsError(state, token, error) {
 }
 
 const FAMILY_CONTROLS = {
-  "hex-bolt": ["headForm", "drive", "diameter", "length", "pitch", "threadLength", "appearance"],
-  "socket-cap": ["headForm", "drive", "diameter", "length", "pitch", "threadLength", "appearance"],
-  countersunk: ["drive", "diameter", "length", "pitch", "threadLength", "appearance"],
+  "hex-bolt": ["headForm", "drive", "diameter", "length", "threadLength", "pitch", "appearance"],
+  "socket-cap": ["headForm", "drive", "diameter", "length", "threadLength", "pitch", "appearance"],
+  countersunk: ["drive", "diameter", "length", "threadLength", "pitch", "appearance"],
   "set-screw": ["point", "drive", "diameter", "length", "pitch", "appearance"],
   "hex-nut": ["nutForm", "diameter", "pitch", "appearance"],
   washer: ["washerForm", "diameter"],
@@ -477,13 +477,20 @@ export function canDownload(state) {
 
 export function liveThreadLengthOptions(state) {
   if (!state.availableOptions?.threadLengthOptions?.length) return [];
-  return state.availableOptions.threadLengthOptions.map((item) => {
-    if (item.thread_coverage === "full") return { value: "full", label: "Full length" };
-    return {
+  const partials = state.availableOptions.threadLengthOptions
+    .filter((item) => item.thread_coverage === "partial" && item.threaded_length_mm != null)
+    .map((item) => ({
       value: `specific:${item.threaded_length_mm}`,
       label: `${item.threaded_length_mm} mm`,
-    };
-  });
+      numeric: Number(item.threaded_length_mm),
+    }))
+    .sort((left, right) => left.numeric - right.numeric);
+  const full = state.availableOptions.threadLengthOptions.some(
+    (item) => item.thread_coverage === "full",
+  );
+  const options = partials.map(({ value, label }) => ({ value, label }));
+  if (full) options.push({ value: "full", label: "Full length" });
+  return options;
 }
 
 export function liveThreadLengthValue(state) {

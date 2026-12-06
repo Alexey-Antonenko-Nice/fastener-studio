@@ -165,22 +165,23 @@ datasets and generate through the same unified worker/cache/API path. Production
 catalogue remains empty. The frontend retains the `socket-cap` internal family id
 but presents **Hex socket screws** with three graphical head forms.
 
-## Interactive selection workflow (M1.6.2)
+## Interactive selection workflow (M1.6.2, revised M1.6.3.2.2)
 
-The mock frontend uses a family-first dependency chain: family → head/nut/washer
-form or set-screw point/drive → diameter → pitch → length → thread length →
-appearance. Form/drive changes recompute dependent option lists; invalid values
-fall back deterministically; compatible values are retained. A meaningful change
-increments the request epoch and clears resolved, preview and artifact state.
-Family switching intentionally resets to family defaults rather than restoring a
-prior configuration.
+The active frontend uses a family-first dependency chain: family → head/nut/washer
+form or set-screw point/drive → nominal diameter → nominal length → thread length
+→ thread pitch. Upstream changes recompute dependent option lists; compatible
+values are retained and incompatible values are normalized deterministically.
+A meaningful change increments the request epoch and clears resolved, preview and
+artifact state. Family switching intentionally resets to family defaults rather
+than restoring a prior configuration.
 
 Selection mutation and options-response tokens use the existing monotonic epoch
 mechanism. The authoritative backend exact threaded-length contract and options
-arrived in M1.6.3.1; the active catalogue/options frontend and request epochs
-arrived in M1.6.3.2. M1.6.3.3 adds standard disambiguation and the resolved dimensional
-summary; generation remains a later step. Ambiguous standards must surface candidates
-rather than selecting the first match.
+arrived in M1.6.3.1; the active catalogue/options frontend, request epochs and the
+revised dependency sequence arrived in M1.6.3.2/M1.6.3.2.2. M1.6.3.3 adds standard
+disambiguation and the resolved dimensional summary; generation remains a later
+step. Ambiguous standards must surface candidates rather than selecting the first
+match.
 
 ## Authoritative threaded-length contract (M1.6.3.1)
 
@@ -196,6 +197,9 @@ existing ambiguity response with candidate identities and dimensional
 discriminators. Contradictory full+exact requests are rejected. Options expose
 `thread_length_options` only for a selected nominal length, deduplicated and
 ordered (full first, then numeric), plus `thread_length_options_require_length`.
+When length/thread criteria are present, advertised diameters and pitches include
+only sizes with at least one viable option; this keeps the revised
+length-before-pitch discovery sequence free of incompatible pitch candidates.
 All other option lists remain derived from eligible datasets.
 
 Cache identity versus request identity: the raw signed selection keeps
@@ -236,17 +240,31 @@ The active frontend keeps static presentation metadata in `presentation.js` and
 loads all engineering availability from same-origin API v1 endpoints. `api-client.js`
 is the only Fetch boundary and sends no development flags. `live-state.js` maps
 the six static families to catalogue variants, then runs a progressive options
-sequence (variant → diameter → pitch → length → exact thread option) using
+sequence (variant → diameter → nominal length → exact thread option → pitch) using
 AbortController and monotonic epochs. Only the latest sequence may apply. The UI
 distinguishes catalogue loading, empty catalogue, catalogue error, options loading,
 options error and unavailable options; it never substitutes mock dimensional
-records. The final dependency lists are merged from the stage responses while
-thread options come from the final length-filtered response. The final request
+records. The final dependency lists are merged from the stage responses; lengths come
+from the diameter stage, thread options from the length stage, pitches from the
+thread stage and standard identities from the final pitch stage. Pitch options
+are filtered by length/thread viability, so M8 × 40 exact 22 advertises only
+1.25 mm pitch rather than an incompatible pitch from another size. The final request
 includes the selected coverage/exact thread criteria so M8 22/24 restrict the
 compatible standard identities; the full numeric list remains available. An
 options failure clears obsolete dependent lists/standards but retains selection
 constraints for Retry. Upstream family/head/drive controls remain enabled while
 dependent controls load, and focus is restored after the async response.
+
+Dimensional controls are discrete range inputs whose numeric domain is the index
+of an ordered authoritative option list; no continuous millimetre interval is
+selectable. A compact adjacent text field accepts equivalent decimal spellings
+and M-prefixed diameters, displays the committed diameter in M notation (M8,
+M10, fractional M2.5) without redundant zeros, and never silently rounds. The
+backend decimal string remains canonical. Thread-length presentation orders
+numeric partials ascending and places Full last when available; the backend
+option array is not reordered. Slider `input` events update only the draft text;
+native `change` or a valid Enter/blur commit updates state and starts one
+progressive request sequence. Invalid drafts remain local and issue no request.
 
 Summary fields are authoritative selection/option values only. Tool dimensions,
 standard resolution and the resolved dimensional summary remain M1.6.3.3;
@@ -401,16 +419,19 @@ The frontend is a dependency-free native ES-module application served by Flask
 from `frontend/`. `index.html` defines the permanent three-column workspace.
 `presentation.js` holds static family ids/labels/assets and control defaults;
 `api-client.js` is the same-origin Fetch boundary; `live-state.js` maps catalogue
-variants and normalizes progressive options with epochs/AbortController; `app.js`
-renders the live controls, states and unresolved summary. `state.js` and
+variants and normalizes progressive options with epochs/AbortController;
+`dimension-input.js` parses discrete slider/text values; `app.js` renders the live
+controls, states and unresolved summary. `state.js` and
 `mock-data.js` remain only as legacy test fixtures and are not imported by the
 active configurator.
 
 Catalogue loading, empty catalogue, catalogue error, options loading/error and
 unavailable options have explicit UI states. No mock dimensions are substituted.
 The combined Thread length control is populated from API
-`thread_length_options`, including partial-only exact lengths. All 21 parameter
-selectors use the accepted HLR assets. The central viewport stays clearly
+`thread_length_options`, including partial-only exact lengths. Dimensional
+controls are discrete catalogue sliders with adjacent editable fields; graphical
+form/point/drive selectors retain the accepted HLR assets. Slider drafts do not
+issue requests. The central viewport stays clearly
 labelled as a schematic placeholder and no JavaScript geometry engine exists.
 Responsive 22/50/28 desktop proportions, independent Parameters scrolling and
 mobile stacking are unchanged. `npm run build` performs syntax validation;

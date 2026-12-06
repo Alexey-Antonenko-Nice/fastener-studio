@@ -124,6 +124,45 @@ def test_contradictory_coverage_and_unavailable_exact_length_are_rejected() -> N
         ))
 
 
+def test_pitch_options_are_filtered_by_length_and_thread_criteria() -> None:
+    catalogue = load_catalogue(FIXTURE_DIR)
+    partial = options_payload(
+        catalogue,
+        {
+            "category": "headed_fastener",
+            "head": "hex",
+            "drive": "external_hex",
+            "diameter_mm": "8.0",
+            "length_mm": "40.0",
+            "thread_coverage": "partial",
+            "threaded_length_mm": "22.0",
+        },
+        development=True,
+    )
+    assert partial["options"]["pitches_mm"] == ["1.25"]
+    assert [item["number"] for item in partial["standards"]] == ["9001"]
+    full = options_payload(
+        catalogue,
+        {
+            "category": "headed_fastener",
+            "head": "hex",
+            "drive": "external_hex",
+            "diameter_mm": "8.0",
+            "length_mm": "40.0",
+            "thread_coverage": "full",
+        },
+        development=True,
+    )
+    assert full["options"]["pitches_mm"] == ["1.25"]
+    assert {item["number"] for item in full["standards"]} == {"9001", "9002"}
+    nut = options_payload(
+        catalogue,
+        {"category": "nut", "nut_geometry": "flanged", "diameter_mm": "10.0"},
+        development=True,
+    )
+    assert nut["options"]["pitches_mm"] == ["1.25", "1.5"]
+
+
 def test_m16_wrench_series_options_and_explicit_resolution() -> None:
     catalogue = load_catalogue(FIXTURE_DIR)
     options = options_payload(

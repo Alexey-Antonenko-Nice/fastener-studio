@@ -10,6 +10,7 @@ import {
   createLiveState,
   liveOptionsPayload,
   liveThreadLengthOptions,
+  normalizeLiveSelection,
   normalizeOptions,
   selectLiveFamily,
   visibleControls,
@@ -113,8 +114,8 @@ test("live options normalize diameter, pitch, length and exact thread choice", (
   assert.equal(state.selections.lengthMm, "20.0");
   assert.deepEqual(state.selections.threadLength, { mode: "full" });
   assert.deepEqual(liveThreadLengthOptions(state), [
-    { value: "full", label: "Full length" },
     { value: "specific:16.0", label: "16.0 mm" },
+    { value: "full", label: "Full length" },
   ]);
 });
 
@@ -184,4 +185,110 @@ test("options request includes exact thread criteria and no private flags", () =
   const full = liveOptionsPayload("hex-bolt", { ...base, threadLength: { mode: "full" } }, { thread: true });
   assert.equal(full.thread_coverage, "full");
   assert.equal("threaded_length_mm" in full, false);
+});
+
+
+test("revised stage payloads omit obsolete downstream constraints", () => {
+  const selections = {
+    headForm: "hex",
+    drive: "external_hex",
+    diameterMm: "8.0",
+    lengthMm: "40.0",
+    pitchMm: "1.25",
+    threadLength: { mode: "specific", mm: "22.0" },
+  };
+  const diameter = liveOptionsPayload("hex-bolt", selections, { diameter: true });
+  assert.deepEqual(diameter, {
+    category: "headed_fastener", head: "hex", drive: "external_hex", diameter_mm: "8.0",
+  });
+  const length = liveOptionsPayload("hex-bolt", selections, { diameter: true, length: true });
+  assert.equal("pitch_mm" in length, false);
+  assert.equal("thread_coverage" in length, false);
+  const thread = liveOptionsPayload("hex-bolt", selections, { diameter: true, length: true, thread: true });
+  assert.equal("pitch_mm" in thread, false);
+  assert.equal(thread.threaded_length_mm, "22.0");
+  const pitch = liveOptionsPayload("hex-bolt", selections, { diameter: true, length: true, thread: true, pitch: true });
+  assert.equal(pitch.pitch_mm, "1.25");
+});
+
+test("normalization preserves compatible length/thread before pitch and normalizes pitch last", () => {
+  const raw = {
+    available: true,
+    options: {
+      diameters_mm: ["8.0"],
+      pitches_mm: ["1.25"],
+      lengths_mm: ["40.0"],
+      thread_coverages: ["partial"],
+      thread_length_options: [{ thread_coverage: "partial", threaded_length_mm: "22.0" }],
+      thread_length_options_require_length: false,
+      representations: ["simplified", "visual"],
+    },
+    standards: [],
+  };
+  const options = normalizeOptions(raw, { diameterMm: "8.0" });
+  const normalized = normalizeLiveSelection("hex-bolt", {
+    headForm: "hex", drive: "external_hex", diameterMm: "8.0",
+    lengthMm: "40.0", pitchMm: "1.0", threadLength: { mode: "specific", mm: "22.0" },
+  }, options, applyCatalogue(createLiveState(), CATALOGUE).familyAvailability);
+  assert.equal(normalized.lengthMm, "40.0");
+  assert.deepEqual(normalized.threadLength, { mode: "specific", mm: "22.0" });
+  assert.equal(normalized.pitchMm, "1.25");
+});
+
+
+test("thread-length presentation orders numeric partials ascending then Full", () => {
+  const state = createLiveState();
+  state.availableOptions.threadLengthOptions = [
+    { thread_coverage: "full" },
+    { thread_coverage: "partial", threaded_length_mm: "24.0" },
+    { thread_coverage: "partial", threaded_length_mm: "22.0" },
+  ];
+  assert.deepEqual(liveThreadLengthOptions(state), [
+    { value: "specific:22.0", label: "22.0 mm" },
+    { value: "specific:24.0", label: "24.0 mm" },
+    { value: "full", label: "Full length" },
+  ]);
+  state.availableOptions.threadLengthOptions = [
+    { thread_coverage: "full" },
+    { thread_coverage: "partial", threaded_length_mm: "16.0" },
+  ];
+  assert.deepEqual(liveThreadLengthOptions(state), [
+    { value: "specific:16.0", label: "16.0 mm" },
+    { value: "full", label: "Full length" },
+  ]);
+  state.availableOptions.threadLengthOptions = [
+    { thread_coverage: "partial", threaded_length_mm: "8.0" },
+  ];
+  assert.deepEqual(liveThreadLengthOptions(state), [
+    { value: "specific:8.0", label: "8.0 mm" },
+  ]);
+  state.availableOptions.threadLengthOptions = [{ thread_coverage: "full" }];
+  assert.deepEqual(liveThreadLengthOptions(state), [{ value: "full", label: "Full length" }]);
+});
+
+test("presentation ordering does not change the committed Full default", () => {
+  const state = createLiveState();
+  state.availableOptions.threadLengthOptions = [
+    { thread_coverage: "full" },
+    { thread_coverage: "partial", threaded_length_mm: "24.0" },
+    { thread_coverage: "partial", threaded_length_mm: "22.0" },
+  ];
+  const options = normalizeOptions({
+    available: true,
+    options: {
+      diameters_mm: ["8.0"],
+      pitches_mm: ["1.25"],
+      lengths_mm: ["40.0"],
+      thread_coverages: ["full", "partial"],
+      thread_length_options: state.availableOptions.threadLengthOptions,
+      thread_length_options_require_length: false,
+      representations: ["simplified", "visual"],
+    },
+    standards: [],
+  }, { diameterMm: "8.0" });
+  const selection = normalizeLiveSelection("hex-bolt", {
+    headForm: "hex", drive: "external_hex", diameterMm: "8.0", lengthMm: "40.0",
+    pitchMm: null, threadLength: null,
+  }, options, applyCatalogue(createLiveState(), CATALOGUE).familyAvailability);
+  assert.deepEqual(selection.threadLength, { mode: "full" });
 });

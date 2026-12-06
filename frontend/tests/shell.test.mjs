@@ -40,7 +40,9 @@ test("combined thread-length control exists and redundant coverage control does 
   assert.match(app, /Thread length/);
   assert.doesNotMatch(html, /id="thread-coverage"/);
   assert.doesNotMatch(html, /Thread coverage/i);
-  assert.match(app, /thread-length-control/);
+  assert.match(app, /"thread-length"/);
+  assert.match(app, /dimension-slider/);
+  assert.match(app, /dimension-input/);
 });
 
 test("download is disabled and no fake success path is implemented", async () => {

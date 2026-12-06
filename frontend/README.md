@@ -156,6 +156,13 @@ client-side scope override and does not send dataset eligibility metadata.
 Test-only and production-only datasets are filtered by the API; development mode
 continues to show the curated representative development datasets only.
 
+## Preview boundary (M1.6.4.1)
+
+The backend exposes a CAD-derived preview mesh through the signed artifact
+lifecycle, but this milestone does not render it. The central viewport remains the
+schematic placeholder, and the Generate/invalidate/download behavior is unchanged.
+The interactive viewer belongs to M1.6.4.2.
+
 ## CAD generation and artifact state
 
 CAD generation is explicit: the Generate 3D model button is enabled only for a

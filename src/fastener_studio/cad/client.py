@@ -103,6 +103,9 @@ class WorkerClient:
         params: dict[str, Any] | None = None,
         artifact_destination: Path | None = None,
         max_artifact_bytes: int | None = None,
+        input_artifact: Path | None = None,
+        preview_destination: Path | None = None,
+        max_preview_bytes: int | None = None,
     ) -> dict[str, Any]:
         effective_timeout = (
             self._settings.worker_timeout_seconds if timeout is None else float(timeout)
@@ -121,6 +124,21 @@ class WorkerClient:
             job_root = str(self._settings.job_root) if self._settings.job_root else None
             job_dir = Path(tempfile.mkdtemp(prefix="fastener-studio-job-", dir=job_root))
             try:
+                # A preview request receives only an application-owned copy of a
+                # verified cache artifact.  No caller-supplied path is forwarded
+                # to the worker; the worker reads the fixed `artifact.step` name.
+                if input_artifact is not None:
+                    source = Path(input_artifact)
+                    try:
+                        if source.is_symlink() or not source.is_file():
+                            raise WorkerProtocolError("Preview source artifact is not a regular file.")
+                        if source.stat().st_size <= 0 or source.stat().st_size > protocol.MAX_STEP_ARTIFACT_BYTES:
+                            raise WorkerProtocolError("Preview source artifact size is outside the accepted bounds.")
+                        shutil.copyfile(source, job_dir / "artifact.step")
+                    except WorkerProtocolError:
+                        raise
+                    except OSError as exc:
+                        raise WorkerProtocolError("Preview source artifact could not be staged.") from exc
                 result = self._run_in_job(op, payload, job_dir, effective_timeout)
                 if op == "generate_fastener":
                     expected_id = (params or {}).get("request_id")
@@ -183,6 +201,45 @@ class WorkerClient:
                         raise WorkerProtocolError("Artifact destination could not be published.") from exc
                     result = dict(result)
                     result["artifact"] = {**artifact, "path": str(destination)}
+                if preview_destination is not None:
+                    preview = result.get("preview")
+                    if not isinstance(preview, dict):
+                        raise WorkerProtocolError("Worker result is missing preview information.")
+                    filename = preview.get("filename")
+                    if filename != "preview.bin":
+                        raise WorkerProtocolError("Worker returned an invalid fixed preview filename.")
+                    source = job_dir / filename
+                    if source.is_symlink() or not source.is_file():
+                        raise WorkerProtocolError("Worker preview is not a regular file in the owned job directory.")
+                    if source.resolve().parent != job_dir.resolve():
+                        raise WorkerProtocolError("Worker preview resolves outside the owned job directory.")
+                    preview_bytes = preview.get("bytes")
+                    preview_sha = preview.get("sha256")
+                    if not isinstance(preview_bytes, int) or isinstance(preview_bytes, bool) or preview_bytes <= 0:
+                        raise WorkerProtocolError("Worker preview byte count is invalid.")
+                    if not isinstance(preview_sha, str) or len(preview_sha) != 64:
+                        raise WorkerProtocolError("Worker preview SHA-256 is invalid.")
+                    limit = protocol.MAX_PREVIEW_ARTIFACT_BYTES if max_preview_bytes is None else int(max_preview_bytes)
+                    if limit <= 0:
+                        raise ValueError("max_preview_bytes must be greater than zero")
+                    actual_bytes = source.stat().st_size
+                    if actual_bytes <= 0 or actual_bytes > limit:
+                        raise WorkerProtocolError("Worker preview size is outside the accepted bounds.")
+                    if actual_bytes != preview_bytes:
+                        raise WorkerProtocolError("Worker preview size does not match its metadata.")
+                    if hashlib.sha256(source.read_bytes()).hexdigest() != preview_sha:
+                        raise WorkerProtocolError("Worker preview SHA-256 does not match its metadata.")
+                    destination = Path(preview_destination)
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                    try:
+                        with os.fdopen(fd, "wb") as target, source.open("rb") as stream:
+                            shutil.copyfileobj(stream, target, length=1024 * 1024)
+                    except Exception:
+                        destination.unlink(missing_ok=True)
+                        raise
+                    result = dict(result)
+                    result["preview"] = {**preview, "path": str(destination)}
                 return result
             finally:
                 shutil.rmtree(job_dir, ignore_errors=True)
@@ -211,6 +268,34 @@ class WorkerClient:
             },
             artifact_destination=artifact_destination,
             max_artifact_bytes=max_artifact_bytes,
+        )
+
+    def tessellate_artifact(
+        self,
+        source_artifact: Path,
+        *,
+        source_sha256: str,
+        source_bytes: int,
+        linear_deflection: float = protocol.PREVIEW_LINEAR_DEFLECTION_MM,
+        angular_deflection: float = protocol.PREVIEW_ANGULAR_DEFLECTION_RAD,
+        crease_angle_deg: float = protocol.PREVIEW_CREASE_ANGLE_DEG,
+        timeout: float | None = None,
+        preview_destination: Path | None = None,
+        max_preview_bytes: int | None = None,
+    ) -> dict[str, Any]:
+        return self.run(
+            "tessellate_artifact",
+            timeout=timeout,
+            params={
+                "source_sha256": source_sha256,
+                "source_bytes": int(source_bytes),
+                "linear_deflection": float(linear_deflection),
+                "angular_deflection": float(angular_deflection),
+                "crease_angle_deg": float(crease_angle_deg),
+            },
+            input_artifact=source_artifact,
+            preview_destination=preview_destination,
+            max_preview_bytes=max_preview_bytes,
         )
 
     # -- internals ---------------------------------------------------------

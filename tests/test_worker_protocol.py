@@ -156,3 +156,19 @@ def test_cli_rejects_missing_work_directory(tmp_path: Path) -> None:
     result = run_worker(b"{}", "--work-dir", str(missing))
     assert result.returncode == 2
     assert b"work directory does not exist" in result.stderr
+
+
+def test_tessellate_artifact_operation_is_fixed_and_bounded() -> None:
+    params = {
+        "source_sha256": "a" * 64,
+        "source_bytes": 123,
+        "linear_deflection": 0.02,
+        "angular_deflection": 0.2,
+        "crease_angle_deg": 35,
+    }
+    raw = protocol.encode_request("tessellate_artifact", params)
+    op, decoded = protocol.decode_request(raw)
+    assert op == "tessellate_artifact"
+    assert decoded == params
+    with pytest.raises(protocol.WorkerRequestError):
+        protocol.encode_request("tessellate_artifact", {**params, "path": "anything"})

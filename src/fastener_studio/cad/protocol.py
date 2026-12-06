@@ -20,6 +20,14 @@ MAX_REQUEST_BYTES = 65536
 MAX_RESPONSE_BYTES = 1_048_576
 MAX_STDERR_CAPTURE_BYTES = 65_536
 MAX_STEP_ARTIFACT_BYTES = 16 * 1024 * 1024
+MAX_PREVIEW_ARTIFACT_BYTES = 32 * 1024 * 1024
+MAX_PREVIEW_VERTICES = 500_000
+MAX_PREVIEW_TRIANGLES = 750_000
+PREVIEW_FORMAT = "indexed-mesh-v1"
+PREVIEW_FORMAT_VERSION = 1
+PREVIEW_LINEAR_DEFLECTION_MM = 0.02
+PREVIEW_ANGULAR_DEFLECTION_RAD = 0.2
+PREVIEW_CREASE_ANGLE_DEG = 35.0
 
 # Operation name -> accepted parameter names (empty for every M1.1 operation).
 OPERATIONS: dict[str, frozenset[str]] = {
@@ -27,6 +35,9 @@ OPERATIONS: dict[str, frozenset[str]] = {
     "diagnostic_box": frozenset(),
     "generate_fastener": frozenset(
         {"resolved", "options", "request_id", "trusted_development"}
+    ),
+    "tessellate_artifact": frozenset(
+        {"source_sha256", "source_bytes", "linear_deflection", "angular_deflection", "crease_angle_deg"}
     ),
 }
 

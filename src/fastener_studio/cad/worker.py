@@ -12,6 +12,7 @@ CAD startup and protocol tests never load the kernel.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -169,6 +170,76 @@ def _generate_fastener(work_dir: Path, params: dict[str, Any]) -> dict[str, Any]
     }
 
 
+def _tessellate_artifact(work_dir: Path, params: dict[str, Any]) -> dict[str, Any]:
+    from ..export.step import sha256_file
+    from .tessellation import build_preview
+
+    started = time.perf_counter()
+    source_sha = params.get("source_sha256")
+    source_bytes = params.get("source_bytes")
+    if not isinstance(source_sha, str) or len(source_sha) != 64 or any(
+        char not in "0123456789abcdef" for char in source_sha
+    ):
+        raise protocol.WorkerRequestError("source_sha256 must be a lower-case SHA-256.")
+    if not isinstance(source_bytes, int) or isinstance(source_bytes, bool) or not (0 < source_bytes <= protocol.MAX_STEP_ARTIFACT_BYTES):
+        raise protocol.WorkerRequestError("source_bytes is outside the accepted bounds.")
+    linear = params.get("linear_deflection")
+    angular = params.get("angular_deflection")
+    crease = params.get("crease_angle_deg")
+    if not all(isinstance(value, (int, float)) and not isinstance(value, bool) for value in (linear, angular, crease)):
+        raise protocol.WorkerRequestError("Tessellation settings must be numeric.")
+    linear, angular, crease = float(linear), float(angular), float(crease)
+    if not (0.005 <= linear <= 0.1 and 0.05 <= angular <= 0.5 and 20.0 <= crease <= 60.0):
+        raise protocol.WorkerRequestError("Tessellation settings are outside the accepted bounds.")
+    source = work_dir / "artifact.step"
+    if source.is_symlink() or not source.is_file():
+        raise protocol.WorkerRequestError("The preview source artifact is missing.")
+    actual_bytes = source.stat().st_size
+    if actual_bytes != source_bytes or sha256_file(source) != source_sha:
+        raise protocol.WorkerRequestError("The preview source artifact does not match the requested identity.")
+    payload, metadata = build_preview(
+        source,
+        source_sha256=source_sha,
+        source_bytes=source_bytes,
+        linear=linear,
+        angular=angular,
+        crease=crease,
+    )
+    from .tessellation import PREVIEW_FILENAME
+
+    preview_path = work_dir / PREVIEW_FILENAME
+    preview_path.write_bytes(payload)
+    if preview_path.stat().st_size != len(payload):
+        raise protocol.WorkerRequestError("Preview serialization produced an invalid file.")
+    return {
+        "operation": "tessellate_artifact",
+        "source_sha256": source_sha,
+        "source_bytes": source_bytes,
+        "preview": {
+            "filename": PREVIEW_FILENAME,
+            "source_sha256": source_sha,
+            "format": metadata["format"],
+            "format_version": metadata["format_version"],
+            "bytes": len(payload),
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "vertex_count": metadata["vertex_count"],
+            "triangle_count": metadata["triangle_count"],
+            "source_vertex_count": metadata["source_vertex_count"],
+            "source_triangle_count": metadata["source_triangle_count"],
+            "bbox_mm": metadata["bbox_mm"],
+            "shape_bbox_mm": metadata["shape_bbox_mm"],
+            "shape_volume_mm3": metadata["shape_volume_mm3"],
+            "mesh_volume_mm3": metadata["mesh_volume_mm3"],
+            "linear_deflection_mm": linear,
+            "angular_deflection_rad": angular,
+            "crease_angle_deg": crease,
+            "validation": metadata["validation"],
+            "timing": metadata["timing"],
+        },
+        "duration_ms": round((time.perf_counter() - started) * 1000, 3),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="fastener-studio-cad-worker",
@@ -191,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
             result = _diagnostic_box(args.work_dir)
         elif op == "generate_fastener":
             result = _generate_fastener(args.work_dir, _params)
+        elif op == "tessellate_artifact":
+            result = _tessellate_artifact(args.work_dir, _params)
         else:  # pragma: no cover - decode_request already restricts operations
             raise protocol.WorkerRequestError(f"Unsupported operation {op!r}.")
     except protocol.WorkerRequestError as exc:

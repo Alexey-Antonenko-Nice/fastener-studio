@@ -96,6 +96,15 @@ ISO 4017:2014). Partial threading is not an ISO 4017 configuration: ISO 4014 is 
 coarse, ISO 8676 fully threaded fine and ISO 8765 partially threaded fine. These remain separate
 datasets; no dimensional tables are implemented yet.
 
+## Preview foundation (M1.6.4.1)
+
+A narrow backend preview path exists for M1.6.4.2. It derives a bounded indexed
+mesh from the exact verified STEP artifact, validates it and exposes it through
+the signed artifact lifecycle. The current viewport remains a schematic
+placeholder; no interactive browser viewer or download activation was added.
+Preview meshes are access-scoped exactly like artifact metadata/download and are
+not a production geometry claim.
+
 ## Geometry and output
 - **Implemented for external-hexagonal headed fasteners (M1.4.2), synthetic cylindrical socket-head cap screws (M1.4.4.2), synthetic plain washers (M1.4.5) synthetic normal/thin hexagonal nuts (M1.4.6) and synthetic flat countersunk screws (M1.4.7) with corrected five-drive geometry (M1.4.7.1), solid-integrity/transition correction (M1.4.7.2) synthetic set screws (M1.4.8) with corrected thread coverage and cup-point contact geometry (M1.4.8.1), and verified synthetic scalability M1–M36 (M1.4.9) and final boundary verification (M1.4.9.1).** Millimetres; Z axis along the
   component axis; origin at the centre of the bearing face; bearing plane Z = 0; head 0 <= Z <= k;

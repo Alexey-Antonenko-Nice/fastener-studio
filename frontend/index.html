@@ -16,7 +16,7 @@
       <p class="brand-subtitle">Geometry-first fastener workspace</p>
     </div>
     <div class="topbar-meta">
-      <span class="build-tag">M1.6.3.3.3 · RESOLVED SUMMARY</span>
+      <span class="build-tag">M1.6.3.4.3 · CURATED CATALOGUE</span>
       <span class="mock-tag" title="Authoritative API v1 catalogue options">Live catalogue</span>
     </div>
   </header>
@@ -75,12 +75,17 @@
       </section>
 
       <section class="download-block" aria-labelledby="download-heading">
+        <button type="button" class="generate-button" id="generate-model" disabled aria-describedby="generate-status">
+          <span class="generate-spinner" id="generate-spinner" aria-hidden="true"></span>
+          <span class="generate-label" id="generate-label">Generate 3D model</span>
+        </button>
+        <p class="generate-status" id="generate-status" role="status" aria-live="polite">Generation unavailable.</p>
         <button type="button" class="download-button" id="download-step" disabled aria-describedby="download-status">
           <span class="download-icon" aria-hidden="true">↓</span>
           Download STEP
         </button>
-        <p class="download-status" id="download-status" role="status" aria-live="polite">No generated artifact yet.</p>
-        <p class="download-hint">Resolution is authoritative; CAD generation and STEP delivery follow in M1.6.3.4.</p>
+        <p class="download-status" id="download-status" role="status" aria-live="polite">STEP download is disabled until M1.6.5.</p>
+        <p class="download-hint">CAD generation is explicit; STEP delivery follows in M1.6.5.</p>
       </section>
       </div>
 

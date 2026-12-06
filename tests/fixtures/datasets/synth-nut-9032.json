@@ -69,7 +69,8 @@
     },
     "publication": {
       "reuse_status": "internal_only",
-      "notes": "Synthetic test fixture. Never publish as product data."
+      "notes": "Synthetic test fixture. Never publish as product data.",
+      "catalogue_scope": "development"
     },
     "notes": [
       "All dimensions are invented for test coverage."

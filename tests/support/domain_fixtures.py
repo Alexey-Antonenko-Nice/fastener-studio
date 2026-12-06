@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,25 @@ def mm(value: object) -> int:
 @lru_cache(maxsize=1)
 def fixture_catalogue() -> Catalogue:
     return load_catalogue(FIXTURE_DIR)
+
+
+def catalogue_with_scope(scope: str) -> Catalogue:
+    """Load every fixture in an isolated test catalogue with one exposure scope.
+
+    This is for legacy/ambiguity/thread-length API tests that must exercise
+    datasets which are deliberately test-only in the real application.  It does
+    not alter the fixture files or the real application scope policy.
+    """
+
+    datasets = tuple(
+        replace(dataset, provenance=replace(dataset.provenance, catalogue_scope=scope))
+        for dataset in fixture_catalogue()
+    )
+    return Catalogue(datasets)
+
+
+def legacy_development_catalogue() -> Catalogue:
+    return catalogue_with_scope("development")
 
 
 def dataset_dict() -> dict[str, Any]:
@@ -97,7 +117,7 @@ def production_eligible(document: dict[str, Any]) -> dict[str, Any]:
         "date": "2026-11-27",
         "verifier": "test-suite",
     }
-    eligible["provenance"]["publication"] = {"reuse_status": "permitted"}
+    eligible["provenance"]["publication"] = {"reuse_status": "permitted", "catalogue_scope": "production"}
     eligible["provenance"]["source"] = {
         "id": "unit-test-eligible",
         "description": "Inline test fixture for the eligibility gate, not engineering data.",

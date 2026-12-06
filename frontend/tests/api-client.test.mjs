@@ -1,15 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { ApiClientError, fetchCatalogue, fetchOptions, resolveSelection } from "../api-client.js";
+import { ApiClientError, fetchArtifactMetadata, fetchCatalogue, fetchOptions, generateModel, resolveSelection } from "../api-client.js";
 
 const originalFetch = globalThis.fetch;
 
-function response(body, { status = 200, contentType = "application/json" } = {}) {
+function response(body, { status = 200, contentType = "application/json", headers = {} } = {}) {
   return {
     ok: status >= 200 && status < 300,
     status,
-    headers: { get: (name) => (String(name).toLowerCase() === "content-type" ? contentType : null) },
+    headers: {
+      get: (name) => {
+        const key = String(name).toLowerCase();
+        if (key === "content-type") return contentType;
+        return headers[key] ?? null;
+      },
+    },
     json: async () => body,
   };
 }
@@ -132,4 +138,69 @@ test("malformed resolve responses are rejected", async () => {
     assert.equal(error.code, "invalid_response");
     return true;
   });
+});
+
+
+function generationBody(overrides = {}) {
+  return {
+    request_id: "req-1",
+    status: "generated",
+    mode: "development",
+    synthetic: true,
+    cache: { hit: false },
+    artifact: {
+      id: "signed", bytes: 10, sha256: "a".repeat(64), filename: "part.step",
+      metadata_url: "/api/v1/artifacts/signed", download_url: "/api/v1/artifacts/signed/download",
+    },
+    standard: { designation: "SYNTH 9001:2019", edition: "2019", dataset_id: "synth-headed-9001", dataset_revision: "r1" },
+    classification: { head: "hex", drive: "external_hex" },
+    selection: { category: "headed_fastener" },
+    requested_representation: "simplified",
+    actual_representation: "simplified",
+    measurements: { volume_mm3: 1, bbox_mm: [-1, 1, -1, 1, -1, 1] },
+    timing: { lookup_ms: 1, generation_ms: 2, publication_ms: 1 },
+    ...overrides,
+  };
+}
+
+test("generate client posts the canonical payload and validates the artifact envelope", async () => {
+  let seen = null;
+  globalThis.fetch = async (path, init) => {
+    seen = { path, init };
+    return response(generationBody());
+  };
+  const body = await generateModel({ category: "headed_fastener", diameter_mm: "6.0" });
+  assert.equal(seen.path, "/api/v1/generate");
+  assert.equal(seen.init.method, "POST");
+  assert.deepEqual(JSON.parse(seen.init.body), { category: "headed_fastener", diameter_mm: "6.0" });
+  assert.equal(body.artifact.id, "signed");
+  assert.equal("path" in body.artifact, false);
+});
+
+test("generate client rejects malformed artifact metadata and retains request ids on errors", async () => {
+  globalThis.fetch = async () => response(generationBody({ artifact: { ...generationBody().artifact, sha256: "bad" } }));
+  await assert.rejects(generateModel({ category: "headed_fastener" }), (error) => error.code === "invalid_response");
+
+  globalThis.fetch = async () => response(
+    { error: { code: "worker_timeout", message: "Timed out" } },
+    { status: 503, headers: { "x-request-id": "req-9" } },
+  );
+  await assert.rejects(generateModel({ category: "headed_fastener" }), (error) => {
+    assert.equal(error instanceof ApiClientError, true);
+    assert.equal(error.code, "worker_timeout");
+    assert.equal(error.requestId, "req-9");
+    return true;
+  });
+});
+
+test("artifact metadata uses the signed identifier without constructing it", async () => {
+  let path = null;
+  globalThis.fetch = async (seenPath) => {
+    path = seenPath;
+    return response(generationBody({ status: "cached", cache: { hit: true } }));
+  };
+  const body = await fetchArtifactMetadata("signed/id");
+  assert.equal(path, "/api/v1/artifacts/signed%2Fid");
+  assert.equal(body.cache.hit, true);
+  await assert.rejects(fetchArtifactMetadata(""), (error) => error.code === "invalid_request");
 });

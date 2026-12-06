@@ -194,6 +194,12 @@ def _lengths_for(size: SizeSpec, variant: Variant) -> Iterable[Any]:
 
 
 def _eligible_datasets(catalogue: Catalogue, development: bool) -> tuple[Dataset, ...]:
+    """Apply production eligibility to an already exposure-scoped catalogue.
+
+    The public API supplies a catalogue already filtered by `Catalogue.exposed_for`.
+    Direct internal/test callers may pass the full fixture catalogue for research.
+    """
+
     if development:
         return tuple(catalogue)
     return tuple(dataset for dataset in catalogue if dataset.production_supported)

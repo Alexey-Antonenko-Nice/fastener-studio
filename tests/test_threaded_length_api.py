@@ -15,7 +15,7 @@ from fastener_studio.domain.classification import HeadedSelection
 from fastener_studio.domain.resolver import resolve
 from fastener_studio.domain.standards import StandardPreference
 from fastener_studio.export.step import import_step
-from support.domain_fixtures import FIXTURE_DIR, dataset_dict, parse
+from support.domain_fixtures import FIXTURE_DIR, dataset_dict, legacy_development_catalogue, parse
 
 
 def app_for(tmp_path: Path, development: bool = True):
@@ -192,7 +192,9 @@ def test_m16_wrench_series_options_and_explicit_resolution() -> None:
 
 
 def test_omitted_partial_length_is_ambiguous_when_candidates_differ(tmp_path: Path) -> None:
-    client = app_for(tmp_path).test_client()
+    app = app_for(tmp_path)
+    app.extensions["fastener_studio.catalogue"] = legacy_development_catalogue()
+    client = app.test_client()
     response = client.post(
         "/api/v1/resolve",
         json={
@@ -229,7 +231,9 @@ def test_unique_partial_length_still_resolves_for_backward_compatibility(tmp_pat
 
 
 def test_resolve_and_generate_api_errors_for_invalid_threaded_lengths(tmp_path: Path) -> None:
-    client = app_for(tmp_path).test_client()
+    app = app_for(tmp_path)
+    app.extensions["fastener_studio.catalogue"] = legacy_development_catalogue()
+    client = app.test_client()
     for value in ("0", "-1", "1e2", "many", True):
         response = client.post("/api/v1/resolve", json=payload(threaded_length_mm=value))
         assert response.status_code in {400, 422}, (value, response.get_json())
@@ -270,7 +274,9 @@ def test_resolve_and_generate_api_errors_for_invalid_threaded_lengths(tmp_path: 
 
 
 def test_options_reject_exact_length_with_full_coverage(tmp_path: Path) -> None:
-    client = app_for(tmp_path).test_client()
+    app = app_for(tmp_path)
+    app.extensions["fastener_studio.catalogue"] = legacy_development_catalogue()
+    client = app.test_client()
     response = client.post(
         "/api/v1/catalogue/options",
         json={
@@ -288,7 +294,9 @@ def test_options_reject_exact_length_with_full_coverage(tmp_path: Path) -> None:
 
 
 def test_resolved_thread_status_for_nuts_set_screws_washers_and_countersunk(tmp_path: Path) -> None:
-    client = app_for(tmp_path).test_client()
+    app = app_for(tmp_path)
+    app.extensions["fastener_studio.catalogue"] = legacy_development_catalogue()
+    client = app.test_client()
     nut = client.post("/api/v1/resolve", json={"category": "nut", "nut_geometry": "flanged", "diameter_mm": "8", "pitch_mm": "1.25"}).get_json()
     assert nut["thread"]["threaded_length_status"] == "not_applicable"
     assert nut["thread"]["nominal_threaded_length_mm"] is None
@@ -363,9 +371,11 @@ def test_iso_and_non_iso_candidates_are_ordered_and_ambiguous_at_api_boundary(tm
     iso = copy.deepcopy(dataset_dict())
     iso["dataset_id"] = "synth-iso-4017"
     iso["standard"] = {"system": "ISO", "number": "4017", "edition": "2022"}
+    iso["provenance"]["publication"]["catalogue_scope"] = "development"
     din = copy.deepcopy(dataset_dict())
     din["dataset_id"] = "synth-din-933"
     din["standard"] = {"system": "DIN", "number": "933", "edition": "1987"}
+    din["provenance"]["publication"]["catalogue_scope"] = "development"
     catalogue = Catalogue((parse(iso), parse(din)))
     app = app_for(tmp_path)
     app.extensions["fastener_studio.catalogue"] = catalogue
@@ -555,9 +565,11 @@ def test_multiple_editions_are_explicitly_ambiguous_at_api_boundary(tmp_path: Pa
     first = copy.deepcopy(dataset_dict())
     first["dataset_id"] = "synth-iso-4017-2012"
     first["standard"] = {"system": "ISO", "number": "4017", "edition": "2012"}
+    first["provenance"]["publication"]["catalogue_scope"] = "development"
     second = copy.deepcopy(dataset_dict())
     second["dataset_id"] = "synth-iso-4017-2022"
     second["standard"] = {"system": "ISO", "number": "4017", "edition": "2022"}
+    second["provenance"]["publication"]["catalogue_scope"] = "development"
     app = app_for(tmp_path)
     app.extensions["fastener_studio.catalogue"] = Catalogue((parse(first), parse(second)))
     client = app.test_client()

@@ -13,7 +13,7 @@ pytestmark=pytest.mark.cad
 def app_for(tmp_path:Path,development=True):
  s=Settings(environment="test",catalogue_dir=FIXTURE_DIR,development_enabled=development,cache_root=tmp_path,cache_max_bytes=100_000_000,artifact_id_secret="test-secret-0123456789abcdef")
  cache=CacheService(s); app=create_app(s,cache_service=cache); return app,cache
-HEX={"category":"headed_fastener","head":"hex","drive":"external_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full","representation":"simplified","standard":{"system":"SYNTH","number":"9001"}}
+HEX={"category":"headed_fastener","head":"hex","drive":"external_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full","representation":"simplified","standard":{"system":"SYNTH","number":"9060"}}
 VISUAL={**HEX,"representation":"visual"}
 WASHER={"category":"washer","washer_geometry":"flat","diameter_mm":"6","standard":{"system":"SYNTH","number":"9075"}}
 

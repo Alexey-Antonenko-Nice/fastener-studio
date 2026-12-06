@@ -1,0 +1,395 @@
+{
+  "actual_representation": "simplified",
+  "artifact": {
+    "bytes": 43995,
+    "filename": "artifact.step",
+    "sha256": "13789eb9798ba4c72b7fa17f57104a47503c76650690de39bd400c155c695ccb"
+  },
+  "cache_key": "7b28f13677873780a2888ff93aa75f5008a5ba3154ef857606b8353e3d946e2a",
+  "cache_schema_version": "1",
+  "created_at": "2026-12-06T20:53:12+00:00",
+  "dataset_id": "synth-set-screw-9080",
+  "dataset_revision": "2026-12-04.2",
+  "exporter_compatibility": "ocp-7.9.3.1-step-v1",
+  "generator_compatibility": "geometry-m1.5.3-v1",
+  "geometry_metadata": {
+    "actual_thread_representation": "simplified",
+    "basic_pitch_diameter_mm": 5.350480947161671,
+    "coordinate_system": {
+      "axis": "Z",
+      "direction": "-Z",
+      "entrance_plane": "Z=0",
+      "origin": "centre_of_drive_entrance_plane",
+      "tip": "Z=-nominal_length",
+      "units": "mm"
+    },
+    "dataset_id": "synth-set-screw-9080",
+    "dataset_revision": "2026-12-04.2",
+    "drive_end_chamfer_length_mm": 0.35,
+    "drive_form": "internal_hex",
+    "external_basic_minor_diameter_mm": 4.917468245269452,
+    "external_design_minor_diameter_mm": 4.773130677972045,
+    "functional_thread": false,
+    "fundamental_height_mm": 0.8660254037844386,
+    "generator": "set_screw",
+    "internal_minor_diameter_mm": 4.917468245269452,
+    "length_convention": "including_point",
+    "nominal_major_diameter_mm": 6.0,
+    "non_helical": true,
+    "notes": [
+      "Synthetic set screw; no ISO/DIN conformity or locking claim.",
+      "Internal visual thread is non-helical and non-functional."
+    ],
+    "overall_length_mm": 8.0,
+    "pitch_mm": 1.0,
+    "point": "cone",
+    "point_axial_extent_mm": 1.4000000000000001,
+    "point_base_z_mm": -6.6,
+    "point_form": "cone",
+    "production_supported": false,
+    "requested_thread_representation": "simplified",
+    "slot_cutter_overshoot_mm": null,
+    "slot_depth_mm": null,
+    "slot_width_mm": null,
+    "socket_across_flats_mm": 3.0,
+    "socket_corner_diameter_mm": 3.464101615137755,
+    "socket_depth_mm": 3.5,
+    "standard_designation": "SYNTH 9080:2026",
+    "standard_edition": "2026",
+    "thread_coverage": "full",
+    "thread_region_end_mm": -6.6,
+    "thread_region_start_mm": -0.35,
+    "thread_representation": "simplified",
+    "units": "mm"
+  },
+  "input_identity": {
+    "classification": {
+      "category": "set_screw",
+      "variant": {
+        "drive": "internal_hex",
+        "point": "cone"
+      }
+    },
+    "dimensions": {
+      "drive_end_chamfer_angle_deg": {
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": 45000,
+        "value_um": null
+      },
+      "drive_end_chamfer_length": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 350
+      },
+      "drive_recess_across_flats": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 3000
+      },
+      "drive_recess_depth": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 3500
+      },
+      "point_angle_deg": {
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": 90000,
+        "value_um": null
+      },
+      "point_base_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 6000
+      },
+      "point_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 3200
+      },
+      "socket_entrance_chamfer_depth": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 300
+      },
+      "socket_entrance_chamfer_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 4800
+      }
+    },
+    "length": {
+      "nominal_mm": "8.0",
+      "nominal_um": 8000,
+      "overall_mm": "8.0",
+      "overall_source": "nominal_includes_head",
+      "overall_um": 8000,
+      "reference": "including_head"
+    },
+    "production_supported": false,
+    "provenance": {
+      "reuse_notes": null,
+      "reuse_status": "internal_only",
+      "source_id": "synthetic-set-screw-fixture",
+      "verification_date": null,
+      "verification_status": "synthetic",
+      "verifier": null
+    },
+    "requested_representation": "simplified",
+    "thread": {
+      "coverage": "full",
+      "direction": "right",
+      "nominal_major_diameter_mm": "6.0",
+      "nominal_major_diameter_um": 6000,
+      "pitch_mm": "1.0",
+      "pitch_um": 1000,
+      "series": "metric",
+      "threaded_length_mm": null,
+      "threaded_length_um": null,
+      "tolerance_class": "6g"
+    }
+  },
+  "kernel_compatibility": "cadquery-2.8.0/ocp-7.9.3.1.1",
+  "manifest_version": "1",
+  "measurements": {
+    "bbox_mm": [
+      -3.0,
+      3.0,
+      -3.0,
+      3.0,
+      -8.0,
+      0.0
+    ],
+    "brepcheck": true,
+    "edges": 28,
+    "faces": 13,
+    "free_edge_count": 0,
+    "ok": true,
+    "problems": [],
+    "shell_count": 1,
+    "solid_count": 1,
+    "volume_mm3": 180.88160891860002
+  },
+  "namespace": "development",
+  "production_supported": false,
+  "provenance": {
+    "reuse_notes": null,
+    "reuse_status": "internal_only",
+    "source_id": "synthetic-set-screw-fixture",
+    "verification_date": null,
+    "verification_status": "synthetic",
+    "verifier": null
+  },
+  "requested_representation": "simplified",
+  "resolved_identity": {
+    "dataset_id": "synth-set-screw-9080",
+    "dataset_revision": "2026-12-04.2",
+    "resolved_dimensions": {
+      "drive_end_chamfer_angle_deg": {
+        "key": "drive_end_chamfer_angle_deg",
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_deg": "45.0",
+        "value_mdeg": 45000
+      },
+      "drive_end_chamfer_length": {
+        "key": "drive_end_chamfer_length",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.35",
+        "value_um": 350
+      },
+      "drive_recess_across_flats": {
+        "key": "drive_recess_across_flats",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "3.0",
+        "value_um": 3000
+      },
+      "drive_recess_depth": {
+        "key": "drive_recess_depth",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "3.5",
+        "value_um": 3500
+      },
+      "point_angle_deg": {
+        "key": "point_angle_deg",
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_deg": "90.0",
+        "value_mdeg": 90000
+      },
+      "point_base_diameter": {
+        "key": "point_base_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "6.0",
+        "value_um": 6000
+      },
+      "point_diameter": {
+        "key": "point_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "3.2",
+        "value_um": 3200
+      },
+      "socket_entrance_chamfer_depth": {
+        "key": "socket_entrance_chamfer_depth",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.3",
+        "value_um": 300
+      },
+      "socket_entrance_chamfer_diameter": {
+        "key": "socket_entrance_chamfer_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "4.8",
+        "value_um": 4800
+      }
+    },
+    "selection": {
+      "category": "set_screw",
+      "diameter_um": 6000,
+      "drive": "internal_hex",
+      "length_um": 8000,
+      "pitch_um": 1000,
+      "point": "cone",
+      "standard_preference": {
+        "dataset_id": "synth-set-screw-9080",
+        "edition": "2026",
+        "number": "9080",
+        "system": "SYNTH"
+      }
+    },
+    "standard": "SYNTH 9080:2026"
+  },
+  "standard": {
+    "designation": "SYNTH 9080:2026",
+    "edition": "2026",
+    "form": null,
+    "number": "9080",
+    "part": null,
+    "system": "SYNTH"
+  },
+  "validation": {
+    "common": {
+      "bbox_mm": [
+        -3.0,
+        3.0,
+        -3.0,
+        3.0,
+        -8.0,
+        0.0
+      ],
+      "brepcheck": true,
+      "edges": 28,
+      "faces": 13,
+      "free_edge_count": 0,
+      "ok": true,
+      "problems": [],
+      "shell_count": 1,
+      "solid_count": 1,
+      "volume_mm3": 180.88160891860002
+    },
+    "family": {
+      "measured": {
+        "bbox_mm": {
+          "xmax": 3.0,
+          "xmin": -3.0,
+          "ymax": 3.0,
+          "ymin": -3.0,
+          "zmax": 0.0,
+          "zmin": -8.0
+        },
+        "size_mm": [
+          6.0,
+          6.0,
+          8.0
+        ],
+        "solid_count": 1,
+        "valid": true,
+        "volume_mm3": 180.88160891860002
+      },
+      "metadata": {
+        "actual_thread_representation": "simplified",
+        "basic_pitch_diameter_mm": 5.350480947161671,
+        "coordinate_system": {
+          "axis": "Z",
+          "direction": "-Z",
+          "entrance_plane": "Z=0",
+          "origin": "centre_of_drive_entrance_plane",
+          "tip": "Z=-nominal_length",
+          "units": "mm"
+        },
+        "dataset_id": "synth-set-screw-9080",
+        "dataset_revision": "2026-12-04.2",
+        "drive_end_chamfer_length_mm": 0.35,
+        "drive_form": "internal_hex",
+        "external_basic_minor_diameter_mm": 4.917468245269452,
+        "external_design_minor_diameter_mm": 4.773130677972045,
+        "functional_thread": false,
+        "fundamental_height_mm": 0.8660254037844386,
+        "generator": "set_screw",
+        "internal_minor_diameter_mm": 4.917468245269452,
+        "length_convention": "including_point",
+        "nominal_major_diameter_mm": 6.0,
+        "non_helical": true,
+        "notes": [
+          "Synthetic set screw; no ISO/DIN conformity or locking claim.",
+          "Internal visual thread is non-helical and non-functional."
+        ],
+        "overall_length_mm": 8.0,
+        "pitch_mm": 1.0,
+        "point": "cone",
+        "point_axial_extent_mm": 1.4000000000000001,
+        "point_base_z_mm": -6.6,
+        "point_form": "cone",
+        "production_supported": false,
+        "requested_thread_representation": "simplified",
+        "slot_cutter_overshoot_mm": null,
+        "slot_depth_mm": null,
+        "slot_width_mm": null,
+        "socket_across_flats_mm": 3.0,
+        "socket_corner_diameter_mm": 3.464101615137755,
+        "socket_depth_mm": 3.5,
+        "standard_designation": "SYNTH 9080:2026",
+        "standard_edition": "2026",
+        "thread_coverage": "full",
+        "thread_region_end_mm": -6.6,
+        "thread_region_start_mm": -0.35,
+        "thread_representation": "simplified",
+        "units": "mm"
+      },
+      "ok": true,
+      "problems": []
+    }
+  }
+}

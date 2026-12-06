@@ -267,8 +267,8 @@ native `change` or a valid Enter/blur commit updates state and starts one
 progressive request sequence. Invalid drafts remain local and issue no request.
 
 Summary fields are authoritative resolved values; standard resolution and tool
-dimensions come from `/api/v1/resolve` as described below. Generation remains
-M1.6.3.4 and Download stays disabled.
+dimensions come from `/api/v1/resolve` as described below. Actual generation is
+available from M1.6.3.4; Download STEP remains disabled for M1.6.5.
 
 ## Authoritative resolution and disambiguation (M1.6.3.3)
 
@@ -354,6 +354,31 @@ The compact standard selector is placed after geometry form/drive/point and
 before dimensional sliders. Multiple candidates show the preferred candidate
 first and clearly selected; exactly one identity shows no interactive selector.
 The Selection Summary always displays the active standard.
+
+## CAD generation and artifact state (M1.6.3.4)
+
+Generation is explicitly user-triggered from a resolved selection. The frontend
+uses the existing `POST /api/v1/generate` canonical payload (same selection fields
+as resolve plus representation and complete standard); it never sends resolved
+dimensions, client development overrides or artifact identifiers. A successful
+response is accepted only when its canonical selection, standard dataset/revision,
+thread coverage and requested representation match the committed resolve. The
+signed artifact id, bytes, SHA-256, safe filename, metadata/download URLs,
+dataset provenance, request id and cache-hit flag are retained. Signed ids are
+never constructed.
+
+Generation state is `idle -> generating -> ready | error`, with its own run
+counter, epoch and signature. Any meaningful selection/standard/representation
+change resets artifact eligibility; late success/error responses are rejected.
+Duplicate clicks are suppressed synchronously. Browser abort is client-side only;
+no server worker cancellation is claimed. Structured worker/cache/network errors
+are mapped to concise messages; invalid artifacts are cleared and Retry requires
+deliberate user action. Download STEP remains disabled; artifact downloads are
+used only by external verification. The viewport remains a schematic placeholder.
+
+Generation uses the existing cache: cold responses are reported as generated,
+warm responses as cached with the same artifact checksum. Production mode with an
+empty catalogue rejects synthetic generation before the worker starts.
 
 The Standard and dataset section shows one complete designation, part/form,
 dataset id/revision, synthetic/production status and production eligibility;
@@ -538,9 +563,22 @@ The CAD-bearing modules remain behind the application boundary:
 - `cad/client.py` runs the isolated subprocess with bounded request/response/stderr capture.
 - `cad/cache.py` is application-side and stores integrity-verified STEP/manifest entries with deterministic SHA-256 identities, production/development namespaces, atomic directory publication and bounded retention.
 - `api/v1.py` is a thin HTTP layer over `api/catalogue_service.py`, the cache service and the signed artifact-id service. Catalogue discovery, dependent options and resolution never import CadQuery/OCP or start a worker.
-- `api/artifacts.py` issues HMAC-signed selection/representation/namespace/cache-key/artifact-checksum tokens with an expiration; lookup recomputes the canonical identity and compares it with the token before leasing an entry. Downloads re-resolve, recheck eligibility, acquire a cache lease and hold it through streaming.
+- `api/artifacts.py` issues HMAC-signed selection/representation/namespace/cache-key/artifact-checksum tokens with an expiration; lookup recomputes the canonical identity and compares it with the token before leasing an entry. Downloads re-resolve against the active catalogue exposure, recheck eligibility, acquire a cache lease and hold it through streaming. The scope is deliberately not part of the cache identity; a signer token for a now-unexposed dataset returns 404 before cache lookup.
 
-Production is the default API mode and exposes only production-eligible, generator-supported catalogue entries. Development mode is an explicit server configuration restricted to development/test environments and a loopback host, and is never selectable by a request parameter. The supported cache deployment is one application process per cache root; cross-process single-flight and active leases are deferred.
+Catalogue access has an explicit `catalogue_scope` (`test_only`, `development`,
+`production`) independent of production eligibility. The API applies it to
+catalogue discovery, dependent options, resolution, generation and artifact
+reconstruction. Test-only datasets remain available to internal domain/research
+tests but not to the application API. Development scope is visible only in the
+trusted development mode; production scope is visible in production only when
+the dataset independently satisfies the existing verified/permitted/non-SYNTH
+gate. Scope never overrides production eligibility. Missing scope defaults to
+`test_only`.
+
+Production is the default API mode and exposes only production-scoped,
+production-eligible, generator-supported catalogue entries. Development mode is
+an explicit server configuration restricted to development/test environments and
+a loopback host, and is never selectable by a request parameter. The supported cache deployment is one application process per cache root; cross-process single-flight and active leases are deferred.
 
 ## Testing
 
@@ -556,7 +594,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-879 tests: 457 infrastructure and 422 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
+888 tests: 466 infrastructure and 422 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

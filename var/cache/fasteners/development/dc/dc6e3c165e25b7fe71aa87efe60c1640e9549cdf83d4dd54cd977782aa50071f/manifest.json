@@ -1,0 +1,571 @@
+{
+  "actual_representation": "simplified",
+  "artifact": {
+    "bytes": 52676,
+    "filename": "artifact.step",
+    "sha256": "08b16e65629017b949030e131dace394251194d5f66453b7b08d522c38e5016d"
+  },
+  "cache_key": "dc6e3c165e25b7fe71aa87efe60c1640e9549cdf83d4dd54cd977782aa50071f",
+  "cache_schema_version": "1",
+  "created_at": "2026-12-06T20:51:44+00:00",
+  "dataset_id": "synth-socket-9070",
+  "dataset_revision": "2026-12-02.1",
+  "exporter_compatibility": "ocp-7.9.3.1-step-v1",
+  "generator_compatibility": "geometry-m1.5.3-v1",
+  "geometry_metadata": {
+    "actual_thread_representation": "simplified",
+    "basic_pitch_diameter_mm": 5.350480947161671,
+    "bearing_region_radius_mm": 4.7,
+    "coordinate_system": {
+      "axis": "Z",
+      "bearing_plane": "Z=0",
+      "body_direction": "-Z",
+      "head_direction": "+Z",
+      "origin": "centre_of_bearing_face",
+      "units": "mm"
+    },
+    "dataset_id": "synth-socket-9070",
+    "end_chamfer_angle_deg": 40.0,
+    "end_chamfer_length_mm": 0.8,
+    "external_basic_minor_diameter_mm": 4.917468245269452,
+    "external_design_minor_diameter_mm": 4.773130677972045,
+    "fully_formed_thread_length_mm": null,
+    "functional_thread": false,
+    "fundamental_height_mm": 0.8660254037844386,
+    "generator": "socket_head_fastener",
+    "head_diameter_mm": 10.0,
+    "head_height_mm": 6.0,
+    "head_lower_chamfer_axial_mm": 0.3,
+    "head_lower_chamfer_radial_mm": 0.3,
+    "head_top_chamfer_axial_mm": 0.5,
+    "head_top_chamfer_radial_mm": 0.5,
+    "incomplete_thread_length_mm": null,
+    "internal_minor_diameter_mm": 4.917468245269452,
+    "length_mm": 20.0,
+    "minimum_remaining_wall_mm": 1.4,
+    "nominal_major_diameter_mm": 6.0,
+    "non_helical": true,
+    "notes": [
+      "Synthetic socket-head geometry; not ISO 4762 or DIN 912 data.",
+      "The socket bottom is a planar approximation; no drilling cone or broaching detail is modelled.",
+      "External thread representations are non-helical envelopes or visual annular grooves."
+    ],
+    "pitch_mm": 1.0,
+    "production_supported": false,
+    "requested_thread_representation": "simplified",
+    "socket_bottom_policy": "planar_synthetic_approximation",
+    "socket_bottom_z_mm": 3.0,
+    "socket_depth_mm": 3.0,
+    "socket_entrance_chamfer_depth_mm": 0.4,
+    "socket_entrance_chamfer_diameter_mm": 6.2,
+    "socket_entrance_cone_angle_deg": 56.35395534627391,
+    "socket_entrance_cone_base_radius_mm": 2.499,
+    "socket_entrance_cone_policy": "terminates_inside_inscribed_radius",
+    "socket_orientation_deg": 30.0,
+    "socket_remaining_material_below_mm": 3.0,
+    "socket_remaining_wall_mm": 2.113248654051871,
+    "socket_width_across_corners_mm": 5.773502691896258,
+    "socket_width_across_flats_mm": 5.0,
+    "standard_designation": "SYNTH 9070:2026",
+    "standard_edition": "2026",
+    "thread_coverage": "full",
+    "thread_envelope": "nominal_major_diameter",
+    "thread_representation": "simplified",
+    "thread_runout_mm": null,
+    "threaded_length_mm": 20.0,
+    "threaded_region_length_mm": 20.0,
+    "tip_diameter_mm": 4.657440590116352,
+    "transition_envelope_diameter_mm": 9.0,
+    "transition_outer_diameter_mm": 6.5,
+    "transition_radius_mm": 0.25,
+    "units": "mm",
+    "unthreaded_diameter_mm": null,
+    "unthreaded_length_mm": 0.0,
+    "visual_crest_diameter_mm": null,
+    "visual_crest_width_mm": null,
+    "visual_first_groove_center_mm": null,
+    "visual_flank_axial_mm": null,
+    "visual_groove_count": null,
+    "visual_groove_depth_mm": null,
+    "visual_groove_pitch_mm": null,
+    "visual_included_flank_angle_deg": null,
+    "visual_last_groove_center_mm": null,
+    "visual_max_grooves": null,
+    "visual_profile_policy": null,
+    "visual_region_end_mm": null,
+    "visual_region_length_mm": null,
+    "visual_region_start_mm": null,
+    "visual_root_diameter_mm": null,
+    "visual_root_width_mm": null,
+    "visual_runout_policy": null,
+    "visual_tail_adjusted": null,
+    "visual_tail_length_mm": null,
+    "visual_tail_policy": null
+  },
+  "input_identity": {
+    "classification": {
+      "category": "headed_fastener",
+      "variant": {
+        "drive": "internal_hex",
+        "head": "cylindrical"
+      }
+    },
+    "dimensions": {
+      "drive_recess_across_flats": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 5000
+      },
+      "drive_recess_depth": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 3000
+      },
+      "end_chamfer_angle_deg": {
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": 40000,
+        "value_um": null
+      },
+      "end_chamfer_length": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 800
+      },
+      "head_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 10000
+      },
+      "head_height": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 6000
+      },
+      "head_lower_chamfer_axial": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 300
+      },
+      "head_lower_chamfer_radial": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 300
+      },
+      "head_top_chamfer_axial": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 500
+      },
+      "head_top_chamfer_radial": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 500
+      },
+      "shank_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 6000
+      },
+      "socket_entrance_chamfer_depth": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 400
+      },
+      "socket_entrance_chamfer_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 6200
+      },
+      "transition_envelope_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 9000
+      },
+      "transition_radius": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 250
+      }
+    },
+    "length": {
+      "nominal_mm": "20.0",
+      "nominal_um": 20000,
+      "overall_mm": "26.0",
+      "overall_source": "derived_bearing_face_plus_head_height",
+      "overall_um": 26000,
+      "reference": "from_bearing_face"
+    },
+    "production_supported": false,
+    "provenance": {
+      "reuse_notes": null,
+      "reuse_status": "internal_only",
+      "source_id": "synthetic-socket-head-fixture",
+      "verification_date": null,
+      "verification_status": "synthetic",
+      "verifier": null
+    },
+    "requested_representation": "simplified",
+    "thread": {
+      "coverage": "full",
+      "direction": "right",
+      "nominal_major_diameter_mm": "6.0",
+      "nominal_major_diameter_um": 6000,
+      "pitch_mm": "1.0",
+      "pitch_um": 1000,
+      "series": "metric",
+      "threaded_length_mm": "20.0",
+      "threaded_length_um": 20000,
+      "tolerance_class": "6g"
+    }
+  },
+  "kernel_compatibility": "cadquery-2.8.0/ocp-7.9.3.1.1",
+  "manifest_version": "1",
+  "measurements": {
+    "bbox_mm": [
+      -5.0,
+      5.0,
+      -5.0,
+      5.0,
+      -20.0,
+      6.0
+    ],
+    "brepcheck": true,
+    "edges": 35,
+    "faces": 17,
+    "free_edge_count": 0,
+    "ok": true,
+    "problems": [],
+    "shell_count": 1,
+    "solid_count": 1,
+    "volume_mm3": 960.7819864586834
+  },
+  "namespace": "development",
+  "production_supported": false,
+  "provenance": {
+    "reuse_notes": null,
+    "reuse_status": "internal_only",
+    "source_id": "synthetic-socket-head-fixture",
+    "verification_date": null,
+    "verification_status": "synthetic",
+    "verifier": null
+  },
+  "requested_representation": "simplified",
+  "resolved_identity": {
+    "dataset_id": "synth-socket-9070",
+    "dataset_revision": "2026-12-02.1",
+    "resolved_dimensions": {
+      "drive_recess_across_flats": {
+        "key": "drive_recess_across_flats",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "5.0",
+        "value_um": 5000
+      },
+      "drive_recess_depth": {
+        "key": "drive_recess_depth",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "3.0",
+        "value_um": 3000
+      },
+      "end_chamfer_angle_deg": {
+        "key": "end_chamfer_angle_deg",
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_deg": "40.0",
+        "value_mdeg": 40000
+      },
+      "end_chamfer_length": {
+        "key": "end_chamfer_length",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.8",
+        "value_um": 800
+      },
+      "head_diameter": {
+        "key": "head_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "10.0",
+        "value_um": 10000
+      },
+      "head_height": {
+        "key": "head_height",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "6.0",
+        "value_um": 6000
+      },
+      "head_lower_chamfer_axial": {
+        "key": "head_lower_chamfer_axial",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.3",
+        "value_um": 300
+      },
+      "head_lower_chamfer_radial": {
+        "key": "head_lower_chamfer_radial",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.3",
+        "value_um": 300
+      },
+      "head_top_chamfer_axial": {
+        "key": "head_top_chamfer_axial",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.5",
+        "value_um": 500
+      },
+      "head_top_chamfer_radial": {
+        "key": "head_top_chamfer_radial",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.5",
+        "value_um": 500
+      },
+      "shank_diameter": {
+        "key": "shank_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "6.0",
+        "value_um": 6000
+      },
+      "socket_entrance_chamfer_depth": {
+        "key": "socket_entrance_chamfer_depth",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.4",
+        "value_um": 400
+      },
+      "socket_entrance_chamfer_diameter": {
+        "key": "socket_entrance_chamfer_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "6.2",
+        "value_um": 6200
+      },
+      "transition_envelope_diameter": {
+        "key": "transition_envelope_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "9.0",
+        "value_um": 9000
+      },
+      "transition_radius": {
+        "key": "transition_radius",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.25",
+        "value_um": 250
+      }
+    },
+    "selection": {
+      "category": "headed_fastener",
+      "diameter_um": 6000,
+      "drive": "internal_hex",
+      "head": "cylindrical",
+      "length_um": 20000,
+      "pitch_um": 1000,
+      "standard_preference": {
+        "dataset_id": "synth-socket-9070",
+        "edition": "2026",
+        "number": "9070",
+        "system": "SYNTH"
+      },
+      "thread_coverage": "full"
+    },
+    "standard": "SYNTH 9070:2026"
+  },
+  "standard": {
+    "designation": "SYNTH 9070:2026",
+    "edition": "2026",
+    "form": null,
+    "number": "9070",
+    "part": null,
+    "system": "SYNTH"
+  },
+  "validation": {
+    "common": {
+      "bbox_mm": [
+        -5.0,
+        5.0,
+        -5.0,
+        5.0,
+        -20.0,
+        6.0
+      ],
+      "brepcheck": true,
+      "edges": 35,
+      "faces": 17,
+      "free_edge_count": 0,
+      "ok": true,
+      "problems": [],
+      "shell_count": 1,
+      "solid_count": 1,
+      "volume_mm3": 960.7819864586834
+    },
+    "family": {
+      "measured": {
+        "bbox_mm": {
+          "xmax": 5.0,
+          "xmin": -5.0,
+          "ymax": 5.0,
+          "ymin": -5.0,
+          "zmax": 6.0,
+          "zmin": -20.0
+        },
+        "size_mm": [
+          10.0,
+          10.0,
+          26.0
+        ],
+        "solid_count": 1,
+        "valid": true,
+        "volume_mm3": 960.7819864586834
+      },
+      "metadata": {
+        "actual_thread_representation": "simplified",
+        "basic_pitch_diameter_mm": 5.350480947161671,
+        "bearing_region_radius_mm": 4.7,
+        "coordinate_system": {
+          "axis": "Z",
+          "bearing_plane": "Z=0",
+          "body_direction": "-Z",
+          "head_direction": "+Z",
+          "origin": "centre_of_bearing_face",
+          "units": "mm"
+        },
+        "dataset_id": "synth-socket-9070",
+        "end_chamfer_angle_deg": 40.0,
+        "end_chamfer_length_mm": 0.8,
+        "external_basic_minor_diameter_mm": 4.917468245269452,
+        "external_design_minor_diameter_mm": 4.773130677972045,
+        "fully_formed_thread_length_mm": null,
+        "functional_thread": false,
+        "fundamental_height_mm": 0.8660254037844386,
+        "generator": "socket_head_fastener",
+        "head_diameter_mm": 10.0,
+        "head_height_mm": 6.0,
+        "head_lower_chamfer_axial_mm": 0.3,
+        "head_lower_chamfer_radial_mm": 0.3,
+        "head_top_chamfer_axial_mm": 0.5,
+        "head_top_chamfer_radial_mm": 0.5,
+        "incomplete_thread_length_mm": null,
+        "internal_minor_diameter_mm": 4.917468245269452,
+        "length_mm": 20.0,
+        "minimum_remaining_wall_mm": 1.4,
+        "nominal_major_diameter_mm": 6.0,
+        "non_helical": true,
+        "notes": [
+          "Synthetic socket-head geometry; not ISO 4762 or DIN 912 data.",
+          "The socket bottom is a planar approximation; no drilling cone or broaching detail is modelled.",
+          "External thread representations are non-helical envelopes or visual annular grooves."
+        ],
+        "pitch_mm": 1.0,
+        "production_supported": false,
+        "requested_thread_representation": "simplified",
+        "socket_bottom_policy": "planar_synthetic_approximation",
+        "socket_bottom_z_mm": 3.0,
+        "socket_depth_mm": 3.0,
+        "socket_entrance_chamfer_depth_mm": 0.4,
+        "socket_entrance_chamfer_diameter_mm": 6.2,
+        "socket_entrance_cone_angle_deg": 56.35395534627391,
+        "socket_entrance_cone_base_radius_mm": 2.499,
+        "socket_entrance_cone_policy": "terminates_inside_inscribed_radius",
+        "socket_orientation_deg": 30.0,
+        "socket_remaining_material_below_mm": 3.0,
+        "socket_remaining_wall_mm": 2.113248654051871,
+        "socket_width_across_corners_mm": 5.773502691896258,
+        "socket_width_across_flats_mm": 5.0,
+        "standard_designation": "SYNTH 9070:2026",
+        "standard_edition": "2026",
+        "thread_coverage": "full",
+        "thread_envelope": "nominal_major_diameter",
+        "thread_representation": "simplified",
+        "thread_runout_mm": null,
+        "threaded_length_mm": 20.0,
+        "threaded_region_length_mm": 20.0,
+        "tip_diameter_mm": 4.657440590116352,
+        "transition_envelope_diameter_mm": 9.0,
+        "transition_outer_diameter_mm": 6.5,
+        "transition_radius_mm": 0.25,
+        "units": "mm",
+        "unthreaded_diameter_mm": null,
+        "unthreaded_length_mm": 0.0,
+        "visual_crest_diameter_mm": null,
+        "visual_crest_width_mm": null,
+        "visual_first_groove_center_mm": null,
+        "visual_flank_axial_mm": null,
+        "visual_groove_count": null,
+        "visual_groove_depth_mm": null,
+        "visual_groove_pitch_mm": null,
+        "visual_included_flank_angle_deg": null,
+        "visual_last_groove_center_mm": null,
+        "visual_max_grooves": null,
+        "visual_profile_policy": null,
+        "visual_region_end_mm": null,
+        "visual_region_length_mm": null,
+        "visual_region_start_mm": null,
+        "visual_root_diameter_mm": null,
+        "visual_root_width_mm": null,
+        "visual_runout_policy": null,
+        "visual_tail_adjusted": null,
+        "visual_tail_length_mm": null,
+        "visual_tail_policy": null
+      },
+      "ok": true,
+      "problems": [],
+      "tolerances": {
+        "bounding_mm": 1e-06,
+        "slice_mm": 0.005,
+        "step_volume_relative": 1e-06
+      }
+    }
+  }
+}

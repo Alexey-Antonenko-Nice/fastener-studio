@@ -1,4 +1,4 @@
-# Dimensional dataset schema (version 1.7)
+# Dimensional dataset schema (version 1.8)
 
 A dataset is one JSON file describing **one standard edition** and **one component
 category**. It contains explicit numbers only: no formulas, no expressions, no
@@ -6,18 +6,21 @@ executable code. The authoritative validator is
 [`src/fastener_studio/domain/dataset.py`](../src/fastener_studio/domain/dataset.py);
 this document explains the format and the modelling policy behind it.
 
-Schema 1.7 is an additive extension of the accepted 1.2–1.6 schemas. It adds explicit
-set-screw geometry fields and the `flanged_hex` headed-fastener interpretation of
-`flange_diameter` and `flange_thickness`. Schema 1.7 also accepts the additive
-rounded button-head profile keys documented below. Schema 1.4 added optional hexagonal-nut
-external chamfers and circular bore entrance chamfers using explicit radial/axial
-extents and opening diameters. All earlier accepted schemas remain loadable.
-Versions 1.0 and 1.1 were never used for production data and are **not accepted**
-by the loader.
+Schema 1.8 adds the explicit `catalogue_scope` access-policy field. Schema 1.7 was the
+previous additive extension; 1.4–1.7 added nut chamfers/bore entrances, socket and
+countersunk geometry, flanged forms and rounded button-head profile keys. All accepted
+1.2–1.8 schemas remain loadable. Versions 1.0 and 1.1 were never used for production
+data and are **not accepted** by the loader.
+
+Catalogue scope is an access-policy declaration, not a mechanical dimension. It is
+independent of, and can never override, production eligibility, provenance or
+publication restrictions. The required separation is documented below.
 
 Production datasets live in `data/datasets/`. The directory is empty and must stay
 empty until verified, publication-permitted data exists. Synthetic fixtures live
-in `tests/fixtures/datasets/` and are never loaded by the application loader.
+in `tests/fixtures/datasets/`. The development application may load them only when
+their `catalogue_scope` is `development` or `production`; the production application
+loads only production-scoped, production-eligible datasets.
 
 ## Numeric representation
 
@@ -38,7 +41,7 @@ in `tests/fixtures/datasets/` and are never loaded by the application loader.
 
 | Field | Required | Notes |
 |---|---|---|
-| `schema_version` | yes | `"1.2"`–`"1.7"`; other versions are refused |
+| `schema_version` | yes | `"1.2"`–`"1.8"`; other versions are refused |
 | `dataset_id` | yes | lower-case ASCII, 3–64 chars, unique across the catalogue |
 | `dataset_revision` | yes | revision of this dataset (`"2026-11-27.1"`) |
 | `standard` | yes | standard identity, see below |
@@ -412,7 +415,7 @@ expressions.
 "provenance": {
   "source": {"id": "synthetic-fixture", "description": "Artificial values.", "location": "tests/fixtures/datasets"},
   "verification": {"status": "synthetic"},
-  "publication": {"reuse_status": "internal_only", "notes": "Never publish."},
+  "publication": {"reuse_status": "internal_only", "catalogue_scope": "test_only", "notes": "Never publish."},
   "notes": ["All values are invented."]
 }
 ```
@@ -420,8 +423,21 @@ expressions.
 - `verification.status`: `synthetic`, `unverified` or `verified`. A `verified` entry
   must record an ISO `date` and a `verifier`; other statuses must not.
 - `publication.reuse_status`: `internal_only`, `restricted` or `permitted`.
+- `publication.catalogue_scope`: `test_only`, `development` or `production`.
+  - Missing scope defaults to `test_only`.
+  - `test_only` is available to internal domain/research tooling and tests, but not
+    to the normal development or production application API.
+  - `development` is available through the trusted server-side development
+    configuration only.
+  - `production` is available in development and production only when the dataset
+    is independently production-supported. The field never grants production
+    eligibility.
+  - Unknown or invalid scope values are rejected. A `production` scope on a
+    non-production-eligible dataset is rejected.
 - A dataset is **production-supported** only when it is both `verified` and
   `permitted` **and** its identity is not synthetic (`system != "SYNTH"`).
+- Development visibility of a synthetic dataset is not a production claim.
+  Mechanically representative synthetic data is still not normative production data.
 - These fields are declarations by the dataset author. Software validation proves
   structural consistency, not the authenticity of a source or the legality of
   redistribution. External evidence must be retained separately.
@@ -591,6 +607,7 @@ The loader refuses, with the dataset id and the exact field path:
   not shorter than the length, coverage lists that disagree with `rules`;
 - washer hole/external/associated-diameter inconsistencies;
 - missing/invalid provenance, verification claims without date and verifier;
+- missing/invalid `catalogue_scope`, including `production` without independent eligibility;
 - duplicate `dataset_id` across a catalogue;
 - synthetic datasets in a production catalogue (`load_catalogue(..., production=True)`).
 

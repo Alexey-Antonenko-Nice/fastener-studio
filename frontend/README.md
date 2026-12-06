@@ -1,4 +1,4 @@
-# Fastener Studio frontend (M1.6.3.3.3)
+# Fastener Studio frontend (M1.6.3.4.3)
 
 The frontend is a dependency-free set of native ES modules served directly by
 Flask. The six-family workspace presents the `socket-cap` internal family as
@@ -26,7 +26,7 @@ startup with an empty production catalogue is a valid empty state.
 ```powershell
 cd frontend
 npm run build   # syntax validation only; no bundle is generated
-npm test        # Node built-in test runner, 93 focused tests
+npm test        # Node built-in test runner, 101 focused tests
 ```
 
 ## Live catalogue and options
@@ -148,6 +148,24 @@ in committed selection state, in the Selection Summary and in every options and
 resolve payload. Countersunk and set-screw drive selectors remain available when
 multiple drives exist. If a future catalogue exposes multiple drives for a
 family, the selector appears automatically.
+
+## Catalogue exposure
+
+The frontend consumes the server-side exposure-scoped catalogue. It has no
+client-side scope override and does not send dataset eligibility metadata.
+Test-only and production-only datasets are filtered by the API; development mode
+continues to show the curated representative development datasets only.
+
+## CAD generation and artifact state
+
+CAD generation is explicit: the Generate 3D model button is enabled only for a
+current authoritative resolution. It posts the canonical generation payload,
+shows a non-percentage spinner/status, validates the artifact against the
+selection and standard, and displays generated/cache-hit/failure state. A
+selection, standard or representation change clears the artifact and allows a new
+generation after resolution. Duplicate clicks are suppressed; late responses are
+rejected. Retry is explicit after structured errors. STEP download remains
+disabled and the viewport remains a schematic placeholder.
 
 ## Automatic preferred-standard resolution
 

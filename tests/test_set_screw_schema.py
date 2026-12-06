@@ -8,7 +8,7 @@ from fastener_studio.domain.standards import StandardPreference
 from fastener_studio.domain.units import parse_length_um
 from support.domain_fixtures import FIXTURE_DIR
 def test_set_screw_schema_and_dimensions():
- c=load_catalogue(FIXTURE_DIR); d=next(x for x in c.datasets if x.standard.dataset_id=="synth-set-screw-9080"); assert d.standard.schema_version=="1.7"; assert SCHEMA_VERSION=="1.7"; assert {v.point for v in d.variants}=={PointGeometry.FLAT,PointGeometry.CONE,PointGeometry.DOG,PointGeometry.CUP}; assert d.provenance.verification_status=="synthetic"
+ c=load_catalogue(FIXTURE_DIR); d=next(x for x in c.datasets if x.standard.dataset_id=="synth-set-screw-9080"); assert d.standard.schema_version=="1.7"; assert SCHEMA_VERSION=="1.8"; assert {v.point for v in d.variants}=={PointGeometry.FLAT,PointGeometry.CONE,PointGeometry.DOG,PointGeometry.CUP}; assert d.provenance.verification_status=="synthetic"
  keys={k for size in d.sizes for k in size.dimensions}; assert {"drive_recess_across_flats","drive_recess_depth","drive_end_chamfer_length"}.issubset(keys)
 def test_set_screw_resolution():
  c=load_catalogue(FIXTURE_DIR)

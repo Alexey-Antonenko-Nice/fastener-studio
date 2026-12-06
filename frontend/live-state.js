@@ -339,6 +339,8 @@ export function beginLiveOptionsRequest(state) {
       resolveRequest: { status: "waiting", error: null, epoch: state.resolveRequest.epoch + 1, key: null },
       resolved: null,
       resolvedKey: null,
+      artifact: null,
+      request: { status: "idle", error: null, epoch: state.request.epoch + 1, signature: null, requestId: null },
     },
     token: epoch,
   };
@@ -473,6 +475,8 @@ export function applyLiveOptions(state, token, raw, selections = state.selection
     resolveCandidates: [],
     resolved: null,
     resolvedKey: null,
+    artifact: null,
+    request: { status: "idle", error: null, epoch: state.request.epoch + 1, signature: null, requestId: null },
     optionsRequest: { status: "ready", error: null, epoch: token },
   };
 }
@@ -735,6 +739,133 @@ export function visibleControls(familyId, availableOptions = null) {
   if (!controls.includes("drive") || availableOptions == null) return controls;
   const drives = availableOptions.drives ?? [];
   return drives.length > 1 ? controls : controls.filter((control) => control !== "drive");
+}
+
+export function generationPayload(state) {
+  if (!state?.familyId || !state.selections || !state.selectedIdentity) return null;
+  if (!selectionComplete(state.familyId, state.selections)) return null;
+  return liveResolvePayload(
+    state.familyId, state.selections, state.selectedIdentity, state.selections.appearance,
+  );
+}
+
+export function generationSignature(state) {
+  const payload = generationPayload(state);
+  return payload ? JSON.stringify(payload) : null;
+}
+
+export function canGenerate(state) {
+  if (!state || state.catalogueRequest?.status !== "ready" || state.catalogueEmpty) return false;
+  if (state.optionsRequest?.status !== "ready" || !state.availableOptions?.available) return false;
+  if (state.resolveRequest?.status !== "ready" || !state.resolved) return false;
+  if (!state.selectedIdentity || !state.familyId || !state.selections) return false;
+  const signature = generationSignature(state);
+  if (!signature || state.resolvedKey !== signature) return false;
+  if (state.request?.status === "generating") return false;
+  if (state.artifact?.signature === signature &&
+      state.artifact?.sha256 &&
+      state.request?.status === "ready") return false;
+  return true;
+}
+
+export function beginGenerationRequest(state, signature) {
+  const epoch = (state.request?.epoch ?? 0) + 1;
+  return {
+    ...state,
+    artifact: null,
+    request: { status: "generating", error: null, epoch, signature, requestId: null },
+  };
+}
+
+export function applyGenerationSuccess(state, token, signature, body) {
+  if (state.request?.status !== "generating") return state;
+  if (token !== state.request?.epoch || signature !== state.request?.signature) return state;
+  const artifact = body?.artifact ?? {};
+  return {
+    ...state,
+    artifact: {
+      id: artifact.id,
+      bytes: artifact.bytes,
+      sha256: artifact.sha256,
+      filename: artifact.filename,
+      metadataUrl: artifact.metadata_url,
+      downloadUrl: artifact.download_url,
+      datasetId: body.standard?.dataset_id,
+      datasetRevision: body.standard?.dataset_revision,
+      requestedRepresentation: body.requested_representation,
+      representation: body.actual_representation,
+      cacheHit: Boolean(body.cache?.hit),
+      requestId: body.request_id ?? null,
+      synthetic: Boolean(body.synthetic),
+      mode: body.mode ?? null,
+      signature,
+      epoch: token,
+    },
+    request: {
+      status: "ready",
+      error: null,
+      epoch: token,
+      signature,
+      requestId: body.request_id ?? null,
+    },
+    preview: { status: "placeholder", message: "Artifact generated; schematic preview remains." },
+  };
+}
+
+export function applyGenerationError(state, token, signature, error) {
+  if (state.request?.status !== "generating") return state;
+  if (token !== state.request?.epoch || signature !== state.request?.signature) return state;
+  return {
+    ...state,
+    artifact: null,
+    request: {
+      status: "error",
+      error: {
+        message: error?.message ?? "Generation failed.",
+        code: error?.code ?? "generation_error",
+        status: error?.status ?? 0,
+        requestId: error?.requestId ?? null,
+      },
+      epoch: token,
+      signature,
+      requestId: error?.requestId ?? null,
+    },
+    preview: { status: "placeholder", message: "Generation failed; schematic preview remains." },
+  };
+}
+
+function selectionUm(value) {
+  if (value == null || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.round(number * 1000) : null;
+}
+
+export function generationResponseMatches(body, payload, resolved) {
+  if (!body || !payload || !resolved) return false;
+  if (body.requested_representation !== payload.representation) return false;
+  if (body.standard?.dataset_id !== resolved.standard?.dataset_id) return false;
+  if (body.standard?.dataset_revision !== resolved.standard?.dataset_revision) return false;
+  const selection = body.selection ?? {};
+  if (selection.category !== payload.category) return false;
+  if ((selection.diameter_um ?? null) !== selectionUm(payload.diameter_mm)) return false;
+  if ((selection.pitch_um ?? null) !== selectionUm(payload.pitch_mm)) return false;
+  if ((selection.length_um ?? null) !== selectionUm(payload.length_mm)) return false;
+  const expectedStandard = payload.standard ?? null;
+  if (expectedStandard) {
+    if (selection.standard_preference?.dataset_id !== expectedStandard.dataset_id) return false;
+  }
+  if (payload.category === "headed_fastener") {
+    if (selection.head !== payload.head || selection.drive !== payload.drive) return false;
+    if (selection.thread_coverage !== payload.thread_coverage) return false;
+    if ((selection.threaded_length_um ?? null) !== selectionUm(payload.threaded_length_mm)) return false;
+  } else if (payload.category === "set_screw") {
+    if (selection.point !== payload.point || selection.drive !== payload.drive) return false;
+  } else if (payload.category === "nut") {
+    if (selection.geometry !== payload.nut_geometry) return false;
+  } else if (payload.category === "washer") {
+    if (selection.geometry !== payload.washer_geometry) return false;
+  }
+  return Boolean(body.artifact?.id && body.artifact?.sha256 && body.artifact?.bytes > 0);
 }
 
 export function canDownload(state) {

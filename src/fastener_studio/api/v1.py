@@ -11,7 +11,7 @@ from ..cad.cache import CacheService, cache_identity
 from ..config import Settings
 from ..domain.catalogue import Catalogue
 from ..domain.classification import ComponentCategory, selection_category, selection_to_mapping
-from ..domain.errors import AmbiguousStandard, ApiError
+from ..domain.errors import ApiError, ResolutionError
 from ..domain.policy import GenerationPolicy
 from ..domain.resolver import resolve
 from ..domain.units import format_mm
@@ -33,7 +33,8 @@ def _settings() -> Settings:
 
 
 def _catalogue() -> Catalogue:
-    return current_app.extensions["fastener_studio.catalogue"]
+    full = current_app.extensions["fastener_studio.catalogue"]
+    return full.exposed_for(development=_settings().development_enabled)
 
 
 def _cache() -> CacheService:
@@ -259,9 +260,11 @@ def _artifact_context(artifact_id: str):
         raise ApiError("Artifact identifier is invalid.", code="artifact_not_found", status=404)
     try:
         resolved = _resolve(selection)
-    except AmbiguousStandard as exc:
+    except ResolutionError as exc:
+        # A previously issued token for a now-unexposed dataset must not be
+        # reassigned or regenerated.  Hide the underlying resolution detail.
         raise ApiError(
-            "Artifact selection is no longer uniquely resolvable.",
+            "Artifact selection is no longer available.",
             code="artifact_not_found",
             status=404,
         ) from exc

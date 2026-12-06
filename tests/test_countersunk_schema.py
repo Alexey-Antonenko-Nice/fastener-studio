@@ -14,7 +14,7 @@ def test_countersunk_schema_and_dimensions() -> None:
     catalogue = load_catalogue(FIXTURE_DIR)
     dataset = next(d for d in catalogue.datasets if d.standard.dataset_id == "synth-countersunk-9077")
     assert dataset.standard.schema_version == "1.6"
-    assert SCHEMA_VERSION == "1.7"
+    assert SCHEMA_VERSION == "1.8"
     assert {v.drive for v in dataset.variants} == {DriveType.SLOTTED, DriveType.PHILLIPS, DriveType.POZIDRIV, DriveType.INTERNAL_HEX, DriveType.HEXALOBULAR}
     assert dataset.provenance.verification_status == "synthetic"
     keys = {key for size in dataset.sizes for key in size.dimensions}

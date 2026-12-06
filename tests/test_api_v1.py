@@ -24,7 +24,7 @@ def make_app(tmp_path:Path, *, development=True, fake=None, ttl=3600):
  return app,f,cache,s
 
 def hex_payload(diameter="6", length="20", rep="simplified"):
- return {"category":"headed_fastener","head":"hex","drive":"external_hex","diameter_mm":diameter,"pitch_mm":"1","length_mm":length,"thread_coverage":"full","representation":rep,"standard":{"system":"SYNTH","number":"9001"}}
+ return {"category":"headed_fastener","head":"hex","drive":"external_hex","diameter_mm":diameter,"pitch_mm":"1","length_mm":length,"thread_coverage":"full","representation":rep,"standard":{"system":"SYNTH","number":"9060"}}
 
 def test_catalogue_and_production_empty(tmp_path):
  app,f,c,s=make_app(tmp_path,development=False); client=app.test_client(); body=client.get("/api/v1/catalogue").get_json(); assert body["mode"]=="production" and body["empty"] is True and body["families"]==[]
@@ -90,11 +90,11 @@ def test_unsupported_configurations_are_rejected(tmp_path,payload):
 
 
 @pytest.mark.parametrize("payload",[
- {"category":"headed_fastener","head":"hex","drive":"external_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full","standard":{"system":"SYNTH","number":"9001"}},
+ {"category":"headed_fastener","head":"hex","drive":"external_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full","standard":{"system":"SYNTH","number":"9060"}},
  {"category":"headed_fastener","head":"cylindrical","drive":"internal_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full","standard":{"system":"SYNTH","number":"9070"}},
  {"category":"headed_fastener","head":"countersunk","drive":"phillips","diameter_mm":"6","pitch_mm":"1","length_mm":"20","thread_coverage":"full","standard":{"system":"SYNTH","number":"9077"}},
  {"category":"washer","washer_geometry":"flat","diameter_mm":"6","standard":{"system":"SYNTH","number":"9075"}},
- {"category":"nut","nut_geometry":"hex","diameter_mm":"6","pitch_mm":"1","standard":{"system":"SYNTH","number":"9030"}},
+ {"category":"nut","nut_geometry":"hex","diameter_mm":"6","pitch_mm":"1","standard":{"system":"SYNTH","number":"9076"}},
  {"category":"set_screw","point":"cup","drive":"internal_hex","diameter_mm":"6","pitch_mm":"1","length_mm":"12","standard":{"system":"SYNTH","number":"9080"}},
 ])
 def test_all_six_families_generate_through_api(tmp_path,payload):
@@ -159,7 +159,7 @@ def test_artifact_identity_rejects_changed_dataset_or_compatibility(tmp_path,mon
  import dataclasses
  from fastener_studio.domain.catalogue import Catalogue
  app,f,cache,s=make_app(tmp_path); client=app.test_client(); body=client.post("/api/v1/generate",json=hex_payload()).get_json(); aid=body["artifact"]["id"]
- cat=app.extensions["fastener_studio.catalogue"]; target=next(d for d in cat if d.dataset_id=="synth-headed-9001"); changed=dataclasses.replace(target,standard=dataclasses.replace(target.standard,dataset_revision="changed-revision")); app.extensions["fastener_studio.catalogue"]=Catalogue(tuple(changed if d is target else d for d in cat))
+ cat=app.extensions["fastener_studio.catalogue"]; target=next(d for d in cat if d.dataset_id=="synth-hex-9060"); changed=dataclasses.replace(target,standard=dataclasses.replace(target.standard,dataset_revision="changed-revision")); app.extensions["fastener_studio.catalogue"]=Catalogue(tuple(changed if d is target else d for d in cat))
  assert client.get(f"/api/v1/artifacts/{aid}").status_code==404
  # A changed canonical identity (simulated compatibility revision) invalidates the old token.
  app.extensions["fastener_studio.catalogue"]=cat
@@ -226,7 +226,7 @@ def test_resolved_dimension_change_invalidates_signed_artifact(tmp_path):
  import dataclasses
  from fastener_studio.domain.catalogue import Catalogue
  app,f,cache,s=make_app(tmp_path); client=app.test_client(); body=client.post("/api/v1/generate",json=hex_payload()).get_json(); aid=body["artifact"]["id"]
- cat=app.extensions["fastener_studio.catalogue"]; target=next(d for d in cat if d.dataset_id=="synth-headed-9001")
+ cat=app.extensions["fastener_studio.catalogue"]; target=next(d for d in cat if d.dataset_id=="synth-hex-9060")
  def changed_size(size):
   dims=dict(size.dimensions)
   if "head_height" in dims:

@@ -45,11 +45,18 @@ test("combined thread-length control exists and redundant coverage control does 
   assert.match(app, /dimension-input/);
 });
 
-test("download is disabled and no fake success path is implemented", async () => {
+test("generation is explicit and download remains disabled", async () => {
   const html = await read("index.html");
   const app = await read("app.js");
+  const client = await read("api-client.js");
+  assert.match(html, /id="generate-model"[^>]*disabled/);
+  assert.match(html, /id="generate-status"[^>]*role="status"/);
   assert.match(html, /id="download-step"[^>]*disabled/);
-  assert.match(app, /canDownload/);
+  assert.match(app, /generateCurrentModel/);
+  assert.match(app, /canGenerate/);
+  assert.match(app, /generationResponseMatches/);
+  assert.match(client, /\/api\/v1\/generate/);
+  assert.match(client, /\/api\/v1\/artifacts\//);
   assert.doesNotMatch(app, /fetch\s*\(/);
 });
 
@@ -269,7 +276,7 @@ test("active configurator consumes live catalogue options rather than mock dimen
   assert.match(live, /thread_length_options/);
   assert.match(live, /standard_ambiguous/);
   assert.match(live, /selectedIdentity/);
-  assert.match(html, /M1\.6\.3\.3/);
+  assert.match(html, /M1\.6\.3\.4/);
   assert.doesNotMatch(html, /Illustrative data/);
   assert.match(html, /Loading the authoritative catalogue/);
 });

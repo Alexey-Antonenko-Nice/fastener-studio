@@ -1,7 +1,7 @@
 // Fastener Studio M1.6.3.2 live catalogue/options configurator.
 // Vanilla ES modules: no framework, no bundler, no JavaScript geometry engine.
 
-import { fetchCatalogue, fetchOptions, resolveSelection } from "./api-client.js";
+import { fetchCatalogue, fetchOptions, generateModel, resolveSelection } from "./api-client.js";
 import { formatMetricDiameter, resolveDimensionInput, sliderIndexForValue } from "./dimension-input.js";
 import {
   FAMILIES,
@@ -13,9 +13,16 @@ import {
   applyResolveAmbiguous,
   applyResolveError,
   applyResolveSuccess,
+  applyGenerationError,
+  applyGenerationSuccess,
+  beginGenerationRequest,
   beginLiveOptionsRequest,
   beginResolveRequest,
+  canGenerate,
   createLiveState,
+  generationPayload,
+  generationResponseMatches,
+  generationSignature,
   headFormLabel,
   identityKey,
   liveResolveKey,
@@ -46,6 +53,8 @@ let optionsAbort = null;
 let optionsRun = 0;
 let resolveAbort = null;
 let resolveRun = 0;
+let generationAbort = null;
+let generationRun = 0;
 let pendingFocus = null;
 const candidateDetailCache = new Map();
 
@@ -486,6 +495,7 @@ function resolveStale(run, token, key) {
 }
 
 async function resolveWithIdentity(identity) {
+  abortGeneration();
   if (!state.familyId || !state.selections || !selectionComplete(state.familyId, state.selections)) return;
   const key = resolveKeyFor(identity);
   if (!key) return;
@@ -519,6 +529,7 @@ async function resolveWithIdentity(identity) {
 }
 
 async function resolveUnqualified() {
+  abortGeneration();
   if (!state.familyId || !state.selections || !selectionComplete(state.familyId, state.selections)) return;
   const key = resolveKeyFor(null);
   if (!key) return;
@@ -582,6 +593,84 @@ async function selectResolutionIdentity(key) {
   await refreshOptions();
 }
 
+const GENERATION_ERROR_MESSAGES = {
+  network_error: "Generation service could not be reached. Retry generation.",
+  worker_unavailable: "CAD generation is unavailable. Retry generation.",
+  worker_timeout: "CAD generation timed out. Retry generation.",
+  worker_saturated: "CAD generation is busy. Retry generation.",
+  worker_crashed: "The CAD worker failed. Retry generation.",
+  worker_protocol_error: "The CAD worker returned an invalid response. Retry generation.",
+  artifact_cache_busy: "Artifact cache is busy. Retry generation.",
+  artifact_cache_capacity_exhausted: "Artifact storage is full. Free space before retrying.",
+  artifact_cache_storage_failure: "Artifact storage failed. Retry generation.",
+  dataset_not_production_eligible: "This selection is not eligible for production generation.",
+  no_matching_dataset: "Generation is unavailable for this selection.",
+  standard_not_available: "Generation is unavailable for this selection.",
+  ambiguous_standard: "Generation is unavailable for this selection.",
+  invalid_selection: "Generation is unavailable for this selection.",
+  invalid_response: "The generation response was invalid. Retry generation.",
+  artifact_mismatch: "The generated artifact did not match the current selection.",
+};
+
+function generationFailure(error, fallbackCode = "generation_error") {
+  const code = error?.code ?? fallbackCode;
+  return {
+    code,
+    status: error?.status ?? 0,
+    requestId: error?.requestId ?? null,
+    message: GENERATION_ERROR_MESSAGES[code] ?? "Generation failed. Retry generation.",
+  };
+}
+
+function generationStale(run, token, signature) {
+  return run !== generationRun ||
+    token !== state.request?.epoch ||
+    signature !== state.request?.signature;
+}
+
+function abortGeneration() {
+  generationRun += 1;
+  generationAbort?.abort();
+  generationAbort = null;
+}
+
+async function generateCurrentModel() {
+  if (!canGenerate(state)) return;
+  const payload = generationPayload(state);
+  const signature = generationSignature(state);
+  const resolvedSnapshot = state.resolved;
+  if (!payload || !signature || !resolvedSnapshot) return;
+
+  generationAbort?.abort();
+  generationRun += 1;
+  const run = generationRun;
+  generationAbort = new AbortController();
+  state = beginGenerationRequest(state, signature);
+  const token = state.request.epoch;
+  render();
+
+  try {
+    const body = await generateModel(payload, { signal: generationAbort.signal });
+    if (generationStale(run, token, signature)) return;
+    if (!generationResponseMatches(body, payload, resolvedSnapshot)) {
+      state = applyGenerationError(state, token, signature, {
+        code: "artifact_mismatch",
+        message: GENERATION_ERROR_MESSAGES.artifact_mismatch,
+        requestId: body?.request_id ?? null,
+      });
+      render();
+      return;
+    }
+    state = applyGenerationSuccess(state, token, signature, body);
+    render();
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+    if (generationStale(run, token, signature)) return;
+    state = applyGenerationError(state, token, signature, generationFailure(error));
+    render();
+  }
+}
+
 function retryResolution() {
   if (state.selectedIdentity) resolveWithIdentity(state.selectedIdentity);
   else if (state.resolveRequest.status === "error") resolveUnqualified();
@@ -614,6 +703,7 @@ async function candidateDetailsFor(candidates, working, run, token) {
 
 async function refreshOptions() {
   if (!state.familyId || !state.selections || state.catalogueRequest.status !== "ready" || state.catalogueEmpty) return;
+  abortGeneration();
   const run = ++optionsRun;
   optionsAbort?.abort();
   resolveAbort?.abort();
@@ -786,6 +876,7 @@ async function refreshOptions() {
 }
 
 async function loadCatalogue() {
+  abortGeneration();
   candidateDetailCache.clear();
   optionsRun += 1;
   optionsAbort?.abort();
@@ -1234,6 +1325,24 @@ function summaryNote(resolveStatus) {
   return "Resolution is waiting for a complete selection and compatible options.";
 }
 
+function placeholderCopy() {
+  const description = liveSelectionDescription(state);
+  const generated = Boolean(
+    state.artifact && state.request?.status === "ready" &&
+    state.artifact.signature === generationSignature(state),
+  );
+  if (generated) {
+    return `${description} — schematic placeholder; CAD artifact generated, interactive preview in M1.6.4.`;
+  }
+  if (state.request?.status === "generating") {
+    return `${description} — schematic placeholder; CAD generation in progress.`;
+  }
+  if (state.request?.status === "error") {
+    return `${description} — schematic placeholder; generation failed.`;
+  }
+  return `${description} — schematic placeholder, not generated CAD.`;
+}
+
 function renderSummary() {
   const list = byId("summary-list");
   list.replaceChildren();
@@ -1292,16 +1401,57 @@ function renderSummary() {
   byId("summary-state").title = "Authoritative resolved metadata from /api/v1/resolve; no CAD generated.";
   byId("summary-note").textContent = summaryNote(resolveStatus);
   byId("placeholder-copy").textContent = loaded
-    ? `${liveSelectionDescription(state)} — schematic placeholder, not generated CAD.`
+    ? placeholderCopy()
     : byId("placeholder-copy").textContent;
 }
 
 function renderDownload() {
-  const button = byId("download-step");
-  const enabled = canDownload(state);
-  button.disabled = !enabled;
-  button.setAttribute("aria-disabled", String(!enabled));
-  if (!enabled) byId("download-status").textContent = "No generated artifact. Generation remains disabled until a later milestone.";
+  const generate = byId("generate-model");
+  const generateStatus = byId("generate-status");
+  const request = state.request ?? { status: "idle", error: null };
+  const artifact = state.artifact;
+  const signature = generationSignature(state);
+  const artifactValid = Boolean(
+    artifact && signature && artifact.signature === signature &&
+    artifact.sha256 && request.status === "ready",
+  );
+  const generating = request.status === "generating";
+  const eligible = canGenerate(state);
+
+  generate.disabled = generating || !eligible;
+  generate.setAttribute("aria-disabled", String(generate.disabled));
+  generate.classList.toggle("is-generating", generating);
+  byId("generate-label").textContent = generating
+    ? "Generating 3D model…"
+    : request.status === "error"
+      ? "Retry generation"
+      : artifactValid
+        ? "Model generated"
+        : "Generate 3D model";
+  generateStatus.classList.toggle("is-error", request.status === "error");
+  generateStatus.title = artifactValid
+    ? `Artifact ${artifact.bytes} bytes · SHA-256 ${artifact.sha256}${artifact.requestId ? ` · request ${artifact.requestId}` : ""}`
+    : "";
+  if (generating) {
+    generateStatus.textContent = "Generating 3D model…";
+  } else if (request.status === "error") {
+    generateStatus.textContent = `Generation failed. ${request.error?.message ?? "Retry generation."}`;
+  } else if (artifactValid) {
+    generateStatus.textContent = artifact.cacheHit
+      ? "Model generated from a cached artifact."
+      : "Model generated.";
+  } else if (eligible) {
+    generateStatus.textContent = "Ready for CAD generation.";
+  } else {
+    generateStatus.textContent = "Generation unavailable.";
+  }
+
+  const download = byId("download-step");
+  download.disabled = true;
+  download.setAttribute("aria-disabled", "true");
+  byId("download-status").textContent = artifactValid
+    ? "Artifact ready. STEP download remains disabled until M1.6.5."
+    : "STEP download is disabled until M1.6.5.";
 }
 
 function render() {
@@ -1335,6 +1485,8 @@ function render() {
     pendingFocus = null;
   }
 }
+
+byId("generate-model").addEventListener("click", generateCurrentModel);
 
 render();
 loadCatalogue();

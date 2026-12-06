@@ -8,14 +8,35 @@ isolated CAD worker.
 
 - API prefix: `/api/v1`
 - Production is the default mode.
-- The production catalogue is dataset-driven and may be empty. Only
-  production-eligible datasets supported by an accepted generator are exposed.
+- The production catalogue is dataset-driven and may be empty. Only datasets
+  with `catalogue_scope=production` that are independently production-eligible
+  and supported by an accepted generator are exposed.
 - Development mode requires server-side `FS_DEVELOPMENT_ENABLED=true`, an
   environment of `development` or `test`, and a loopback `FS_HOST`
   (`127.0.0.1`, `localhost` or `::1`). It is never selectable by a request
   parameter. A non-loopback host with development enabled is a startup error. Development responses carry `mode: "development"` and
   `synthetic: true`; artifacts use the `development` cache namespace.
 - No Host or forwarded-IP header is used as an authorization mechanism.
+
+## Catalogue exposure
+
+Datasets carry `provenance.publication.catalogue_scope`:
+
+- `test_only`: internal domain/research and automated-test use only; absent from
+  the application API.
+- `development`: visible only in the trusted server-side development mode.
+- `production`: visible in development and production only when independently
+  production-eligible.
+
+The active scope filter is applied to `GET /catalogue`, `POST /catalogue/options`,
+`POST /resolve`, `POST /generate`, artifact metadata and artifact download
+reconstruction. Explicit `standard` or `dataset_id` preferences cannot bypass it.
+A signed token whose selection is no longer exposed returns `artifact_not_found`
+404 and is never reassigned; the cache is not consulted for that token.
+
+Production eligibility remains `verified` + `permitted` + non-SYNTH. Scope never
+grants eligibility. Missing scope defaults to `test_only`; invalid scope values are
+rejected at dataset load.
 
 ## Endpoints
 
@@ -155,12 +176,15 @@ does not start a worker.
 ### `GET /api/v1/artifacts/{id}`
 
 Returns safe metadata for the signed artifact reference. It re-resolves the
-selection and rechecks current eligibility; it does not regenerate.
+selection against the active exposure scope and production eligibility, and
+returns 404 without reassigning or regenerating if the selection is no longer
+available.
 
 ### `GET /api/v1/artifacts/{id}/download`
 
 Streams the verified STEP file with `application/step`, attachment filename and
-length. The cache lease remains held through streaming and is released on
+length. The same active-scope re-resolution is required; an old token for a
+now test-only dataset is rejected before any cache lease. The cache lease remains held through streaming and is released on
 completion, early close or transfer failure. Range and conditional requests are
 not implemented.
 

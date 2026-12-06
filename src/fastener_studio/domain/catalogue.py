@@ -45,7 +45,29 @@ class Catalogue:
         return tuple(dataset for dataset in self.datasets if dataset.category is category)
 
     def production_datasets(self) -> tuple[Dataset, ...]:
+        """Mechanically production-eligible datasets, independent of exposure scope."""
         return tuple(dataset for dataset in self.datasets if dataset.production_supported)
+
+    def exposed_for(self, *, development: bool) -> "Catalogue":
+        """Catalogue subset exposed by the active API environment.
+
+        Exposure is an access-policy filter. Production eligibility remains the
+        independent `Dataset.production_supported` gate.
+        """
+
+        if development:
+            datasets = tuple(
+                dataset
+                for dataset in self.datasets
+                if dataset.catalogue_scope in {"development", "production"}
+            )
+        else:
+            datasets = tuple(
+                dataset
+                for dataset in self.datasets
+                if dataset.catalogue_scope == "production" and dataset.production_supported
+            )
+        return Catalogue(datasets)
 
     def find(
         self,

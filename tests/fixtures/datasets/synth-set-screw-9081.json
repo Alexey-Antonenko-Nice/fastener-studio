@@ -365,7 +365,8 @@
       "status": "synthetic"
     },
     "publication": {
-      "reuse_status": "internal_only"
+      "reuse_status": "internal_only",
+      "catalogue_scope": "development"
     },
     "notes": [
       "All dimensions invented.",

@@ -6,12 +6,13 @@
  */
 
 export class ApiClientError extends Error {
-  constructor(message, { status = 0, code = "api_error", details = null } = {}) {
+  constructor(message, { status = 0, code = "api_error", details = null, requestId = null } = {}) {
     super(message);
     this.name = "ApiClientError";
     this.status = status;
     this.code = code;
     this.details = details;
+    this.requestId = requestId;
   }
 }
 
@@ -48,6 +49,7 @@ async function requestJson(path, init = {}) {
     });
   }
   const body = await readJson(response);
+  const requestId = response.headers?.get?.("x-request-id") ?? null;
   if (!response.ok) {
     const detail = body?.error ?? {};
     throw new ApiClientError(
@@ -56,6 +58,7 @@ async function requestJson(path, init = {}) {
         status: response.status,
         code: typeof detail.code === "string" ? detail.code : "api_error",
         details: detail.details ?? null,
+        requestId,
       },
     );
   }
@@ -151,4 +154,68 @@ export async function resolveSelection(payload, { signal } = {}) {
     signal,
   });
   return validateResolution(body);
+}
+
+
+function validateGeneration(body) {
+  if (!isObject(body) || !isObject(body.selection) || !isObject(body.standard) ||
+      !isObject(body.artifact) || !isObject(body.cache)) {
+    throw new ApiClientError("The generation response is incomplete.", {
+      code: "invalid_response",
+    });
+  }
+  if (typeof body.status !== "string" ||
+      !["generated", "cached"].includes(body.status) ||
+      typeof body.requested_representation !== "string" ||
+      typeof body.actual_representation !== "string" ||
+      typeof body.cache.hit !== "boolean") {
+    throw new ApiClientError("The generation response is incomplete.", {
+      code: "invalid_response",
+    });
+  }
+  const artifact = body.artifact;
+  if (typeof artifact.id !== "string" || !artifact.id ||
+      !Number.isInteger(artifact.bytes) || artifact.bytes <= 0 ||
+      typeof artifact.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(artifact.sha256) ||
+      typeof artifact.filename !== "string" || !artifact.filename ||
+      typeof artifact.metadata_url !== "string" ||
+      !artifact.metadata_url.startsWith("/api/v1/artifacts/") ||
+      typeof artifact.download_url !== "string" ||
+      !artifact.download_url.startsWith("/api/v1/artifacts/")) {
+    throw new ApiClientError("The generation artifact metadata is invalid.", {
+      code: "invalid_response",
+    });
+  }
+  if (typeof body.standard.dataset_id !== "string" ||
+      typeof body.standard.dataset_revision !== "string") {
+    throw new ApiClientError("The generation standard metadata is incomplete.", {
+      code: "invalid_response",
+    });
+  }
+  return body;
+}
+
+export async function generateModel(payload, { signal } = {}) {
+  if (!isObject(payload)) {
+    throw new ApiClientError("A generation payload is required.", {
+      code: "invalid_request",
+    });
+  }
+  const body = await requestJson("/api/v1/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+  return validateGeneration(body);
+}
+
+export async function fetchArtifactMetadata(artifactId, { signal } = {}) {
+  if (typeof artifactId !== "string" || !artifactId) {
+    throw new ApiClientError("An artifact identifier is required.", {
+      code: "invalid_request",
+    });
+  }
+  const body = await requestJson(`/api/v1/artifacts/${encodeURIComponent(artifactId)}`, { signal });
+  return validateGeneration(body);
 }

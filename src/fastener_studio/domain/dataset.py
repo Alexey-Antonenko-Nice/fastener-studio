@@ -53,11 +53,12 @@ from .errors import DatasetValidationError
 from .standards import StandardIdentity, StandardIdentityError
 from .units import QuantityError, parse_angle_mdeg, parse_length_um
 
-SCHEMA_VERSION = "1.7"
-SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.2", "1.3", "1.4", "1.5", "1.6", "1.7"})
+SCHEMA_VERSION = "1.8"
+SUPPORTED_SCHEMA_VERSIONS = frozenset({"1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8"})
 
 VERIFICATION_STATUSES = frozenset({"synthetic", "unverified", "verified"})
 REUSE_STATUSES = frozenset({"internal_only", "restricted", "permitted"})
+CATALOGUE_SCOPES = frozenset({"test_only", "development", "production"})
 THREAD_SERIES = frozenset({"metric"})
 SUPPORTED_UNITS = frozenset({"mm"})
 CAD_POLICIES = frozenset({"midpoint", "minimum", "maximum"})
@@ -488,6 +489,7 @@ class Provenance:
     source_description: str
     verification_status: str
     reuse_status: str
+    catalogue_scope: str = "test_only"
     source_location: str | None = None
     verification_date: str | None = None
     verifier: str | None = None
@@ -520,6 +522,10 @@ class Dataset:
     @property
     def schema_version(self) -> str:
         return self.standard.schema_version
+
+    @property
+    def catalogue_scope(self) -> str:
+        return self.provenance.catalogue_scope
 
     @property
     def production_supported(self) -> bool:
@@ -1017,7 +1023,7 @@ class _Parser:
         publication = self.mapping(
             value["publication"],
             "provenance.publication",
-            allowed={"reuse_status", "notes"},
+            allowed={"reuse_status", "notes", "catalogue_scope"},
             required={"reuse_status"},
         )
         reuse_status = publication["reuse_status"]
@@ -1025,6 +1031,12 @@ class _Parser:
             self.fail(
                 "provenance.publication.reuse_status",
                 f"reuse status must be one of: {', '.join(sorted(REUSE_STATUSES))}.",
+            )
+        catalogue_scope = publication.get("catalogue_scope", "test_only")
+        if catalogue_scope not in CATALOGUE_SCOPES:
+            self.fail(
+                "provenance.publication.catalogue_scope",
+                f"catalogue scope must be one of: {', '.join(sorted(CATALOGUE_SCOPES))}.",
             )
         reuse_notes = publication.get("notes")
         if reuse_notes is not None:
@@ -1038,6 +1050,7 @@ class _Parser:
             source_description=source_description,
             verification_status=status,
             reuse_status=reuse_status,
+            catalogue_scope=catalogue_scope,
             source_location=location,
             verification_date=verified_date,
             verifier=verifier,
@@ -1751,7 +1764,7 @@ class _Parser:
         except (StandardIdentityError, TypeError) as exc:
             self.fail("standard", f"standard identity is invalid: {exc}")
 
-        return Dataset(
+        dataset = Dataset(
             standard=standard,
             category=self.category,
             variants=variants,
@@ -1764,6 +1777,12 @@ class _Parser:
             modelling_limit_policy=limit_policy,
             provenance=provenance,
         )
+        if dataset.catalogue_scope == "production" and not dataset.production_supported:
+            self.fail(
+                "provenance.publication.catalogue_scope",
+                "catalogue_scope 'production' requires an independently production-eligible dataset.",
+            )
+        return dataset
 
 
 def dataset_from_mapping(data: Mapping[str, Any], *, origin: str = "<memory>") -> Dataset:

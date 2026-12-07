@@ -1,0 +1,509 @@
+{
+  "actual_representation": "visual",
+  "artifact": {
+    "bytes": 203905,
+    "filename": "artifact.step",
+    "sha256": "9bb4fb870748214b0b50dc9a784e3640c21bca06751b252d882480ccf1dce6bd"
+  },
+  "cache_key": "2aae60d0ee82dc84fa872a48df1fdcbc4a8ae734ba087b426854904450ac83e5",
+  "cache_schema_version": "1",
+  "created_at": "2026-12-07T13:23:40+00:00",
+  "dataset_id": "synth-hex-9060",
+  "dataset_revision": "2026-11-27.1",
+  "exporter_compatibility": "ocp-7.9.3.1-step-v1",
+  "generator_compatibility": "geometry-m1.5.3-v1",
+  "geometry_metadata": {
+    "actual_thread_representation": "visual",
+    "basic_pitch_diameter_mm": 4.480384757729337,
+    "bearing_face_diameter_mm": 6.9,
+    "bearing_face_height_mm": 0.4,
+    "coordinate_system": {
+      "axis": "Z",
+      "bearing_plane": "Z=0",
+      "body_direction": "-Z",
+      "head_direction": "+Z",
+      "origin": "centre_of_bearing_face",
+      "units": "mm"
+    },
+    "dataset_id": "synth-hex-9060",
+    "end_chamfer_angle_deg": 45.0,
+    "end_chamfer_length_mm": 0.6,
+    "external_basic_minor_diameter_mm": 4.133974596215562,
+    "external_design_minor_diameter_mm": 4.018504542377636,
+    "flange_cone_apex_z_mm": null,
+    "flange_cone_corner_intersection_z_mm": null,
+    "flange_cone_flat_intersection_z_mm": null,
+    "flange_diameter_mm": null,
+    "flange_thickness_mm": null,
+    "flange_transition": null,
+    "flange_upper_angle_deg": null,
+    "flange_upper_surface": null,
+    "fully_formed_thread_length_mm": null,
+    "functional_thread": false,
+    "fundamental_height_mm": 0.6928203230275509,
+    "generator": "hex_head_fastener",
+    "head_chamfer_angle_deg": 30.0,
+    "head_chamfer_angle_from_axis_deg": 60.0,
+    "head_chamfer_depth_mm": 0.3572655899081639,
+    "head_geometry": "hex",
+    "head_height_mm": 3.5,
+    "head_top_face_diameter_mm": 8.0,
+    "hex_height_mm": null,
+    "hex_orientation_deg": 30.0,
+    "ideal_corner_diameter_basis": "regular_hexagon_from_width_across_flats",
+    "ideal_corner_diameter_mm": 9.237604307034013,
+    "incomplete_thread_length_mm": null,
+    "internal_minor_diameter_mm": 4.133974596215562,
+    "length_mm": 25.0,
+    "nominal_major_diameter_mm": 5.0,
+    "non_helical": true,
+    "notes": [
+      "threaded_length_mm and threaded_region_length_mm are the nominal threaded region, not the length of usable fully formed thread.",
+      "Simplified thread representation is a cylindrical envelope at the nominal major diameter; it is not a fully formed thread.",
+      "Fully formed thread length and incomplete-thread/runout lengths are not calculated because the resolved input does not provide sufficient data.",
+      "Identical simplified solids can represent different thread coverage: the threaded and unthreaded lengths are recorded in metadata."
+    ],
+    "pitch_mm": 0.8,
+    "production_supported": false,
+    "requested_thread_representation": "visual",
+    "serrations": null,
+    "standard_corner_limit_status": "deferred_schema_not_supported",
+    "standard_designation": "SYNTH 9060:2026",
+    "standard_edition": "2026",
+    "standard_minimum_corner_limit_mm": null,
+    "thread_coverage": "partial",
+    "thread_envelope": "nominal_major_diameter_with_annular_visual_grooves",
+    "thread_representation": "visual",
+    "thread_runout_mm": null,
+    "threaded_length_mm": 12.0,
+    "threaded_region_length_mm": 12.0,
+    "tip_diameter_mm": 3.8000000000000003,
+    "transition_envelope_diameter_mm": 6.9,
+    "transition_outer_diameter_mm": 5.4,
+    "transition_radius_mm": 0.2,
+    "units": "mm",
+    "unthreaded_diameter_mm": 5.0,
+    "unthreaded_length_mm": 13.0,
+    "visual_crest_diameter_mm": 5.0,
+    "visual_crest_width_mm": 0.1,
+    "visual_first_groove_center_mm": -23.949999999999996,
+    "visual_flank_axial_mm": 0.25,
+    "visual_groove_count": 14,
+    "visual_groove_depth_mm": 0.4330127018922193,
+    "visual_groove_pitch_mm": 0.8,
+    "visual_included_flank_angle_deg": 60.0,
+    "visual_last_groove_center_mm": -13.549999999999995,
+    "visual_max_grooves": 400,
+    "visual_profile_policy": "basic_external_flat_root_60deg",
+    "visual_region_end_mm": -13.0,
+    "visual_region_length_mm": 11.399999999999999,
+    "visual_region_start_mm": -24.4,
+    "visual_root_diameter_mm": 4.133974596215562,
+    "visual_root_width_mm": 0.2,
+    "visual_runout_policy": "not_applied_non_functional_visual_profile",
+    "visual_tail_adjusted": false,
+    "visual_tail_length_mm": 0.1999999999999975,
+    "visual_tail_policy": "merge_one_period_when_tail_below_2_percent_pitch",
+    "width_across_flats_mm": 8.0
+  },
+  "input_identity": {
+    "classification": {
+      "category": "headed_fastener",
+      "variant": {
+        "drive": "external_hex",
+        "head": "hex"
+      }
+    },
+    "dimensions": {
+      "bearing_face_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 6900
+      },
+      "bearing_face_height": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 400
+      },
+      "end_chamfer_angle_deg": {
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": 45000,
+        "value_um": null
+      },
+      "end_chamfer_length": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 600
+      },
+      "head_chamfer_angle_deg": {
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": 30000,
+        "value_um": null
+      },
+      "head_height": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 3500
+      },
+      "shank_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 5000
+      },
+      "transition_envelope_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 6900
+      },
+      "transition_radius": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 200
+      },
+      "width_across_flats": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 8000
+      }
+    },
+    "length": {
+      "nominal_mm": "25.0",
+      "nominal_um": 25000,
+      "overall_mm": "28.5",
+      "overall_source": "derived_bearing_face_plus_head_height",
+      "overall_um": 28500,
+      "reference": "from_bearing_face"
+    },
+    "production_supported": false,
+    "provenance": {
+      "reuse_notes": "Synthetic test fixture. Never publish as product data.",
+      "reuse_status": "internal_only",
+      "source_id": "synthetic-fixture",
+      "verification_date": null,
+      "verification_status": "synthetic",
+      "verifier": null
+    },
+    "requested_representation": "visual",
+    "thread": {
+      "coverage": "partial",
+      "direction": "right",
+      "nominal_major_diameter_mm": "5.0",
+      "nominal_major_diameter_um": 5000,
+      "pitch_mm": "0.8",
+      "pitch_um": 800,
+      "series": "metric",
+      "threaded_length_mm": "12.0",
+      "threaded_length_um": 12000,
+      "tolerance_class": "6g"
+    }
+  },
+  "kernel_compatibility": "cadquery-2.8.0/ocp-7.9.3.1.1",
+  "manifest_version": "1",
+  "measurements": {
+    "bbox_mm": [
+      -4.000000000000002,
+      4.000000000000001,
+      -4.618802153517007,
+      4.618802153517007,
+      -25.0,
+      3.5
+    ],
+    "brepcheck": true,
+    "edges": 152,
+    "faces": 76,
+    "free_edge_count": 0,
+    "ok": true,
+    "problems": [],
+    "shell_count": 1,
+    "solid_count": 1,
+    "volume_mm3": 634.8034048129598
+  },
+  "namespace": "development",
+  "production_supported": false,
+  "provenance": {
+    "reuse_notes": "Synthetic test fixture. Never publish as product data.",
+    "reuse_status": "internal_only",
+    "source_id": "synthetic-fixture",
+    "verification_date": null,
+    "verification_status": "synthetic",
+    "verifier": null
+  },
+  "requested_representation": "visual",
+  "resolved_identity": {
+    "dataset_id": "synth-hex-9060",
+    "dataset_revision": "2026-11-27.1",
+    "resolved_dimensions": {
+      "bearing_face_diameter": {
+        "key": "bearing_face_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "6.9",
+        "value_um": 6900
+      },
+      "bearing_face_height": {
+        "key": "bearing_face_height",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.4",
+        "value_um": 400
+      },
+      "end_chamfer_angle_deg": {
+        "key": "end_chamfer_angle_deg",
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_deg": "45.0",
+        "value_mdeg": 45000
+      },
+      "end_chamfer_length": {
+        "key": "end_chamfer_length",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.6",
+        "value_um": 600
+      },
+      "head_chamfer_angle_deg": {
+        "key": "head_chamfer_angle_deg",
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_deg": "30.0",
+        "value_mdeg": 30000
+      },
+      "head_height": {
+        "key": "head_height",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "3.5",
+        "value_um": 3500
+      },
+      "shank_diameter": {
+        "key": "shank_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "5.0",
+        "value_um": 5000
+      },
+      "transition_envelope_diameter": {
+        "key": "transition_envelope_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "6.9",
+        "value_um": 6900
+      },
+      "transition_radius": {
+        "key": "transition_radius",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.2",
+        "value_um": 200
+      },
+      "width_across_flats": {
+        "key": "width_across_flats",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "8.0",
+        "value_um": 8000
+      }
+    },
+    "selection": {
+      "category": "headed_fastener",
+      "diameter_um": 5000,
+      "drive": "external_hex",
+      "head": "hex",
+      "length_um": 25000,
+      "pitch_um": 800,
+      "standard_preference": {
+        "dataset_id": "synth-hex-9060",
+        "edition": "2026",
+        "number": "9060",
+        "system": "SYNTH"
+      },
+      "thread_coverage": "partial",
+      "threaded_length_um": 12000
+    },
+    "standard": "SYNTH 9060:2026"
+  },
+  "standard": {
+    "designation": "SYNTH 9060:2026",
+    "edition": "2026",
+    "form": null,
+    "number": "9060",
+    "part": null,
+    "system": "SYNTH"
+  },
+  "validation": {
+    "common": {
+      "bbox_mm": [
+        -4.000000000000002,
+        4.000000000000001,
+        -4.618802153517007,
+        4.618802153517007,
+        -25.0,
+        3.5
+      ],
+      "brepcheck": true,
+      "edges": 152,
+      "faces": 76,
+      "free_edge_count": 0,
+      "ok": true,
+      "problems": [],
+      "shell_count": 1,
+      "solid_count": 1,
+      "volume_mm3": 634.8034048129598
+    },
+    "family": {
+      "checks": {
+        "positive_volume": true,
+        "single_valid_solid": true
+      },
+      "measured": {
+        "bbox_mm": {
+          "xmax": 4.000000000000001,
+          "xmin": -4.000000000000002,
+          "ymax": 4.618802153517007,
+          "ymin": -4.618802153517007,
+          "zmax": 3.5,
+          "zmin": -25.0
+        },
+        "size_mm": [
+          8.000000000000004,
+          9.237604307034013,
+          28.5
+        ],
+        "solid_count": 1,
+        "valid": true,
+        "volume_mm3": 634.8034048129598
+      },
+      "metadata": {
+        "actual_thread_representation": "visual",
+        "basic_pitch_diameter_mm": 4.480384757729337,
+        "bearing_face_diameter_mm": 6.9,
+        "bearing_face_height_mm": 0.4,
+        "coordinate_system": {
+          "axis": "Z",
+          "bearing_plane": "Z=0",
+          "body_direction": "-Z",
+          "head_direction": "+Z",
+          "origin": "centre_of_bearing_face",
+          "units": "mm"
+        },
+        "dataset_id": "synth-hex-9060",
+        "end_chamfer_angle_deg": 45.0,
+        "end_chamfer_length_mm": 0.6,
+        "external_basic_minor_diameter_mm": 4.133974596215562,
+        "external_design_minor_diameter_mm": 4.018504542377636,
+        "flange_cone_apex_z_mm": null,
+        "flange_cone_corner_intersection_z_mm": null,
+        "flange_cone_flat_intersection_z_mm": null,
+        "flange_diameter_mm": null,
+        "flange_thickness_mm": null,
+        "flange_transition": null,
+        "flange_upper_angle_deg": null,
+        "flange_upper_surface": null,
+        "fully_formed_thread_length_mm": null,
+        "functional_thread": false,
+        "fundamental_height_mm": 0.6928203230275509,
+        "generator": "hex_head_fastener",
+        "head_chamfer_angle_deg": 30.0,
+        "head_chamfer_angle_from_axis_deg": 60.0,
+        "head_chamfer_depth_mm": 0.3572655899081639,
+        "head_geometry": "hex",
+        "head_height_mm": 3.5,
+        "head_top_face_diameter_mm": 8.0,
+        "hex_height_mm": null,
+        "hex_orientation_deg": 30.0,
+        "ideal_corner_diameter_basis": "regular_hexagon_from_width_across_flats",
+        "ideal_corner_diameter_mm": 9.237604307034013,
+        "incomplete_thread_length_mm": null,
+        "internal_minor_diameter_mm": 4.133974596215562,
+        "length_mm": 25.0,
+        "nominal_major_diameter_mm": 5.0,
+        "non_helical": true,
+        "notes": [
+          "threaded_length_mm and threaded_region_length_mm are the nominal threaded region, not the length of usable fully formed thread.",
+          "Simplified thread representation is a cylindrical envelope at the nominal major diameter; it is not a fully formed thread.",
+          "Fully formed thread length and incomplete-thread/runout lengths are not calculated because the resolved input does not provide sufficient data.",
+          "Identical simplified solids can represent different thread coverage: the threaded and unthreaded lengths are recorded in metadata."
+        ],
+        "pitch_mm": 0.8,
+        "production_supported": false,
+        "requested_thread_representation": "visual",
+        "serrations": null,
+        "standard_corner_limit_status": "deferred_schema_not_supported",
+        "standard_designation": "SYNTH 9060:2026",
+        "standard_edition": "2026",
+        "standard_minimum_corner_limit_mm": null,
+        "thread_coverage": "partial",
+        "thread_envelope": "nominal_major_diameter_with_annular_visual_grooves",
+        "thread_representation": "visual",
+        "thread_runout_mm": null,
+        "threaded_length_mm": 12.0,
+        "threaded_region_length_mm": 12.0,
+        "tip_diameter_mm": 3.8000000000000003,
+        "transition_envelope_diameter_mm": 6.9,
+        "transition_outer_diameter_mm": 5.4,
+        "transition_radius_mm": 0.2,
+        "units": "mm",
+        "unthreaded_diameter_mm": 5.0,
+        "unthreaded_length_mm": 13.0,
+        "visual_crest_diameter_mm": 5.0,
+        "visual_crest_width_mm": 0.1,
+        "visual_first_groove_center_mm": -23.949999999999996,
+        "visual_flank_axial_mm": 0.25,
+        "visual_groove_count": 14,
+        "visual_groove_depth_mm": 0.4330127018922193,
+        "visual_groove_pitch_mm": 0.8,
+        "visual_included_flank_angle_deg": 60.0,
+        "visual_last_groove_center_mm": -13.549999999999995,
+        "visual_max_grooves": 400,
+        "visual_profile_policy": "basic_external_flat_root_60deg",
+        "visual_region_end_mm": -13.0,
+        "visual_region_length_mm": 11.399999999999999,
+        "visual_region_start_mm": -24.4,
+        "visual_root_diameter_mm": 4.133974596215562,
+        "visual_root_width_mm": 0.2,
+        "visual_runout_policy": "not_applied_non_functional_visual_profile",
+        "visual_tail_adjusted": false,
+        "visual_tail_length_mm": 0.1999999999999975,
+        "visual_tail_policy": "merge_one_period_when_tail_below_2_percent_pitch",
+        "width_across_flats_mm": 8.0
+      },
+      "ok": true,
+      "problems": [],
+      "tolerances": {
+        "bounding_mm": 1e-06,
+        "slice_mm": 0.005,
+        "step_volume_relative": 1e-06
+      }
+    }
+  }
+}

@@ -4,6 +4,21 @@ A geometry-first parametric metric fastener configurator for mrbrico.pro, inspir
 
 Select a component by its shape, drive and dimensions, discover matching DIN/ISO standards, preview the model and download an independent STEP file. No standard-number memorization or catalogue browsing required.
 
+## Current prototype baseline
+
+**M1.7.2 — cone-point set-screw geometry correction: implemented.** Synthetic cone tips were corrected from ~0.67d to a finite **0.10d** tip with 90° included angle, preserving overall nominal length and drive/thread contracts. Dataset revisions changed; all 42 affected combinations generated and round-tripped, flat/dog/cup geometry verified unchanged. See external M1.7.2 evidence.
+
+**M1.7.1 — exhaustive mechanical generation verification: implemented.** All 600 reachable configuration/representation combinations generated actual STEP artifacts in an isolated external cache, re-imported successfully, and passed geometry/bbox/volume/checksum checks. See the external M1.7.1 evidence.
+
+**M1.7 — integrated prototype acceptance and stabilization: implemented.** The current
+baseline combines six families, 23 variants, 14 eligible development datasets, 307
+reachable mechanical configurations, authoritative resolution, isolated CAD generation,
+persistent STEP and preview caches, the interactive Three.js viewer, expanded mode,
+corrected viewer lifecycle and verified STEP download. Integration was rechecked in a
+fresh external clone, actual browser workflow, all-family downloads and STEP round-trip.
+Historical milestone paragraphs below describe the state at their milestone; the
+current state is M1.7. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for the known limitation register.
+
 ## Project status
 
 **M1.1 — application foundation: implemented.** The application starts independently, serves one static status page, exposes health and version endpoints, and performs CAD work in an isolated worker subprocess with STEP export verification.
@@ -50,7 +65,7 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.4.11.1.1 - continuous rounded button-head profile: implemented (synthetic internal geometry).** Replaced the 48-station polyline crown with one exact revolved elliptical `REVOLUTION` surface, reduced the rim/plateau proportions, and preserved the socket and accepted dimensions. The synthetic fixture revision is now `2026-12-05.6`; public integration remains deferred.
 
-**M1.6.3.2 - live frontend catalogue and dependent selections: implemented.** The active configurator loads the authoritative API v1 catalogue and compatible options, maps all six static families to actual variants, and uses a progressive options sequence with request epochs/AbortController. Loading, empty, catalogue-error and options-error states are explicit; no mock dimensions are substituted. M1.6.3.2.1 acceptance verification confirmed M8 exact 22/24 mm selections restrict standards to 9001/9002 respectively, M4 flange partial-only lengths normalize correctly, all 23 variants work in-browser, stale async responses are ignored, options failures clear stale options and retry, and mock modules never load. Resolved dimensions, tool sizes and standard disambiguation followed in M1.6.3.3; actual generation is now implemented in M1.6.3.4; STEP download remains disabled.
+**M1.6.3.2 - live frontend catalogue and dependent selections: implemented.** The active configurator loads the authoritative API v1 catalogue and compatible options, maps all six static families to actual variants, and uses a progressive options sequence with request epochs/AbortController. Loading, empty, catalogue-error and options-error states are explicit; no mock dimensions are substituted. M1.6.3.2.1 acceptance verification confirmed M8 exact 22/24 mm selections restrict standards to 9001/9002 respectively, M4 flange partial-only lengths normalize correctly, all 23 variants work in-browser, stale async responses are ignored, options failures clear stale options and retry, and mock modules never load. Resolved dimensions, tool sizes and standard disambiguation followed in M1.6.3.3; actual generation is now implemented in M1.6.3.4; STEP download was subsequently enabled in M1.6.5.
 
 **M1.6.3.2.2 - discrete dimensional sliders and revised selection sequence: implemented.** Dimensional parameters use discrete catalogue-index sliders with adjacent editable fields instead of dropdowns. The accepted headed sequence is diameter → nominal length → thread length → pitch, with progressive options discovered using upstream constraints only. M8 × 40 exact 22/24 mm remain reachable, M4 partial-only flange lengths preserve Full/numeric distinctions, fine pitches remain reachable, and all 354 catalogue configurations pass revised progressive reachability. Slider drafts do not issue requests; only a completed change/valid typed commit does. The options API now advertises only diameters/pitches with a viable length/thread option, so the revised discovery sequence never receives an incompatible pitch.
 
@@ -76,7 +91,7 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 **M1.6.4.2.3 - interactive CAD-style camera controls: implemented.** The ready preview supports middle-drag orbit, Ctrl+middle-drag pan, cursor-centered wheel zoom, toolbar Rotate/Zoom/Pan left-drag modes, Fit (F) and Reset. The orthographic camera preserves source millimetres and Z-up geometry, uses a stable fitted orbit target, updates a live orientation triad and disposes pointer/render resources. Rotate/Zoom/Pan modes, Fit and Reset are enabled only for the current ready preview; STEP download remains disabled. Camera interaction makes zero mechanical API, preview or CAD worker requests.
 
-**M1.6.4.3 - visual quality, workspace ergonomics and integrated viewer acceptance: implemented.** The central viewport is now the dominant workspace element: short-desktop layouts reclaim header/footer/action space, generated previews receive at least 300 px (1366) / 250 px (1280) of canvas height, Generate and disabled Download share a compact action row, and an application-level expanded inspection mode reuses the existing renderer/model (Escape restores). Obsolete future-milestone copy and duplicated status text were removed. All 23 variants, M16 alternatives, simplified/visual pairs, navigation, expanded mode, geometry-buffer hashes and responsive layouts were verified with real browser/WebGL captures. STEP download remains disabled.
+**M1.6.4.3 - visual quality, workspace ergonomics and integrated viewer acceptance: implemented.** The central viewport is now the dominant workspace element: short-desktop layouts reclaim header/footer/action space, generated previews receive at least 300 px (1366) / 250 px (1280) of canvas height, Generate and disabled Download share a compact action row, and an application-level expanded inspection mode reuses the existing renderer/model (Escape restores). Obsolete future-milestone copy and duplicated status text were removed. All 23 variants, M16 alternatives, simplified/visual pairs, navigation, expanded mode, geometry-buffer hashes and responsive layouts were verified with real browser/WebGL captures. STEP download was subsequently enabled in M1.6.5.
 
 **M1.6.4.3.1 - expanded viewport lifecycle regression correction: implemented.** A disposed `PreviewViewer` previously retained `available=true`, so a later preview could reuse it and call `scene.add` on a null scene, producing the reported persistent `PREVIEW ERROR`. Disposal now invalidates usability, unregisters the viewer, and the app cleans up/recreates a valid viewer on the next preview. Retry can recover viewer initialization failures without regenerating the STEP artifact. Real-browser lifecycle verification covers 20 expand/restore cycles, Escape, selection invalidation, resize, retry, WebGL context loss, all 23 variants and M16 alternatives.
 

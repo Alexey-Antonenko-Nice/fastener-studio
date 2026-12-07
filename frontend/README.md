@@ -1,4 +1,4 @@
-# Fastener Studio frontend (M1.6.5)
+# Fastener Studio frontend (M1.7)
 
 The frontend is a native ES-module application served directly by Flask. It
 uses a pinned, locally vendored Three.js build for the CAD preview renderer; it
@@ -174,7 +174,7 @@ model. The camera supports middle-drag orbit, Ctrl+middle-drag pan, cursor-cente
 zoom, toolbar Rotate/Zoom/Pan left-drag modes, Fit (F) and Reset. Source millimetres,
 Z-up orientation and the mechanical mesh are preserved; the orbit target is derived
 from model bounds. The live orientation triad follows the actual camera. STEP
-download remains disabled until M1.6.5; edge rendering is deferred.
+download is enabled for a valid artifact; edge rendering is deferred.
 
 ## Verified STEP downloading (M1.6.5)
 

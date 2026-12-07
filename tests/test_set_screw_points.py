@@ -79,10 +79,10 @@ def test_flat_and_cone_are_distinct(catalogue, drive, standard, representation):
     f = terminal_measurements(flat)
     c = terminal_measurements(cone)
     assert f["face_diameter"] == pytest.approx(4.8, abs=1e-6)
-    assert c["face_diameter"] == pytest.approx(3.2, abs=1e-6)
+    assert c["face_diameter"] == pytest.approx(0.6, abs=1e-6)
     assert f["face_area"] > c["face_area"] * 2.0
     assert flat.metadata["point_axial_extent_mm"] == pytest.approx(0.6, abs=1e-9)
-    assert cone.metadata["point_axial_extent_mm"] == pytest.approx(1.4, abs=1e-9)
+    assert cone.metadata["point_axial_extent_mm"] == pytest.approx(2.7, abs=1e-9)
     assert flat.metadata["point_axial_extent_mm"] < cone.metadata["point_axial_extent_mm"]
     for geometry, point, face, volume in (
         (flat, PointGeometry.FLAT, f, f["volume"]),

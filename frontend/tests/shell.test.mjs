@@ -170,15 +170,15 @@ test("point and drive illustrations declare the correct source semantics", async
   for (const point of ["flat", "cone", "dog", "cup"]) {
     const entry = manifest.assets[`point-${point}.svg`];
     assert.equal(entry.source_variant.point, point);
-    assert.equal(entry.dataset_revision, "2026-12-04.2");
+    assert.equal(entry.dataset_revision, "2026-12-07.1");
     assert.equal(entry.scale_group, "set-screw-points");
   }
   for (const drive of ["slotted", "phillips", "pozidriv", "internal_hex", "hexalobular"]) {
     assert.equal(manifest.assets[`drive-countersunk-${drive}.svg`].source_variant.drive, drive);
     assert.equal(manifest.assets[`drive-countersunk-${drive}.svg`].scale_group, "countersunk-drives");
   }
-  assert.equal(manifest.assets["drive-set-internal_hex.svg"].dataset_revision, "2026-12-04.2");
-  assert.equal(manifest.assets["drive-set-slotted.svg"].dataset_revision, "2026-12-04.3");
+  assert.equal(manifest.assets["drive-set-internal_hex.svg"].dataset_revision, "2026-12-07.1");
+  assert.equal(manifest.assets["drive-set-slotted.svg"].dataset_revision, "2026-12-07.2");
   for (const name of ["head-socket-cylindrical.svg", "head-socket-button.svg", "head-socket-flanged-button.svg"]) {
     assert.equal(manifest.assets[name].scale_group, "hex-socket-head-forms");
     assert.equal(manifest.assets[name].rendering_style, "HLR visible-edge SVG");

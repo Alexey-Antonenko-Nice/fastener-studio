@@ -2,10 +2,7 @@
 
 ## Scope
 
-The backend can derive a browser preview mesh from the same validated STEP
-artifact as the signed download. M1.6.4.2.1 adds a persistent, integrity-checked
-preview sidecar cache. The frontend viewport remains schematic; no browser mesh
-parser, interactive viewer or STEP download activation is implemented.
+M1.6.4.2.1 adds a persistent, integrity-checked preview sidecar cache. M1.6.4.2.2–M1.6.5 implement the browser mesh parser, interactive viewer, camera, expanded mode and verified STEP download. This document's historical sections are retained below.
 
 ## Format and coordinates
 
@@ -229,8 +226,7 @@ Preview lifecycle states are `placeholder`, `pending/loading`, `ready` and
 failure/retry preserves the generated STEP artifact; retry does not regenerate
 CAD. Preview requests are correlated by generation signature, artifact identity,
 request epoch and preview run; stale successes/errors never replace a newer
-model. Rotate/Zoom/Pan/Reset remain disabled; Fit is implemented for a ready
-preview. STEP download remains disabled.
+model. Rotate/Zoom/Pan/Reset and verified STEP download are implemented.
 
 Reliable mechanical edge overlay is deferred: the indexed mesh has no B-rep
 edge identity, and mesh creases would confuse tessellation triangle edges with
@@ -277,8 +273,7 @@ frame during a real middle-drag; no network requests occurred.
 ## Integrated workspace ergonomics (M1.6.4.3)
 
 The model is the dominant central element. Short-desktop CSS compacts the header,
-hides the footer, tightens workspace/panel gaps and places Generate plus disabled
-Download in one two-column action row. Summary and control font sizes are unchanged.
+hides the footer, tightens workspace/panel gaps and places Generate plus Download in one two-column action row. Summary and control font sizes are unchanged.
 Measured canvas sizes after the correction: **1920 892×537**, **1366 639×360**,
 **1280 596×312**, mobile **329×248** (no regression).
 
@@ -290,8 +285,7 @@ network request and restores focus on close. Selection invalidation closes expan
 mode and clears the obsolete model.
 
 User-facing future-milestone/duplicate copy was removed. One concise state message
-is retained per generation/preview state; STEP download is explicitly "not yet
-available" and remains disabled.
+is retained per generation/preview state; STEP download is active for a valid artifact.
 
 ## Viewer lifecycle correction (M1.6.4.3.1)
 
@@ -303,12 +297,11 @@ the next preview; a failed initialization no longer permanently blocks Retry. Th
 generated STEP artifact is retained and retry/recovery does not regenerate CAD.
 Expanded mode remains CSS-only and does not dispose the active viewer.
 
-## M1.6.5 prerequisites
+## Post-M1.6.5 current state
 
-- Preserve camera conventions, source coordinates, preview lifecycle/security,
-  expanded-mode resource reuse and disabled STEP download until STEP delivery is
-  implemented.
-- Implement STEP download only with signed artifact lifecycle, source verification,
-  scoped access and explicit user action.
+- Camera conventions, source coordinates, preview lifecycle/security and expanded-mode
+  resource reuse are preserved.
+- STEP download is implemented through the signed artifact lifecycle, source
+  verification, scoped access and explicit user action.
 - Consider reliable B-rep edge data only if a future backend contract supplies it.
 - Consider directory-fsync durability and targeted orphan cleanup only with tests.

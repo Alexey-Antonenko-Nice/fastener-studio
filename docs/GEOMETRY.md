@@ -390,14 +390,16 @@ The synthetic `SYNTH 9080` / `SYNTH 9081` flat-point variants use a broad
 distal contact face (0.8 × nominal diameter) with a 45° peripheral chamfer
 (0.1 × nominal diameter axial extent). This is an explicitly synthetic
 illustration of the intended flat family, not a DIN/ISO dimensional claim.
-The generator already implemented the intended flat construction; only the
-synthetic fixture dimensions needed correction. Cone dimensions remain
-unchanged: M6 uses a 3.2 mm truncated tip, 90° included angle and 1.4 mm axial
-extent. Dataset revisions were bumped to `2026-12-04.2` (9080) and
-`2026-12-04.3` (9081), so canonical cache identities change and old cached
-flat artifacts are not eligible for the corrected configuration. No generator
-compatibility revision change was needed because construction semantics did not
-change.
+Flat construction is unchanged.
+
+M1.7.2 corrects only the synthetic cone-point tip. The generator already used
+the correct truncated-cone formula `h=(Db-dt)/(2·tan(α/2))`; the fixture tip was
+too large (~0.67d), producing a chamfer-like point. Cone points now use a finite
+tip at **0.10d**, base `Db=d`, and a **90° included angle**, giving
+`h=0.45d`. M6×12 therefore changes from a 3.2 mm tip / 1.4 mm height to a
+0.6 mm tip / 2.70 mm height. Overall nominal length still includes the point.
+Dataset revisions are `2026-12-07.1` (9080) and `2026-12-07.2` (9081), changing
+cache identities. No ISO/DIN conformity is claimed.
 
 
 `geometry/set_screw.py` builds headless set screws with flat, cone, dog or cup

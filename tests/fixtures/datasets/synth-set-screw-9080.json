@@ -1,7 +1,7 @@
 {
   "schema_version": "1.7",
   "dataset_id": "synth-set-screw-9080",
-  "dataset_revision": "2026-12-04.2",
+  "dataset_revision": "2026-12-07.1",
   "standard": {
     "system": "SYNTH",
     "number": "9080",
@@ -72,7 +72,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "2.0"
+              "nominal": "0.3"
             },
             "point_angle_deg": {
               "nominal": "90"
@@ -186,7 +186,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "2.4"
+              "nominal": "0.4"
             },
             "point_angle_deg": {
               "nominal": "90"
@@ -300,7 +300,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "2.8"
+              "nominal": "0.5"
             },
             "point_angle_deg": {
               "nominal": "90"
@@ -414,7 +414,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "3.2"
+              "nominal": "0.6"
             },
             "point_angle_deg": {
               "nominal": "90"
@@ -528,7 +528,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "4.0"
+              "nominal": "0.8"
             },
             "point_angle_deg": {
               "nominal": "90"
@@ -642,7 +642,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "4.8"
+              "nominal": "1.0"
             },
             "point_angle_deg": {
               "nominal": "90"
@@ -756,7 +756,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "5.6"
+              "nominal": "1.2"
             },
             "point_angle_deg": {
               "nominal": "90"
@@ -870,7 +870,7 @@
           },
           "dimensions": {
             "point_diameter": {
-              "nominal": "4.8"
+              "nominal": "1.0"
             },
             "point_angle_deg": {
               "nominal": "90"
@@ -953,7 +953,8 @@
     "notes": [
       "All dimensions are invented.",
       "Internal-hex drive only.",
-      "Not for production."
+      "Not for production.",
+      "Cone-point tip truncation corrected to 0.10 x nominal diameter; cone included angle remains 90 degrees."
     ]
   },
   "thread": {

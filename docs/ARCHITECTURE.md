@@ -268,7 +268,7 @@ progressive request sequence. Invalid drafts remain local and issue no request.
 
 Summary fields are authoritative resolved values; standard resolution and tool
 dimensions come from `/api/v1/resolve` as described below. Actual generation is
-available from M1.6.3.4; Download STEP remains disabled for M1.6.5.
+available; M1.6.5 implements verified Download STEP while preserving signed artifacts.
 
 ## Authoritative resolution and disambiguation (M1.6.3.3)
 
@@ -373,8 +373,7 @@ change resets artifact eligibility; late success/error responses are rejected.
 Duplicate clicks are suppressed synchronously. Browser abort is client-side only;
 no server worker cancellation is claimed. Structured worker/cache/network errors
 are mapped to concise messages; invalid artifacts are cleared and Retry requires
-deliberate user action. Download STEP remains disabled; artifact downloads are
-used only by external verification. The viewport remains a schematic placeholder.
+deliberate user action. M1.6.5 enables verified Download STEP; the viewport remains schematic only before a validated preview.
 
 Generation uses the existing cache: cold responses are reported as generated,
 warm responses as cached with the same artifact checksum. Production mode with an
@@ -461,7 +460,7 @@ requirements. Useful principles and external artifacts are preserved in
 [docs/research/HELICAL_THREAD_FEASIBILITY.md](research/HELICAL_THREAD_FEASIBILITY.md). The initial
 public release supports only `simplified` and `visual`.
 
-**Planned:** additional head families and recesses, nut/washer/set-screw builders, and production
+**Deferred/next research:** additional head families and recesses, nut/washer/set-screw builders, and production
 datasets only after verified permissioned data is available.
 
 ## Interface and operations
@@ -479,11 +478,8 @@ datasets only after verified permissioned data is available.
 Errors use one envelope, `{"error": {"code", "message", "fields"?, "details"?}}`; internal
 exception text and filesystem paths are never returned.
 
-**Planned:** enumerate valid options, resolve configuration, generate preview, export STEP.
-Validate inputs server-side. Use bounded generation limits, safe filenames, deterministic cache
-keys including data/generator version and thread mode, and resource limits for public requests.
-No arbitrary CAD code from clients. Mesh preview format is still to be selected; the Fastener
-Studio frontend does not need to copy Fin Studio's Plotly viewer or its static-page structure.
+**Implemented:** catalogue options, resolution, generation, preview, signed STEP download and
+bounded resource controls. Public deployment hardening remains deferred.
 
 ## Worker protocol
 
@@ -633,8 +629,7 @@ explicit generation, enforces content type/length/size, parses before creating
 GPU resources, and correlates every response with generation signature,
 artifact identity, request epoch and preview run. Failure/retry preserves the STEP
 artifact; stale responses are rejected even if abort is ignored. Rotate/Zoom/Pan/
-Reset remain disabled; Fit reuses the deterministic camera. STEP download remains
-disabled.
+Reset remain enabled; Fit reuses the deterministic camera. STEP download is enabled for a valid artifact.
 
 ### Camera interaction (M1.6.4.2.3)
 
@@ -656,7 +651,7 @@ Camera interaction makes no mechanical API, preview, worker or cache request.
 
 The central viewport uses compact short-desktop chrome: the brand block collapses,
 the footer is hidden, workspace/panel gaps shrink, the summary is compact and the
-Generate/disabled-Download actions share one two-column row. This is CSS-only; no
+Generate/Download actions share one two-column row. This is CSS-only; no
 control or summary font is reduced. Measured canvas results: 1920 892×537, 1366
 639×360, 1280 596×312, mobile 329×248.
 
@@ -693,9 +688,9 @@ family/form, dimensions, coverage/threaded length, representation and standard i
 
 ## Testing
 
-Planned: every supported dimensional combination at resolver level; representative boundary
-sizes and lengths at geometry level; invalid combinations; equivalent vs differing DIN/ISO
-dimensions; coordinate origin; pitch and thread length; export/import and preview consistency.
+Verified: exhaustive reachable configuration resolution, representative boundary sizes and
+lengths at geometry level, invalid combinations, coordinate origin, pitch/thread length,
+export/import and preview consistency (see M1.7 external evidence).
 Run tests in CI before release.
 
 **Implemented (M1.1 / M1.1.1 / M1.4.2):**

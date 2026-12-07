@@ -59,7 +59,7 @@
     "set-screw.png": {
       "kind": "family",
       "source_dataset": "synth-set-screw-9080",
-      "dataset_revision": "2026-12-04.2",
+      "dataset_revision": "2026-12-07.1",
       "source_variant": {
         "drive": "internal_hex",
         "point": "cup"
@@ -222,7 +222,7 @@
     "drive-set-internal_hex.svg": {
       "kind": "drive",
       "source_dataset": "synth-set-screw-9080",
-      "dataset_revision": "2026-12-04.2",
+      "dataset_revision": "2026-12-07.1",
       "source_variant": {
         "point": "cup",
         "drive": "internal_hex"
@@ -244,7 +244,7 @@
     "drive-set-slotted.svg": {
       "kind": "drive",
       "source_dataset": "synth-set-screw-9081",
-      "dataset_revision": "2026-12-04.3",
+      "dataset_revision": "2026-12-07.2",
       "source_variant": {
         "point": "cup",
         "drive": "slotted"
@@ -266,7 +266,7 @@
     "point-flat.svg": {
       "kind": "point",
       "source_dataset": "synth-set-screw-9080",
-      "dataset_revision": "2026-12-04.2",
+      "dataset_revision": "2026-12-07.1",
       "source_variant": {
         "point": "flat",
         "drive": "internal_hex"
@@ -288,7 +288,7 @@
     "point-cone.svg": {
       "kind": "point",
       "source_dataset": "synth-set-screw-9080",
-      "dataset_revision": "2026-12-04.2",
+      "dataset_revision": "2026-12-07.1",
       "source_variant": {
         "point": "cone",
         "drive": "internal_hex"
@@ -310,7 +310,7 @@
     "point-dog.svg": {
       "kind": "point",
       "source_dataset": "synth-set-screw-9080",
-      "dataset_revision": "2026-12-04.2",
+      "dataset_revision": "2026-12-07.1",
       "source_variant": {
         "point": "dog",
         "drive": "internal_hex"
@@ -332,7 +332,7 @@
     "point-cup.svg": {
       "kind": "point",
       "source_dataset": "synth-set-screw-9080",
-      "dataset_revision": "2026-12-04.2",
+      "dataset_revision": "2026-12-07.1",
       "source_variant": {
         "point": "cup",
         "drive": "internal_hex"

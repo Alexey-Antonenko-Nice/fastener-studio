@@ -19,7 +19,7 @@ Independent B-rep sections (601 samples/edge, radial planes) measured refined D 
 - crest diameter 6.000000 mm, root diameter 4.773131 mm;
 - crest width 0.125000 mm, root width 0.168684 mm, pitch-diameter thickness
   0.498781 mm;
-- flank slope 1.737698, included angle 59.96°;
+- flank slope 1.737698, included angle 59.84°;
 - orthogonal-quarter-turn lead 1.0000 mm.
 
 The earlier 59.17° measurement was caused by the 0.010 mm root overlap truncating the

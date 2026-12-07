@@ -53,6 +53,9 @@ The current prototype is completed in this order:
 6. M2.1.2 — helical B-rep accuracy and multi-pitch refinement — complete; findings in
    `docs/research/HELICAL_THREAD_REFINEMENT_PHASE2.md`. Detailed remains unavailable and
    is not part of the accepted prototype.
+7. M2.1.3 — shared-boundary helical construction research — complete; Method F was not
+   validated and refined D/E5 remain the bounded strategies. Findings in
+   `docs/research/HELICAL_THREAD_SHARED_BOUNDARIES_PHASE2.md`.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

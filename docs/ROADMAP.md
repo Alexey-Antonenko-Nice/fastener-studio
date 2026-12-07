@@ -47,6 +47,12 @@ The current prototype is completed in this order:
 2. M1.7 — integrated prototype acceptance — complete.
 3. M1.7.1 — exhaustive 600-combination generation verification — complete.
 4. M1.7.2 — cone-point geometry correction — complete.
+5. M2.1.1 — helical B-rep construction feasibility research — complete; findings in
+   `docs/research/HELICAL_THREAD_FEASIBILITY_PHASE2.md`. Detailed remains unavailable and
+   is not part of the accepted prototype.
+6. M2.1.2 — helical B-rep accuracy and multi-pitch refinement — complete; findings in
+   `docs/research/HELICAL_THREAD_REFINEMENT_PHASE2.md`. Detailed remains unavailable and
+   is not part of the accepted prototype.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

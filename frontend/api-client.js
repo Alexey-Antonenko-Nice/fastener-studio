@@ -5,6 +5,9 @@
  * the browser. Fetch errors are mapped to one structured client error type.
  */
 
+export const PREVIEW_MAX_BYTES = 32 * 1024 * 1024;
+export const PREVIEW_CONTENT_TYPE = "application/vnd.fastener.preview-mesh";
+
 export class ApiClientError extends Error {
   constructor(message, { status = 0, code = "api_error", details = null, requestId = null } = {}) {
     super(message);
@@ -181,7 +184,10 @@ function validateGeneration(body) {
       typeof artifact.metadata_url !== "string" ||
       !artifact.metadata_url.startsWith("/api/v1/artifacts/") ||
       typeof artifact.download_url !== "string" ||
-      !artifact.download_url.startsWith("/api/v1/artifacts/")) {
+      !artifact.download_url.startsWith("/api/v1/artifacts/") ||
+      typeof artifact.preview_url !== "string" ||
+      !artifact.preview_url.startsWith("/api/v1/artifacts/") ||
+      !artifact.preview_url.endsWith("/preview")) {
     throw new ApiClientError("The generation artifact metadata is invalid.", {
       code: "invalid_response",
     });
@@ -218,4 +224,106 @@ export async function fetchArtifactMetadata(artifactId, { signal } = {}) {
   }
   const body = await requestJson(`/api/v1/artifacts/${encodeURIComponent(artifactId)}`, { signal });
   return validateGeneration(body);
+}
+
+
+function previewUrlValid(value) {
+  return typeof value === "string" &&
+    value.startsWith("/api/v1/artifacts/") &&
+    value.endsWith("/preview") &&
+    !value.includes("://") &&
+    !value.includes("..");
+}
+
+async function previewError(response) {
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+  const detail = body?.error ?? {};
+  return new ApiClientError(
+    typeof detail.message === "string" ? detail.message : "The preview could not be retrieved.",
+    {
+      status: response.status,
+      code: typeof detail.code === "string" ? detail.code : "preview_retrieval_failed",
+      details: detail.details ?? null,
+      requestId: response.headers?.get?.("x-request-id") ?? null,
+    },
+  );
+}
+
+export async function fetchPreview(url, { signal, maxBytes = PREVIEW_MAX_BYTES } = {}) {
+  if (!previewUrlValid(url)) {
+    throw new ApiClientError("The preview URL is not an authorized artifact URL.", {
+      code: "preview_invalid_url",
+    });
+  }
+  if (!Number.isInteger(maxBytes) || maxBytes <= 0) {
+    throw new ApiClientError("The preview size limit is invalid.", { code: "preview_invalid_limit" });
+  }
+  let response;
+  try {
+    response = await fetch(url, {
+      credentials: "same-origin",
+      headers: { Accept: PREVIEW_CONTENT_TYPE },
+      signal,
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+    throw new ApiClientError("The preview service could not be reached.", {
+      code: "preview_network_error",
+    });
+  }
+  if (!response.ok) throw await previewError(response);
+  const contentType = response.headers?.get?.("content-type") ?? "";
+  if (!contentType.toLowerCase().startsWith(PREVIEW_CONTENT_TYPE)) {
+    throw new ApiClientError("The server returned an unsupported preview type.", {
+      status: response.status,
+      code: "preview_unsupported_type",
+    });
+  }
+  const declaredLength = response.headers?.get?.("content-length");
+  if (declaredLength != null) {
+    if (!/^[0-9]+$/.test(declaredLength)) {
+      throw new ApiClientError("The preview length header is invalid.", {
+        code: "preview_invalid_length",
+      });
+    }
+    const value = Number(declaredLength);
+    if (!Number.isSafeInteger(value) || value <= 0 || value > maxBytes) {
+      throw new ApiClientError("The preview exceeds the accepted size limit.", {
+        code: "preview_too_large",
+      });
+    }
+  }
+  let buffer;
+  try {
+    buffer = await response.arrayBuffer();
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+    throw new ApiClientError("The preview response could not be read.", {
+      code: "preview_truncated",
+    });
+  }
+  if (!(buffer instanceof ArrayBuffer) || buffer.byteLength <= 0 || buffer.byteLength > maxBytes) {
+    throw new ApiClientError("The preview response has an invalid size.", {
+      code: "preview_invalid_size",
+    });
+  }
+  if (declaredLength != null && Number(declaredLength) !== buffer.byteLength) {
+    throw new ApiClientError("The preview response was truncated or oversized.", {
+      code: "preview_truncated",
+    });
+  }
+  return {
+    buffer,
+    bytes: buffer.byteLength,
+    cacheStatus: response.headers?.get?.("x-preview-cache") ?? null,
+    identity: response.headers?.get?.("x-preview-identity") ?? null,
+    sourceSha256: response.headers?.get?.("x-preview-source-sha256") ?? null,
+    contentType,
+    requestId: response.headers?.get?.("x-request-id") ?? null,
+  };
 }

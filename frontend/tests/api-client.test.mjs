@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { ApiClientError, fetchArtifactMetadata, fetchCatalogue, fetchOptions, generateModel, resolveSelection } from "../api-client.js";
+import { ApiClientError, fetchArtifactMetadata, fetchCatalogue, fetchOptions, fetchPreview, generateModel, resolveSelection } from "../api-client.js";
 
 const originalFetch = globalThis.fetch;
 
@@ -17,6 +17,23 @@ function response(body, { status = 200, contentType = "application/json", header
       },
     },
     json: async () => body,
+  };
+}
+
+function binaryResponse(buffer, { status = 200, contentType = "application/vnd.fastener.preview-mesh", headers = {} } = {}) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: {
+      get: (name) => {
+        const key = String(name).toLowerCase();
+        if (key === "content-type") return contentType;
+        if (key === "content-length") return headers[key] ?? String(buffer.byteLength);
+        return headers[key] ?? null;
+      },
+    },
+    json: async () => { throw new Error("binary response"); },
+    arrayBuffer: async () => buffer,
   };
 }
 
@@ -151,6 +168,7 @@ function generationBody(overrides = {}) {
     artifact: {
       id: "signed", bytes: 10, sha256: "a".repeat(64), filename: "part.step",
       metadata_url: "/api/v1/artifacts/signed", download_url: "/api/v1/artifacts/signed/download",
+      preview_url: "/api/v1/artifacts/signed/preview",
     },
     standard: { designation: "SYNTH 9001:2019", edition: "2019", dataset_id: "synth-headed-9001", dataset_revision: "r1" },
     classification: { head: "hex", drive: "external_hex" },
@@ -203,4 +221,32 @@ test("artifact metadata uses the signed identifier without constructing it", asy
   assert.equal(path, "/api/v1/artifacts/signed%2Fid");
   assert.equal(body.cache.hit, true);
   await assert.rejects(fetchArtifactMetadata(""), (error) => error.code === "invalid_request");
+});
+
+test("preview client retrieves a bounded same-origin mesh and preserves cache diagnostics", async () => {
+  const buffer = new Uint8Array([1, 2, 3, 4]).buffer;
+  let seen = null;
+  globalThis.fetch = async (path, init) => {
+    seen = { path, init };
+    return binaryResponse(buffer, { headers: { "x-preview-cache": "HIT", "x-request-id": "req-preview" } });
+  };
+  const body = await fetchPreview("/api/v1/artifacts/signed/preview");
+  assert.equal(seen.path, "/api/v1/artifacts/signed/preview");
+  assert.equal(seen.init.credentials, "same-origin");
+  assert.equal(body.cacheStatus, "HIT");
+  assert.equal(body.bytes, 4);
+  assert.deepEqual([...new Uint8Array(body.buffer)], [1, 2, 3, 4]);
+});
+
+test("preview client rejects external, oversized, truncated and unsupported responses", async () => {
+  await assert.rejects(fetchPreview("https://example.test/preview"), (error) => error.code === "preview_invalid_url");
+  const buffer = new Uint8Array([1, 2, 3, 4]).buffer;
+  globalThis.fetch = async () => binaryResponse(buffer, { contentType: "application/json" });
+  await assert.rejects(fetchPreview("/api/v1/artifacts/signed/preview"), (error) => error.code === "preview_unsupported_type");
+  globalThis.fetch = async () => binaryResponse(new Uint8Array(10).buffer, { headers: { "content-length": "999999999" } });
+  await assert.rejects(fetchPreview("/api/v1/artifacts/signed/preview"), (error) => error.code === "preview_too_large");
+  globalThis.fetch = async () => binaryResponse(buffer, { headers: { "content-length": "9" } });
+  await assert.rejects(fetchPreview("/api/v1/artifacts/signed/preview"), (error) => error.code === "preview_truncated");
+  globalThis.fetch = async () => ({ ...binaryResponse(buffer), ok: false, status: 404, json: async () => ({ error: { code: "artifact_not_found", message: "Gone" } }) });
+  await assert.rejects(fetchPreview("/api/v1/artifacts/signed/preview"), (error) => error.code === "artifact_not_found" && error.status === 404);
 });

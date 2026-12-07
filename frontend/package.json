@@ -5,7 +5,10 @@
   "type": "module",
   "description": "Static ES-module configurator for Fastener Studio",
   "scripts": {
-    "build": "node --check app.js && node --check state.js && node --check mock-data.js && node --check api-client.js && node --check live-state.js && node --check presentation.js && node --check dimension-input.js && node --check resolved-summary.js",
-    "test": "node --test tests/state.test.mjs tests/shell.test.mjs tests/live-state.test.mjs tests/api-client.test.mjs tests/dimension-input.test.mjs tests/resolve-state.test.mjs tests/resolved-summary.test.mjs tests/generation-state.test.mjs"
+    "build": "node --check app.js && node --check state.js && node --check mock-data.js && node --check api-client.js && node --check live-state.js && node --check presentation.js && node --check dimension-input.js && node --check resolved-summary.js && node --check preview-parser.js && node --check preview-state.js && node --check camera-fit.js && node --check preview-viewer.js",
+    "test": "node --test tests/state.test.mjs tests/shell.test.mjs tests/live-state.test.mjs tests/api-client.test.mjs tests/dimension-input.test.mjs tests/resolve-state.test.mjs tests/resolved-summary.test.mjs tests/generation-state.test.mjs tests/camera-fit.test.mjs tests/preview-state.test.mjs tests/preview-parser.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
   }
 }

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>Fastener Studio · Configurator</title>
 <meta name="description" content="Geometry-first fastener configurator for engineering workflows.">
 <link rel="stylesheet" href="/styles.css">
@@ -16,7 +17,7 @@
       <p class="brand-subtitle">Geometry-first fastener workspace</p>
     </div>
     <div class="topbar-meta">
-      <span class="build-tag">M1.6.3.4.3 · CURATED CATALOGUE</span>
+      <span class="build-tag">M1.6.4.2.2 · CAD PREVIEW</span>
       <span class="mock-tag" title="Authoritative API v1 catalogue options">Live catalogue</span>
     </div>
   </header>
@@ -44,11 +45,13 @@
       <div class="viewport-stage" id="viewport-stage">
         <div class="viewport-grid" aria-hidden="true"></div>
         <div class="viewport-watermark" aria-hidden="true">FS</div>
+        <div class="preview-viewer" id="preview-viewer" hidden></div>
         <div class="viewport-placeholder" id="viewport-placeholder">
           <div class="placeholder-icon" id="placeholder-icon" aria-hidden="true"></div>
           <h3 id="placeholder-title">Schematic viewport</h3>
           <p id="placeholder-copy">Loading the authoritative catalogue and compatible selections.</p>
-          <p class="placeholder-note">This is not a generated model.</p>
+          <p class="placeholder-note" id="placeholder-note">This is not a generated model.</p>
+          <button type="button" class="preview-retry" id="preview-retry" hidden>Retry preview</button>
         </div>
         <div class="viewport-axis" aria-hidden="true">
           <span class="axis-z">Z</span><span class="axis-y">Y</span><span class="axis-x">X</span>
@@ -59,7 +62,7 @@
         <button type="button" disabled title="Model interaction is not connected in this milestone">Rotate</button>
         <button type="button" disabled title="Model interaction is not connected in this milestone">Zoom</button>
         <button type="button" disabled title="Model interaction is not connected in this milestone">Pan</button>
-        <button type="button" disabled title="Model interaction is not connected in this milestone">Fit</button>
+        <button type="button" id="fit-view" disabled title="Fit the current CAD preview">Fit</button>
         <button type="button" disabled title="Model interaction is not connected in this milestone">Reset</button>
         <span class="toolbar-status" id="toolbar-status" role="status" aria-live="polite">Preview unavailable · placeholder view</span>
       </div>

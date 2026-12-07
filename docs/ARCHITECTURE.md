@@ -618,6 +618,24 @@ exporter and kernel compatibility; it remains distinct from the STEP cache key.
 See `docs/PREVIEW_FOUNDATION.md` for the manifest contract, defaults and resource
 limits.
 
+### Browser renderer (M1.6.4.2.2)
+
+`frontend/preview-parser.js` validates the backend indexed-mesh-v1 bytes and
+returns typed-array views. `frontend/camera-fit.js` computes an orthographic
+isometric camera from the mesh bbox and aspect ratio without normalizing the
+model. `frontend/preview-viewer.js` uses pinned, locally vendored Three.js
+0.180.0 to create `BufferGeometry` directly from positions/normals/indices,
+applies deterministic lights/material, renders on demand and disposes replaced
+GPU resources.
+
+The viewport fetches only the signed `preview_url` of the current artifact after
+explicit generation, enforces content type/length/size, parses before creating
+GPU resources, and correlates every response with generation signature,
+artifact identity, request epoch and preview run. Failure/retry preserves the STEP
+artifact; stale responses are rejected even if abort is ignored. Rotate/Zoom/Pan/
+Reset remain disabled; Fit reuses the deterministic camera. STEP download remains
+disabled.
+
 ## Testing
 
 Planned: every supported dimensional combination at resolver level; representative boundary

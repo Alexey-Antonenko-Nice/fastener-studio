@@ -207,10 +207,46 @@ tessellation arrays at that point; no hard worker memory limit is claimed.
 - Preview cache can survive service/application restart when the same cache root
   is used and a fresh valid token is issued.
 
-## M1.6.4.2.2 prerequisites
+## Browser rendering (M1.6.4.2.2)
 
-- Add the frontend indexed-mesh parser, camera fitting and viewport rendering.
+Three.js **0.180.0** (MIT) is pinned and vendored locally in
+`frontend/vendor/`; no CDN or runtime network dependency is used. Three renders
+the validated mesh; it does not construct mechanical geometry or replace the
+backend crease-aware normals.
+
+`preview-parser.js` validates magic/version/flags, counts, exact byte layout,
+finite positions/normals, unit normals, index bounds and the accepted limits.
+It exposes typed-array views without copying or repairing. `camera-fit.js`
+computes a deterministic orthographic isometric fit from the mesh bbox and
+viewport aspect; source millimetres, origin and Z axis remain unchanged.
+
+`preview-viewer.js` creates `BufferGeometry` directly from positions, normals and
+indices, uses a neutral steel material and deterministic lighting, renders on
+demand and disposes the previous geometry/material/renderer on replacement.
+
+Preview lifecycle states are `placeholder`, `pending/loading`, `ready` and
+`error`. A successful generation does not imply a successful preview. Preview
+failure/retry preserves the generated STEP artifact; retry does not regenerate
+CAD. Preview requests are correlated by generation signature, artifact identity,
+request epoch and preview run; stale successes/errors never replace a newer
+model. Rotate/Zoom/Pan/Reset remain disabled; Fit is implemented for a ready
+preview. STEP download remains disabled.
+
+Reliable mechanical edge overlay is deferred: the indexed mesh has no B-rep
+edge identity, and mesh creases would confuse tessellation triangle edges with
+actual feature edges. The current material/crease-normal rendering is smooth
+shaded without a misleading hidden-line claim.
+
+Real-browser verification covered all six families and 23 variants, simplified/
+visual pairs, M16 alternatives, failure/retry, stale responses, WebGL absence and
+four responsive widths. See external M1.6.4.2.2 artifacts.
+
+## M1.6.4.2.3 prerequisites
+
+- Add controlled orbit/pan/zoom/reset interaction on the existing orthographic
+  camera, preserving initial fit and source coordinates.
 - Keep STEP download disabled until M1.6.5.
-- Preserve scope/security and the single-process cache assumption.
-- Consider directory-fsync durability and optional targeted orphan cleanup only
-  with tests.
+- Preserve scope/security, preview lifecycle/stale protection and the
+  single-process cache assumption.
+- Consider reliable B-rep edge data only if a future backend contract supplies it.
+- Consider directory-fsync durability and targeted orphan cleanup only with tests.

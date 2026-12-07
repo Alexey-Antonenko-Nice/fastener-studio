@@ -1,0 +1,553 @@
+{
+  "actual_representation": "visual",
+  "artifact": {
+    "bytes": 243078,
+    "filename": "artifact.step",
+    "sha256": "0c788505df36872700d1bee90184f9d6716d8617db5f9943e9b909a8c20e95e6"
+  },
+  "cache_key": "fa912a0904ae949074ea6b0908f9bb1b9f96da25731f74646697253b8524e593",
+  "cache_schema_version": "1",
+  "created_at": "2026-12-07T01:55:15+00:00",
+  "dataset_id": "synth-button-9095",
+  "dataset_revision": "2026-12-05.6",
+  "exporter_compatibility": "ocp-7.9.3.1-step-v1",
+  "generator_compatibility": "geometry-m1.5.3-v1",
+  "geometry_metadata": {
+    "actual_thread_representation": "visual",
+    "basic_pitch_diameter_mm": 5.350480947161671,
+    "bearing_region_radius_mm": 5.25,
+    "button_rim_height_mm": 0.5,
+    "coordinate_system": {
+      "axis": "Z",
+      "bearing_plane": "Z=0",
+      "body_direction": "-Z",
+      "head_direction": "+Z",
+      "origin": "centre_of_bearing_face",
+      "units": "mm"
+    },
+    "crown_face_count": 1,
+    "crown_start_z_mm": 0.5,
+    "crown_surface_types": [
+      "REVOLUTION"
+    ],
+    "crown_tangency": "vertical_at_rim_horizontal_at_plateau",
+    "dataset_id": "synth-button-9095",
+    "end_chamfer_angle_deg": 45.0,
+    "end_chamfer_length_mm": 0.6,
+    "external_basic_minor_diameter_mm": 4.917468245269452,
+    "external_design_minor_diameter_mm": 4.773130677972045,
+    "flange_diameter_mm": null,
+    "flange_is_integral": false,
+    "flange_thickness_mm": null,
+    "flange_upper_surface": null,
+    "functional_thread": false,
+    "fundamental_height_mm": 0.8660254037844386,
+    "generator": "button_head_fastener",
+    "head_diameter_mm": 10.5,
+    "head_geometry": "button",
+    "head_height_mm": 3.5,
+    "head_profile": "cylindrical_rim_plus_exact_quarter_ellipse_crown_plus_flat_plateau",
+    "head_profile_derivation": "exact ellipse arc with semi-axes (head_radius - plateau_radius, head_height - button_rim_height)",
+    "head_profile_face_count_before_boolean": 4,
+    "head_profile_surface_types_before_boolean": [
+      "CYLINDER",
+      "PLANE",
+      "PLANE",
+      "REVOLUTION"
+    ],
+    "head_top_plateau_diameter_mm": 6.2,
+    "head_top_plateau_radius_mm": 3.1,
+    "internal_minor_diameter_mm": 4.917468245269452,
+    "length_mm": 20.0,
+    "minimum_remaining_wall_mm": 0.6000000000000001,
+    "nominal_major_diameter_mm": 6.0,
+    "non_helical": true,
+    "notes": [
+      "Synthetic rounded button-head geometry; not ISO 7380-1 or ISO 7380-2 data.",
+      "The socket bottom is a planar approximation; no drilling cone or broaching detail is modelled.",
+      "External thread representations are non-helical envelopes or visual annular grooves."
+    ],
+    "pitch_mm": 1.0,
+    "production_supported": false,
+    "requested_thread_representation": "visual",
+    "socket_bottom_policy": "planar_synthetic_approximation",
+    "socket_bottom_z_mm": 1.1,
+    "socket_depth_mm": 2.4,
+    "socket_entrance_chamfer_depth_mm": 0.35,
+    "socket_entrance_chamfer_diameter_mm": 5.0,
+    "socket_entrance_cone_base_radius_mm": 1.999,
+    "socket_entrance_cone_policy": "terminates_inside_inscribed_radius",
+    "socket_extends_into_collar": false,
+    "socket_orientation_deg": 30.0,
+    "socket_remaining_material_below_mm": 1.1,
+    "socket_remaining_wall_mm": 2.9405989232414966,
+    "socket_width_across_corners_mm": 4.618802153517007,
+    "socket_width_across_flats_mm": 4.0,
+    "standard_designation": "SYNTH 9095:2026",
+    "standard_edition": "2026",
+    "thread_coverage": "full",
+    "thread_envelope": "nominal_major_diameter_with_annular_visual_grooves",
+    "thread_representation": "visual",
+    "threaded_length_mm": 20.0,
+    "tip_diameter_mm": 4.800000000000001,
+    "transition_envelope_diameter_mm": null,
+    "transition_outer_diameter_mm": 6.6,
+    "transition_radius_mm": 0.3,
+    "units": "mm",
+    "unthreaded_diameter_mm": null,
+    "unthreaded_length_mm": 0.0,
+    "visual_crest_diameter_mm": 6.0,
+    "visual_crest_width_mm": 0.125,
+    "visual_first_groove_center_mm": -18.8375,
+    "visual_flank_axial_mm": 0.3125,
+    "visual_groove_count": 19,
+    "visual_groove_depth_mm": 0.5412658773652741,
+    "visual_groove_pitch_mm": 1.0,
+    "visual_included_flank_angle_deg": 60.0,
+    "visual_last_groove_center_mm": -0.8374999999999986,
+    "visual_max_grooves": 400,
+    "visual_profile_policy": "basic_external_flat_root_60deg",
+    "visual_region_end_mm": -0.3,
+    "visual_region_length_mm": 19.099999999999998,
+    "visual_region_start_mm": -19.4,
+    "visual_root_diameter_mm": 4.917468245269452,
+    "visual_root_width_mm": 0.25,
+    "visual_tail_adjusted": false,
+    "visual_tail_length_mm": 0.09999999999999787,
+    "visual_tail_policy": "merge_one_period_when_tail_below_2_percent_pitch"
+  },
+  "input_identity": {
+    "classification": {
+      "category": "headed_fastener",
+      "variant": {
+        "drive": "internal_hex",
+        "head": "button"
+      }
+    },
+    "dimensions": {
+      "button_rim_height": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 500
+      },
+      "drive_recess_across_flats": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 4000
+      },
+      "drive_recess_depth": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 2400
+      },
+      "end_chamfer_angle_deg": {
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": 45000,
+        "value_um": null
+      },
+      "end_chamfer_length": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 600
+      },
+      "head_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 10500
+      },
+      "head_height": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 3500
+      },
+      "head_top_plateau_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 6200
+      },
+      "shank_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 6000
+      },
+      "socket_entrance_chamfer_depth": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 350
+      },
+      "socket_entrance_chamfer_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 5000
+      },
+      "transition_radius": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 300
+      }
+    },
+    "length": {
+      "nominal_mm": "20.0",
+      "nominal_um": 20000,
+      "overall_mm": "23.5",
+      "overall_source": "derived_bearing_face_plus_head_height",
+      "overall_um": 23500,
+      "reference": "from_bearing_face"
+    },
+    "production_supported": false,
+    "provenance": {
+      "reuse_notes": null,
+      "reuse_status": "internal_only",
+      "source_id": "synthetic-button-head-fixture",
+      "verification_date": null,
+      "verification_status": "synthetic",
+      "verifier": null
+    },
+    "requested_representation": "visual",
+    "thread": {
+      "coverage": "full",
+      "direction": "right",
+      "nominal_major_diameter_mm": "6.0",
+      "nominal_major_diameter_um": 6000,
+      "pitch_mm": "1.0",
+      "pitch_um": 1000,
+      "series": "metric",
+      "threaded_length_mm": "20.0",
+      "threaded_length_um": 20000,
+      "tolerance_class": "6g"
+    }
+  },
+  "kernel_compatibility": "cadquery-2.8.0/ocp-7.9.3.1.1",
+  "manifest_version": "1",
+  "measurements": {
+    "bbox_mm": [
+      -5.2500001,
+      5.2500001,
+      -5.2500001,
+      5.2500001,
+      -20.0,
+      3.5000001
+    ],
+    "brepcheck": true,
+    "edges": 185,
+    "faces": 92,
+    "free_edge_count": 0,
+    "ok": true,
+    "problems": [],
+    "shell_count": 1,
+    "solid_count": 1,
+    "volume_mm3": 689.1716264612784
+  },
+  "namespace": "development",
+  "production_supported": false,
+  "provenance": {
+    "reuse_notes": null,
+    "reuse_status": "internal_only",
+    "source_id": "synthetic-button-head-fixture",
+    "verification_date": null,
+    "verification_status": "synthetic",
+    "verifier": null
+  },
+  "requested_representation": "visual",
+  "resolved_identity": {
+    "dataset_id": "synth-button-9095",
+    "dataset_revision": "2026-12-05.6",
+    "resolved_dimensions": {
+      "button_rim_height": {
+        "key": "button_rim_height",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.5",
+        "value_um": 500
+      },
+      "drive_recess_across_flats": {
+        "key": "drive_recess_across_flats",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "4.0",
+        "value_um": 4000
+      },
+      "drive_recess_depth": {
+        "key": "drive_recess_depth",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "2.4",
+        "value_um": 2400
+      },
+      "end_chamfer_angle_deg": {
+        "key": "end_chamfer_angle_deg",
+        "kind": "angle",
+        "modelling": null,
+        "source": "nominal",
+        "value_deg": "45.0",
+        "value_mdeg": 45000
+      },
+      "end_chamfer_length": {
+        "key": "end_chamfer_length",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.6",
+        "value_um": 600
+      },
+      "head_diameter": {
+        "key": "head_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "10.5",
+        "value_um": 10500
+      },
+      "head_height": {
+        "key": "head_height",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "3.5",
+        "value_um": 3500
+      },
+      "head_top_plateau_diameter": {
+        "key": "head_top_plateau_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "6.2",
+        "value_um": 6200
+      },
+      "shank_diameter": {
+        "key": "shank_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "6.0",
+        "value_um": 6000
+      },
+      "socket_entrance_chamfer_depth": {
+        "key": "socket_entrance_chamfer_depth",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.35",
+        "value_um": 350
+      },
+      "socket_entrance_chamfer_diameter": {
+        "key": "socket_entrance_chamfer_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "5.0",
+        "value_um": 5000
+      },
+      "transition_radius": {
+        "key": "transition_radius",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.3",
+        "value_um": 300
+      }
+    },
+    "selection": {
+      "category": "headed_fastener",
+      "diameter_um": 6000,
+      "drive": "internal_hex",
+      "head": "button",
+      "length_um": 20000,
+      "pitch_um": 1000,
+      "standard_preference": {
+        "dataset_id": "synth-button-9095",
+        "edition": "2026",
+        "number": "9095",
+        "system": "SYNTH"
+      },
+      "thread_coverage": "full"
+    },
+    "standard": "SYNTH 9095:2026"
+  },
+  "standard": {
+    "designation": "SYNTH 9095:2026",
+    "edition": "2026",
+    "form": null,
+    "number": "9095",
+    "part": null,
+    "system": "SYNTH"
+  },
+  "validation": {
+    "common": {
+      "bbox_mm": [
+        -5.2500001,
+        5.2500001,
+        -5.2500001,
+        5.2500001,
+        -20.0,
+        3.5000001
+      ],
+      "brepcheck": true,
+      "edges": 185,
+      "faces": 92,
+      "free_edge_count": 0,
+      "ok": true,
+      "problems": [],
+      "shell_count": 1,
+      "solid_count": 1,
+      "volume_mm3": 689.1716264612784
+    },
+    "family": {
+      "measured": {
+        "bbox_mm": {
+          "xmax": 5.2500001,
+          "xmin": -5.2500001,
+          "ymax": 5.2500001,
+          "ymin": -5.2500001,
+          "zmax": 3.5000001,
+          "zmin": -20.0
+        },
+        "size_mm": [
+          10.5000002,
+          10.5000002,
+          23.5000001
+        ],
+        "solid_count": 1,
+        "valid": true,
+        "volume_mm3": 689.1716264612784
+      },
+      "metadata": {
+        "actual_thread_representation": "visual",
+        "basic_pitch_diameter_mm": 5.350480947161671,
+        "bearing_region_radius_mm": 5.25,
+        "button_rim_height_mm": 0.5,
+        "coordinate_system": {
+          "axis": "Z",
+          "bearing_plane": "Z=0",
+          "body_direction": "-Z",
+          "head_direction": "+Z",
+          "origin": "centre_of_bearing_face",
+          "units": "mm"
+        },
+        "crown_face_count": 1,
+        "crown_start_z_mm": 0.5,
+        "crown_surface_types": [
+          "REVOLUTION"
+        ],
+        "crown_tangency": "vertical_at_rim_horizontal_at_plateau",
+        "dataset_id": "synth-button-9095",
+        "end_chamfer_angle_deg": 45.0,
+        "end_chamfer_length_mm": 0.6,
+        "external_basic_minor_diameter_mm": 4.917468245269452,
+        "external_design_minor_diameter_mm": 4.773130677972045,
+        "flange_diameter_mm": null,
+        "flange_is_integral": false,
+        "flange_thickness_mm": null,
+        "flange_upper_surface": null,
+        "functional_thread": false,
+        "fundamental_height_mm": 0.8660254037844386,
+        "generator": "button_head_fastener",
+        "head_diameter_mm": 10.5,
+        "head_geometry": "button",
+        "head_height_mm": 3.5,
+        "head_profile": "cylindrical_rim_plus_exact_quarter_ellipse_crown_plus_flat_plateau",
+        "head_profile_derivation": "exact ellipse arc with semi-axes (head_radius - plateau_radius, head_height - button_rim_height)",
+        "head_profile_face_count_before_boolean": 4,
+        "head_profile_surface_types_before_boolean": [
+          "CYLINDER",
+          "PLANE",
+          "PLANE",
+          "REVOLUTION"
+        ],
+        "head_top_plateau_diameter_mm": 6.2,
+        "head_top_plateau_radius_mm": 3.1,
+        "internal_minor_diameter_mm": 4.917468245269452,
+        "length_mm": 20.0,
+        "minimum_remaining_wall_mm": 0.6000000000000001,
+        "nominal_major_diameter_mm": 6.0,
+        "non_helical": true,
+        "notes": [
+          "Synthetic rounded button-head geometry; not ISO 7380-1 or ISO 7380-2 data.",
+          "The socket bottom is a planar approximation; no drilling cone or broaching detail is modelled.",
+          "External thread representations are non-helical envelopes or visual annular grooves."
+        ],
+        "pitch_mm": 1.0,
+        "production_supported": false,
+        "requested_thread_representation": "visual",
+        "socket_bottom_policy": "planar_synthetic_approximation",
+        "socket_bottom_z_mm": 1.1,
+        "socket_depth_mm": 2.4,
+        "socket_entrance_chamfer_depth_mm": 0.35,
+        "socket_entrance_chamfer_diameter_mm": 5.0,
+        "socket_entrance_cone_base_radius_mm": 1.999,
+        "socket_entrance_cone_policy": "terminates_inside_inscribed_radius",
+        "socket_extends_into_collar": false,
+        "socket_orientation_deg": 30.0,
+        "socket_remaining_material_below_mm": 1.1,
+        "socket_remaining_wall_mm": 2.9405989232414966,
+        "socket_width_across_corners_mm": 4.618802153517007,
+        "socket_width_across_flats_mm": 4.0,
+        "standard_designation": "SYNTH 9095:2026",
+        "standard_edition": "2026",
+        "thread_coverage": "full",
+        "thread_envelope": "nominal_major_diameter_with_annular_visual_grooves",
+        "thread_representation": "visual",
+        "threaded_length_mm": 20.0,
+        "tip_diameter_mm": 4.800000000000001,
+        "transition_envelope_diameter_mm": null,
+        "transition_outer_diameter_mm": 6.6,
+        "transition_radius_mm": 0.3,
+        "units": "mm",
+        "unthreaded_diameter_mm": null,
+        "unthreaded_length_mm": 0.0,
+        "visual_crest_diameter_mm": 6.0,
+        "visual_crest_width_mm": 0.125,
+        "visual_first_groove_center_mm": -18.8375,
+        "visual_flank_axial_mm": 0.3125,
+        "visual_groove_count": 19,
+        "visual_groove_depth_mm": 0.5412658773652741,
+        "visual_groove_pitch_mm": 1.0,
+        "visual_included_flank_angle_deg": 60.0,
+        "visual_last_groove_center_mm": -0.8374999999999986,
+        "visual_max_grooves": 400,
+        "visual_profile_policy": "basic_external_flat_root_60deg",
+        "visual_region_end_mm": -0.3,
+        "visual_region_length_mm": 19.099999999999998,
+        "visual_region_start_mm": -19.4,
+        "visual_root_diameter_mm": 4.917468245269452,
+        "visual_root_width_mm": 0.25,
+        "visual_tail_adjusted": false,
+        "visual_tail_length_mm": 0.09999999999999787,
+        "visual_tail_policy": "merge_one_period_when_tail_below_2_percent_pitch"
+      },
+      "ok": true,
+      "problems": [],
+      "tolerances": {
+        "bounding_mm": 1e-06,
+        "slice_mm": 0.005
+      }
+    }
+  }
+}

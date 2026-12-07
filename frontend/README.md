@@ -1,9 +1,11 @@
-# Fastener Studio frontend (M1.6.3.4.3)
+# Fastener Studio frontend (M1.6.4.2.2)
 
-The frontend is a dependency-free set of native ES modules served directly by
-Flask. The six-family workspace presents the `socket-cap` internal family as
+The frontend is a native ES-module application served directly by Flask. It
+uses a pinned, locally vendored Three.js build for the CAD preview renderer; it
+has no application framework and no bundler. The six-family workspace presents the `socket-cap` internal family as
 **Hex socket screws**, containing cylindrical, button and flanged button forms.
-There is no bundler, framework or JavaScript geometry engine.
+Three.js is a visualization library only. It never constructs mechanical
+geometry, recomputes crease-aware normals or changes the accepted indexed mesh.
 
 ## Local visual startup
 
@@ -25,8 +27,9 @@ startup with an empty production catalogue is a valid empty state.
 
 ```powershell
 cd frontend
+npm ci          # reproducible install from package-lock.json
 npm run build   # syntax validation only; no bundle is generated
-npm test        # Node built-in test runner, 101 focused tests
+npm test        # 116 tests; actual-mesh fixture when FS_PREVIEW_FIXTURE is supplied (otherwise 115 pass + 1 skip)
 ```
 
 ## Live catalogue and options
@@ -156,12 +159,19 @@ client-side scope override and does not send dataset eligibility metadata.
 Test-only and production-only datasets are filtered by the API; development mode
 continues to show the curated representative development datasets only.
 
-## Preview boundary (M1.6.4.1)
+## CAD preview rendering (M1.6.4.2.2)
 
-The backend exposes a CAD-derived preview mesh through the signed artifact
-lifecycle and caches it persistently, but this milestone does not render it. The central viewport remains the
-schematic placeholder, and the Generate/invalidate/download behavior is unchanged.
-The interactive viewer belongs to M1.6.4.2.
+The backend exposes a signed, persistently cached indexed-mesh preview. After a
+successful explicit generation the frontend retrieves that preview, validates
+the binary layout and renders it with a local Three.js build. The original CAD
+millimetres and Z axis are preserved; camera fitting is presentation-only.
+
+A pre-generation schematic remains visible. A generated model is never shown
+until the binary validates and the renderer is ready. Preview failure retains the
+STEP artifact and offers Retry preview without regenerating CAD. Stale responses
+are correlated to the current artifact/selection and cannot replace a newer
+model. The Fit action is enabled for a ready preview; Rotate/Zoom/Pan/Reset remain
+disabled until M1.6.4.2.3. STEP download remains disabled until M1.6.5.
 
 ## CAD generation and artifact state
 

@@ -186,7 +186,11 @@ export function createLiveState() {
     resolved: null,
     resolvedKey: null,
     artifact: null,
-    preview: { status: "placeholder", message: "Schematic viewport." },
+    preview: {
+      status: "placeholder", message: "Schematic viewport.", epoch: 0,
+      artifactId: null, signature: null, cache: null, bytes: 0,
+      vertexCount: 0, triangleCount: 0, error: null, requestId: null,
+    },
     request: { status: "idle", error: null, epoch: 0 },
   };
 }
@@ -773,6 +777,7 @@ export function beginGenerationRequest(state, signature) {
   return {
     ...state,
     artifact: null,
+    preview: { status: "idle", message: "Generation in progress.", epoch: state.preview?.epoch ?? 0, artifactId: null, signature: null, cache: null, bytes: 0, vertexCount: 0, triangleCount: 0, error: null, requestId: null },
     request: { status: "generating", error: null, epoch, signature, requestId: null },
   };
 }
@@ -790,6 +795,7 @@ export function applyGenerationSuccess(state, token, signature, body) {
       filename: artifact.filename,
       metadataUrl: artifact.metadata_url,
       downloadUrl: artifact.download_url,
+      previewUrl: artifact.preview_url,
       datasetId: body.standard?.dataset_id,
       datasetRevision: body.standard?.dataset_revision,
       requestedRepresentation: body.requested_representation,
@@ -808,7 +814,12 @@ export function applyGenerationSuccess(state, token, signature, body) {
       signature,
       requestId: body.request_id ?? null,
     },
-    preview: { status: "placeholder", message: "Artifact generated; schematic preview remains." },
+    preview: {
+      status: "pending", message: "Retrieving CAD-derived preview.",
+      epoch: state.preview?.epoch ?? 0, artifactId: artifact.id,
+      signature, cache: null, bytes: 0, vertexCount: 0, triangleCount: 0,
+      error: null, requestId: null,
+    },
   };
 }
 
@@ -818,6 +829,7 @@ export function applyGenerationError(state, token, signature, error) {
   return {
     ...state,
     artifact: null,
+    preview: { status: "idle", message: "Generation failed.", epoch: state.preview?.epoch ?? 0, artifactId: null, signature: null, cache: null, bytes: 0, vertexCount: 0, triangleCount: 0, error: null, requestId: null },
     request: {
       status: "error",
       error: {
@@ -866,6 +878,84 @@ export function generationResponseMatches(body, payload, resolved) {
     if (selection.geometry !== payload.washer_geometry) return false;
   }
   return Boolean(body.artifact?.id && body.artifact?.sha256 && body.artifact?.bytes > 0);
+}
+
+export function beginPreviewRequest(state, artifact, signature) {
+  const epoch = (state.preview?.epoch ?? 0) + 1;
+  return {
+    ...state,
+    preview: {
+      status: "loading",
+      message: "Retrieving CAD-derived preview.",
+      epoch,
+      artifactId: artifact?.id ?? null,
+      signature,
+      cache: null,
+      bytes: 0,
+      vertexCount: 0,
+      triangleCount: 0,
+      error: null,
+      requestId: null,
+    },
+  };
+}
+
+export function applyPreviewReady(state, token, artifact, signature, meta) {
+  if (token !== state.preview?.epoch) return state;
+  if (!state.artifact || state.artifact.id !== artifact.id || state.artifact.sha256 !== artifact.sha256) return state;
+  if (state.artifact.signature !== signature) return state;
+  return {
+    ...state,
+    preview: {
+      status: "ready",
+      message: "CAD-derived preview ready.",
+      epoch: token,
+      artifactId: artifact.id,
+      signature,
+      cache: meta?.cacheStatus ?? "UNKNOWN",
+      bytes: meta?.bytes ?? 0,
+      vertexCount: meta?.vertexCount ?? 0,
+      triangleCount: meta?.triangleCount ?? 0,
+      error: null,
+      requestId: meta?.requestId ?? null,
+    },
+  };
+}
+
+export function applyPreviewError(state, token, artifact, signature, error) {
+  if (token !== state.preview?.epoch) return state;
+  if (!state.artifact || state.artifact.id !== artifact.id || state.artifact.sha256 !== artifact.sha256) return state;
+  if (state.artifact.signature !== signature) return state;
+  return {
+    ...state,
+    preview: {
+      status: "error",
+      message: "The CAD-derived preview could not be displayed.",
+      epoch: token,
+      artifactId: artifact.id,
+      signature,
+      cache: null,
+      bytes: 0,
+      vertexCount: 0,
+      triangleCount: 0,
+      error: {
+        message: error?.message ?? "Preview retrieval failed.",
+        code: error?.code ?? "preview_error",
+        status: error?.status ?? 0,
+        requestId: error?.requestId ?? null,
+      },
+      requestId: error?.requestId ?? null,
+    },
+  };
+}
+
+export function canRetryPreview(state) {
+  return Boolean(
+    state.artifact && state.artifact.previewUrl &&
+    state.request?.status === "ready" &&
+    state.artifact.signature === generationSignature(state) &&
+    ["error", "unsupported"].includes(state.preview?.status),
+  );
 }
 
 export function canDownload(state) {

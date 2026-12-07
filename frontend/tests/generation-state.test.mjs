@@ -66,6 +66,7 @@ function generationBody(overrides = {}) {
       filename: "fastener.step",
       metadata_url: "/api/v1/artifacts/signed-artifact-id",
       download_url: "/api/v1/artifacts/signed-artifact-id/download",
+      preview_url: "/api/v1/artifacts/signed-artifact-id/preview",
     },
     standard: {
       designation: A.designation,

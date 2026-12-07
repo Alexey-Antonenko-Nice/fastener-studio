@@ -75,6 +75,10 @@ jobs:
           node-version: "22.19.0"
           package-manager-cache: false
 
+      - name: Install frontend dependencies from lockfile
+        working-directory: frontend
+        run: npm ci
+
       - name: Verify frontend ES modules
         working-directory: frontend
         run: npm run build

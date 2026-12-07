@@ -1,7 +1,10 @@
 // Fastener Studio M1.6.3.2 live catalogue/options configurator.
 // Vanilla ES modules: no framework, no bundler, no JavaScript geometry engine.
 
-import { fetchCatalogue, fetchOptions, generateModel, resolveSelection } from "./api-client.js";
+import { fetchCatalogue, fetchOptions, fetchPreview, generateModel, resolveSelection } from "./api-client.js";
+import { parsePreviewMesh } from "./preview-parser.js";
+import { PreviewViewer } from "./preview-viewer.js";
+import { previewResponseIsCurrent } from "./preview-state.js";
 import { formatMetricDiameter, resolveDimensionInput, sliderIndexForValue } from "./dimension-input.js";
 import {
   FAMILIES,
@@ -15,7 +18,10 @@ import {
   applyResolveSuccess,
   applyGenerationError,
   applyGenerationSuccess,
+  applyPreviewError,
+  applyPreviewReady,
   beginGenerationRequest,
+  beginPreviewRequest,
   beginLiveOptionsRequest,
   beginResolveRequest,
   canGenerate,
@@ -44,6 +50,7 @@ import {
   updateLiveSelection,
   visibleControls,
   canDownload,
+  canRetryPreview,
 } from "./live-state.js";
 import { buildSummaryGroups, candidateDiscriminators } from "./resolved-summary.js";
 
@@ -55,6 +62,11 @@ let resolveAbort = null;
 let resolveRun = 0;
 let generationAbort = null;
 let generationRun = 0;
+let previewAbort = null;
+let previewRun = 0;
+let previewViewer = null;
+let viewerInitError = null;
+let renderedArtifact = null;
 let pendingFocus = null;
 const candidateDetailCache = new Map();
 
@@ -451,30 +463,281 @@ function renderFamilyTiles() {
   }
 }
 
+function previewStale(run, artifact, signature, requestEpoch, previewToken) {
+  return !previewResponseIsCurrent({
+    run,
+    currentRun: previewRun,
+    requestEpoch,
+    currentRequestEpoch: state.request?.epoch,
+    previewToken,
+    currentPreviewToken: state.preview?.epoch,
+    artifactId: artifact.id,
+    currentArtifactId: state.artifact?.id,
+    artifactSha256: artifact.sha256,
+    currentArtifactSha256: state.artifact?.sha256,
+    signature,
+    currentSignature: generationSignature(state),
+    status: state.preview?.status,
+  });
+}
+
+function previewSuperseded(run, artifact, signature, requestEpoch, previewToken) {
+  return (
+    run !== previewRun ||
+    state.request?.epoch !== requestEpoch ||
+    state.artifact?.id !== artifact.id ||
+    state.artifact?.sha256 !== artifact.sha256 ||
+    state.artifact?.signature !== signature ||
+    generationSignature(state) !== signature ||
+    state.preview?.epoch !== previewToken
+  );
+}
+
+function invalidateRenderedPreview() {
+  previewAbort?.abort();
+  previewAbort = null;
+  previewRun += 1;
+  previewViewer?.clear();
+  renderedArtifact = null;
+  byId("viewport-stage")?.classList.remove("has-preview");
+}
+
+function syncPreviewArtifact() {
+  const artifact = state.artifact;
+  const signature = generationSignature(state);
+  if (!artifact) {
+    if (renderedArtifact || previewAbort) invalidateRenderedPreview();
+    return;
+  }
+  if (renderedArtifact && (
+    renderedArtifact.id !== artifact.id ||
+    renderedArtifact.sha256 !== artifact.sha256 ||
+    renderedArtifact.signature !== signature ||
+    !signature
+  )) {
+    invalidateRenderedPreview();
+  }
+}
+
+function handleViewerError(message) {
+  const artifact = state.artifact;
+  if (!artifact || state.preview?.status !== "ready") return;
+  state = applyPreviewError(state, state.preview.epoch, artifact, generationSignature(state), {
+    code: "webgl_context_lost",
+    message: message || "The browser lost the WebGL context.",
+  });
+  invalidateRenderedPreview();
+  render();
+}
+
+function ensurePreviewViewer() {
+  if (viewerInitError) throw viewerInitError;
+  if (previewViewer?.available) return previewViewer;
+  const host = byId("preview-viewer");
+  if (!host) throw new Error("The preview viewport is unavailable.");
+  previewViewer = new PreviewViewer(host, { onError: handleViewerError });
+  try {
+    previewViewer.initialize();
+  } catch (error) {
+    viewerInitError = error;
+    previewViewer = null;
+    throw error;
+  }
+  return previewViewer;
+}
+
+async function loadPreviewForArtifact(artifact = state.artifact) {
+  if (!artifact?.previewUrl || !state.artifact || state.artifact.id !== artifact.id) return;
+  const signature = generationSignature(state);
+  if (!signature || artifact.signature !== signature) return;
+  const requestEpoch = state.request.epoch;
+  previewAbort?.abort();
+  previewAbort = new AbortController();
+  previewRun += 1;
+  const run = previewRun;
+  const controller = previewAbort;
+  state = beginPreviewRequest(state, artifact, signature);
+  const previewToken = state.preview.epoch;
+  const metricsStarted = performance.now();
+  let networkMs = 0;
+  let parseMs = 0;
+  let prepareMs = 0;
+  render();
+  try {
+    const transfer = await fetchPreview(artifact.previewUrl, { signal: controller.signal });
+    networkMs = performance.now() - metricsStarted;
+    if (previewStale(run, artifact, signature, requestEpoch, previewToken)) return;
+    const parserStarted = performance.now();
+    const mesh = parsePreviewMesh(transfer.buffer);
+    parseMs = performance.now() - parserStarted;
+    if (previewStale(run, artifact, signature, requestEpoch, previewToken)) return;
+    const viewer = ensurePreviewViewer();
+    if (previewStale(run, artifact, signature, requestEpoch, previewToken)) return;
+    const prepareStarted = performance.now();
+    viewer.setMesh(mesh);
+    prepareMs = performance.now() - prepareStarted;
+    if (previewStale(run, artifact, signature, requestEpoch, previewToken)) {
+      viewer.clear();
+      return;
+    }
+    renderedArtifact = {
+      id: artifact.id,
+      sha256: artifact.sha256,
+      signature,
+    };
+    state = applyPreviewReady(state, previewToken, artifact, signature, {
+      bytes: transfer.bytes,
+      cacheStatus: transfer.cacheStatus,
+      vertexCount: mesh.vertexCount,
+      triangleCount: mesh.triangleCount,
+      requestId: transfer.requestId,
+    });
+    render();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (previewSuperseded(run, artifact, signature, requestEpoch, previewToken)) {
+      viewer.clear();
+      return;
+    }
+    window.__fastenerPreviewMetrics = {
+      artifactId: artifact.id,
+      sourceSha256: artifact.sha256,
+      networkMs,
+      parseMs,
+      prepareMs,
+      firstFrameMs: performance.now() - metricsStarted,
+      bytes: transfer.bytes,
+      vertexCount: mesh.vertexCount,
+      triangleCount: mesh.triangleCount,
+      cache: transfer.cacheStatus,
+    };
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+    if (previewStale(run, artifact, signature, requestEpoch, previewToken)) return;
+    previewViewer?.clear();
+    renderedArtifact = null;
+    state = applyPreviewError(state, previewToken, artifact, signature, {
+      code: error?.code ?? "preview_error",
+      message: error?.message ?? "The CAD-derived preview could not be displayed.",
+      status: error?.status ?? 0,
+      requestId: error?.requestId ?? null,
+    });
+    render();
+  } finally {
+    if (previewAbort === controller) previewAbort = null;
+  }
+}
+
+function retryPreview() {
+  if (!canRetryPreview(state)) return;
+  loadPreviewForArtifact(state.artifact);
+}
+
 function renderViewport() {
   const family = FAMILY_BY_ID[state.familyId] ?? FAMILIES[0];
-  const placeholder = byId("placeholder-icon");
-  placeholder.innerHTML = `<img src="/${family.asset}" alt="">`;
-  const loading = state.catalogueRequest.status === "loading";
-  const failed = state.catalogueRequest.status === "error";
+  const preview = state.preview ?? { status: "placeholder" };
+  const stage = byId("viewport-stage");
+  const placeholder = byId("viewport-placeholder");
+  const host = byId("preview-viewer");
+  const badge = byId("viewport-badge");
+  const status = byId("toolbar-status");
+  const note = byId("placeholder-note");
+  const retry = byId("preview-retry");
+  const axis = stage?.querySelector(".viewport-axis");
+  const signature = generationSignature(state);
+  const generated = Boolean(
+    state.artifact && state.request?.status === "ready" &&
+    signature && state.artifact.signature === signature,
+  );
+  const ready = preview.status === "ready" && renderedArtifact && previewViewer?.available;
+  const loading = preview.status === "loading" || preview.status === "pending";
+  const failed = preview.status === "error" || preview.status === "unsupported";
+
+  if (ready) {
+    stage?.classList.add("has-preview");
+    if (host) host.hidden = false;
+    if (placeholder) placeholder.hidden = true;
+    if (axis) axis.hidden = true;
+    previewViewer.setVisible(true);
+    previewViewer.resize();
+    badge.textContent = "CAD-DERIVED PREVIEW";
+    status.textContent = `CAD-derived preview · cache ${preview.cache ?? "UNKNOWN"}`;
+    byId("fit-view").disabled = false;
+    stage.dataset.previewVertices = String(preview.vertexCount ?? 0);
+    stage.dataset.previewTriangles = String(preview.triangleCount ?? 0);
+    stage.dataset.previewCache = String(preview.cache ?? "");
+    const footnote = document.querySelector(".viewport-footnote");
+    if (footnote) footnote.textContent = "CAD-derived preview from the verified signed artifact. STEP download remains disabled until M1.6.5.";
+    return;
+  }
+
+  stage?.classList.remove("has-preview");
+  if (host) host.hidden = true;
+  if (placeholder) placeholder.hidden = false;
+  if (axis) axis.hidden = generated;
+  previewViewer?.setVisible(false);
+  byId("fit-view").disabled = true;
+  delete stage.dataset.previewVertices;
+  delete stage.dataset.previewTriangles;
+  delete stage.dataset.previewCache;
+
+  const icon = byId("placeholder-icon");
+  if (icon) icon.hidden = generated;
+  if (loading) {
+    badge.textContent = "PREVIEW LOADING";
+    byId("placeholder-title").textContent = "Preparing 3D preview";
+    byId("placeholder-copy").textContent = "The CAD artifact is ready. Retrieving and validating its signed preview mesh.";
+    note.hidden = false;
+    note.textContent = "The model appears only after the mesh validates.";
+    retry.hidden = true;
+    status.textContent = "Retrieving CAD-derived preview…";
+    const footnote = document.querySelector(".viewport-footnote");
+    if (footnote) footnote.textContent = "Awaiting the signed CAD-derived preview mesh.";
+    return;
+  }
+  if (failed) {
+    badge.textContent = "PREVIEW ERROR";
+    byId("placeholder-title").textContent = "Preview unavailable";
+    byId("placeholder-copy").textContent = preview.error?.message ?? "The CAD-derived preview could not be displayed.";
+    note.hidden = false;
+    note.textContent = "The generated STEP artifact is retained; no replacement model is shown.";
+    retry.hidden = !canRetryPreview(state);
+    status.textContent = "Preview unavailable";
+    const footnote = document.querySelector(".viewport-footnote");
+    if (footnote) footnote.textContent = "A preview failure does not invalidate the generated STEP artifact.";
+    return;
+  }
+
+  badge.textContent = "SCHEMATIC PLACEHOLDER";
+  const catalogueLoading = state.catalogueRequest.status === "loading";
+  const catalogueFailed = state.catalogueRequest.status === "error";
   const empty = state.catalogueEmpty;
-  byId("placeholder-title").textContent = loading
+  byId("placeholder-title").textContent = catalogueLoading
     ? "Loading catalogue"
-    : failed
+    : catalogueFailed
       ? "Catalogue unavailable"
       : empty
         ? "No catalogue datasets"
         : family.label;
-  const copy = loading
+  const copy = catalogueLoading
     ? "Requesting the authoritative catalogue and compatible selections from API v1."
-    : failed
-      ? "The catalogue service could not be reached. Use Retry in the Parameters panel."
+    : catalogueFailed
+      ? "The catalogue request failed. No illustrative dimensions are substituted."
       : empty
         ? "The server returned no eligible catalogue families. No illustrative dimensions are substituted."
-        : "Schematic placeholder. The generated CAD model and interactive view arrive in a later milestone.";
+        : "Schematic placeholder. Generate an explicit CAD artifact to display its authoritative preview.";
   byId("placeholder-copy").textContent = copy;
-  byId("viewport-badge").textContent = "SCHEMATIC PLACEHOLDER";
-  byId("toolbar-status").textContent = "Preview unavailable · placeholder view";
+  note.hidden = false;
+  note.textContent = "This is not a generated model.";
+  retry.hidden = true;
+  status.textContent = "Preview unavailable · placeholder view";
+  const footnote = document.querySelector(".viewport-footnote");
+  if (footnote) footnote.textContent = "The final interactive 3D view and STEP delivery are planned for subsequent milestones.";
+  prefixPreviewIcon(family);
+}
+
+function prefixPreviewIcon(family) {
+  const icon = byId("placeholder-icon");
+  if (icon && !icon.hidden) icon.innerHTML = `<img src="/${family.asset}" alt="">`;
 }
 
 function stale(run, token) {
@@ -663,6 +926,8 @@ async function generateCurrentModel() {
     }
     state = applyGenerationSuccess(state, token, signature, body);
     render();
+    const artifact = state.artifact;
+    if (artifact) void loadPreviewForArtifact(artifact);
   } catch (error) {
     if (error?.name === "AbortError") return;
     if (generationStale(run, token, signature)) return;
@@ -1400,9 +1665,8 @@ function renderSummary() {
   byId("summary-state").textContent = badge;
   byId("summary-state").title = "Authoritative resolved metadata from /api/v1/resolve; no CAD generated.";
   byId("summary-note").textContent = summaryNote(resolveStatus);
-  byId("placeholder-copy").textContent = loaded
-    ? placeholderCopy()
-    : byId("placeholder-copy").textContent;
+  // Viewport copy is owned by renderViewport so preview state cannot be
+  // overwritten by summary refreshes.
 }
 
 function renderDownload() {
@@ -1455,6 +1719,7 @@ function renderDownload() {
 }
 
 function render() {
+  syncPreviewArtifact();
   const active = document.activeElement;
   const focus = active && active !== document.body
     ? {
@@ -1486,7 +1751,21 @@ function render() {
   }
 }
 
+window.__fastenerPreviewDebug = () => ({
+  state: {
+    preview: state.preview,
+    artifactId: state.artifact?.id ?? null,
+    artifactSha256: state.artifact?.sha256 ?? null,
+    generationSignature: generationSignature(state),
+  },
+  metrics: window.__fastenerPreviewMetrics ?? null,
+  viewer: previewViewer?.getStats() ?? null,
+});
+
 byId("generate-model").addEventListener("click", generateCurrentModel);
+byId("preview-retry").addEventListener("click", retryPreview);
+byId("fit-view").addEventListener("click", () => previewViewer?.fit());
+window.addEventListener("beforeunload", () => previewViewer?.dispose());
 
 render();
 loadCatalogue();

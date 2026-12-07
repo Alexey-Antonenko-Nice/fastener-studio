@@ -26,7 +26,7 @@ Dimensional parameters use discrete sliders over the authoritative catalogue cho
 
 Unresolved mechanical properties display an em dash; the summary states once whether a standard must be selected, resolution is in progress, resolution failed, or resolution succeeded. Resolved values remain authoritative, and applicable values missing after successful resolution remain `Not established`. Drive selection is shown only when more than one compatible drive is available; single canonical drives remain part of the request payload and are listed in the summary.
 
-CAD generation is an explicit action available only after successful authoritative resolution. It requests a real STEP artifact from the existing CAD service, reports generating/generated/cached/failed states without fabricated percentages, and preserves the configuration on failure so Retry is possible. Any selection, standard or representation change invalidates the artifact. STEP download remains disabled in this milestone; the viewport remains a schematic placeholder.
+CAD generation is an explicit action available only after successful authoritative resolution. It requests a real STEP artifact from the existing CAD service, reports generating/generated/cached/failed states without fabricated percentages, and preserves the configuration on failure so Retry is possible. Any selection, standard or representation change invalidates the artifact. STEP download remains disabled in this milestone. The viewport remains schematic before generation and displays the authoritative CAD-derived preview after a successful generation and validated mesh retrieval.
 
 A complete geometrical selection automatically resolves the preferred compatible standard identity; users are not required to know an ISO or DIN designation. The standard selector is optional and appears after geometry controls for alternative dimensional series, marking the preferred choice. Standard-scoped diameter, length, exact thread-length and pitch options are authoritative; compatible values are preserved when changing standards and incompatible values are normalized. Explicitly chosen alternatives remain active while compatible. Strict backend ambiguity protection remains in force.
 
@@ -103,8 +103,12 @@ mesh from the exact verified STEP artifact, validates it and exposes it through
 the signed artifact lifecycle. M1.6.4.2.1 adds a persistent, integrity-checked
 preview sidecar cache with separate quotas and atomic publication; warm previews
 require no CAD worker but still require a live source STEP and current signed
-authorization. The current viewport remains a schematic
-placeholder; no interactive browser viewer or download activation was added.
+authorization. M1.6.4.2.2 renders the validated preview in the central viewport with a locally
+vendored Three.js build, deterministic orthographic fitting, explicit preview
+loading/error/retry states and stale-response protection. Rotate/Zoom/Pan/Reset
+remain disabled until M1.6.4.2.3; Fit is available. STEP download remains disabled.
+A schematic is shown only before a valid generated preview exists; it is never
+presented as generated CAD.
 Preview meshes are access-scoped exactly like artifact metadata/download and are
 not a production geometry claim.
 
@@ -126,7 +130,7 @@ not a production geometry claim.
   interfere with the nominal minor bore; this is a representation limitation,
   not a fit claim.
 - Shared `domain/metric_thread.py` mathematics defines the fundamental triangle, basic pitch diameter, internal minor diameter and external basic/design minor diameters. Visual thread profiles are non-helical synthetic profiles derived from these relationships; no tolerance or conformity claim is made.
-- **Configurator workspace:** the permanent three-column desktop layout exposes graphical family selection, a clearly marked schematic viewport placeholder, family-dependent parameters and one combined Thread length control. Frontend data is illustrative until API integration; it is not a production catalogue and does not claim generated CAD or downloads.
+- **Configurator workspace:** the permanent three-column desktop layout exposes graphical family selection, a central viewport that shows a clearly marked schematic before generation and the authoritative CAD-derived preview after valid retrieval, family-dependent parameters and one combined Thread length control. Frontend data is illustrative until API integration; it is not a production catalogue and does not claim generated CAD or downloads.
 - **Generation API:** `/api/v1` provides catalogue discovery, dependent options, resolution, cached generation and leased STEP download. Production is the default; development is server-controlled and restricted to development/test environments. Public callers can submit validated selections only. See `docs/API_V1.md`.
 - **Cache deployment scope:** one application process per managed cache root is the supported initial configuration; multiple application threads are coordinated in-process. Cross-process single-flight, cross-process active leases and cross-process eviction coordination are deferred, so atomic publication alone does not make a shared-root multiprocess deployment fully safe.
 - **Persistent STEP cache:** deterministic cache identities and integrity-verified manifests allow warm requests to return a validated artifact without a CAD subprocess. Production and development entries are isolated, and cache quotas/retention are bounded. Public download contracts remain deferred.

@@ -1,0 +1,273 @@
+{
+  "actual_representation": "not_applicable",
+  "artifact": {
+    "bytes": 9223,
+    "filename": "artifact.step",
+    "sha256": "1fc50eb32984f2bd3968c3fa11722659b106649cef05d0b57dab8eea7b74a630"
+  },
+  "cache_key": "aec3d42f755ad75b01f9a2f1ee8618ce5e6f48cccdeda0151918b519f3671f19",
+  "cache_schema_version": "1",
+  "created_at": "2026-12-07T02:02:52+00:00",
+  "dataset_id": "synth-washer-9075",
+  "dataset_revision": "2026-12-02.1",
+  "exporter_compatibility": "ocp-7.9.3.1-step-v1",
+  "generator_compatibility": "geometry-m1.5.3-v1",
+  "geometry_metadata": {
+    "actual_thread_representation": "not_applicable",
+    "analytical_volume_mm3": 1529.5629232165306,
+    "associated_fastener_diameter_mm": 10.0,
+    "coordinate_system": {
+      "axis": "Z",
+      "direction": "+Z",
+      "lower_bearing_plane": "Z=0",
+      "origin": "centre_of_lower_bearing_plane",
+      "units": "mm",
+      "upper_bearing_plane": "Z=thickness"
+    },
+    "dataset_id": "synth-washer-9075",
+    "dataset_revision": "2026-12-02.1",
+    "functional_thread": false,
+    "generator": "plain_washer",
+    "inner_diameter_mm": 11.0,
+    "non_helical": true,
+    "notes": [
+      "Plain washer geometry has no external or internal thread.",
+      "Synthetic dimensions only; no ISO/DIN conformity or manufacturing claim.",
+      "Optional edge chamfers are not implemented in this milestone."
+    ],
+    "outer_diameter_mm": 30.0,
+    "production_supported": false,
+    "radial_wall_mm": 9.5,
+    "requested_thread_representation": "simplified",
+    "standard_designation": "SYNTH 9075:2026",
+    "standard_edition": "2026",
+    "standard_schema_version": "1.3",
+    "thickness_mm": 2.5,
+    "thread_applicable": false,
+    "thread_envelope": null,
+    "thread_representation": "not_applicable",
+    "units": "mm",
+    "washer_form": "A",
+    "washer_geometry": "large_flat",
+    "washer_series": "large"
+  },
+  "input_identity": {
+    "classification": {
+      "category": "washer",
+      "variant": {
+        "form": "A",
+        "washer_geometry": "large_flat"
+      }
+    },
+    "dimensions": {
+      "external_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 30000
+      },
+      "hole_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 11000
+      },
+      "thickness": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 2500
+      }
+    },
+    "length": null,
+    "production_supported": false,
+    "provenance": {
+      "reuse_notes": null,
+      "reuse_status": "internal_only",
+      "source_id": "synthetic-washer-fixture",
+      "verification_date": null,
+      "verification_status": "synthetic",
+      "verifier": null
+    },
+    "requested_representation": "simplified",
+    "thread": null
+  },
+  "kernel_compatibility": "cadquery-2.8.0/ocp-7.9.3.1.1",
+  "manifest_version": "1",
+  "measurements": {
+    "bbox_mm": [
+      -15.0,
+      15.0,
+      -15.0,
+      15.0,
+      0.0,
+      2.5
+    ],
+    "brepcheck": true,
+    "edges": 6,
+    "faces": 4,
+    "free_edge_count": 0,
+    "ok": true,
+    "problems": [],
+    "shell_count": 1,
+    "solid_count": 1,
+    "volume_mm3": 1529.5629232165306
+  },
+  "namespace": "development",
+  "production_supported": false,
+  "provenance": {
+    "reuse_notes": null,
+    "reuse_status": "internal_only",
+    "source_id": "synthetic-washer-fixture",
+    "verification_date": null,
+    "verification_status": "synthetic",
+    "verifier": null
+  },
+  "requested_representation": "simplified",
+  "resolved_identity": {
+    "dataset_id": "synth-washer-9075",
+    "dataset_revision": "2026-12-02.1",
+    "resolved_dimensions": {
+      "external_diameter": {
+        "key": "external_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "30.0",
+        "value_um": 30000
+      },
+      "hole_diameter": {
+        "key": "hole_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "11.0",
+        "value_um": 11000
+      },
+      "thickness": {
+        "key": "thickness",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "2.5",
+        "value_um": 2500
+      }
+    },
+    "selection": {
+      "category": "washer",
+      "diameter_um": 10000,
+      "form": null,
+      "geometry": "large_flat",
+      "standard_preference": {
+        "dataset_id": "synth-washer-9075",
+        "edition": "2026",
+        "number": "9075",
+        "system": "SYNTH"
+      }
+    },
+    "standard": "SYNTH 9075:2026"
+  },
+  "standard": {
+    "designation": "SYNTH 9075:2026",
+    "edition": "2026",
+    "form": null,
+    "number": "9075",
+    "part": null,
+    "system": "SYNTH"
+  },
+  "validation": {
+    "common": {
+      "bbox_mm": [
+        -15.0,
+        15.0,
+        -15.0,
+        15.0,
+        0.0,
+        2.5
+      ],
+      "brepcheck": true,
+      "edges": 6,
+      "faces": 4,
+      "free_edge_count": 0,
+      "ok": true,
+      "problems": [],
+      "shell_count": 1,
+      "solid_count": 1,
+      "volume_mm3": 1529.5629232165306
+    },
+    "family": {
+      "analytical_volume_mm3": 1529.5629232165306,
+      "checks": {
+        "positive_volume": true,
+        "single_valid_solid": true
+      },
+      "measured": {
+        "bbox_mm": {
+          "xmax": 15.0,
+          "xmin": -15.0,
+          "ymax": 15.0,
+          "ymin": -15.0,
+          "zmax": 2.5,
+          "zmin": 0.0
+        },
+        "size_mm": [
+          30.0,
+          30.0,
+          2.5
+        ],
+        "solid_count": 1,
+        "valid": true,
+        "volume_mm3": 1529.5629232165306
+      },
+      "metadata": {
+        "actual_thread_representation": "not_applicable",
+        "analytical_volume_mm3": 1529.5629232165306,
+        "associated_fastener_diameter_mm": 10.0,
+        "coordinate_system": {
+          "axis": "Z",
+          "direction": "+Z",
+          "lower_bearing_plane": "Z=0",
+          "origin": "centre_of_lower_bearing_plane",
+          "units": "mm",
+          "upper_bearing_plane": "Z=thickness"
+        },
+        "dataset_id": "synth-washer-9075",
+        "dataset_revision": "2026-12-02.1",
+        "functional_thread": false,
+        "generator": "plain_washer",
+        "inner_diameter_mm": 11.0,
+        "non_helical": true,
+        "notes": [
+          "Plain washer geometry has no external or internal thread.",
+          "Synthetic dimensions only; no ISO/DIN conformity or manufacturing claim.",
+          "Optional edge chamfers are not implemented in this milestone."
+        ],
+        "outer_diameter_mm": 30.0,
+        "production_supported": false,
+        "radial_wall_mm": 9.5,
+        "requested_thread_representation": "simplified",
+        "standard_designation": "SYNTH 9075:2026",
+        "standard_edition": "2026",
+        "standard_schema_version": "1.3",
+        "thickness_mm": 2.5,
+        "thread_applicable": false,
+        "thread_envelope": null,
+        "thread_representation": "not_applicable",
+        "units": "mm",
+        "washer_form": "A",
+        "washer_geometry": "large_flat",
+        "washer_series": "large"
+      },
+      "ok": true,
+      "problems": [],
+      "tolerances": {
+        "analytical_volume_relative": 1e-06,
+        "bounding_mm": 1e-06,
+        "slice_mm": 0.005
+      }
+    }
+  }
+}

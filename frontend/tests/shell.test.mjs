@@ -276,7 +276,23 @@ test("active configurator consumes live catalogue options rather than mock dimen
   assert.match(live, /thread_length_options/);
   assert.match(live, /standard_ambiguous/);
   assert.match(live, /selectedIdentity/);
-  assert.match(html, /M1\.6\.3\.4/);
+  assert.match(html, /M1\.6\.4\.2\.2/);
   assert.doesNotMatch(html, /Illustrative data/);
   assert.match(html, /Loading the authoritative catalogue/);
+});
+
+
+test("preview integration uses the local Three.js module and exposes the signed lifecycle", async () => {
+  const app = await read("app.js");
+  const viewer = await read("preview-viewer.js");
+  const html = await read("index.html");
+  assert.match(app, /fetchPreview/);
+  assert.match(app, /parsePreviewMesh/);
+  assert.match(app, /PreviewViewer/);
+  assert.match(app, /loadPreviewForArtifact/);
+  assert.match(viewer, /from "\.\/vendor\/three\.module\.js"/);
+  assert.doesNotMatch(viewer, /https?:\/\//);
+  assert.match(html, /preview-viewer/);
+  assert.match(html, /Retry preview/);
+  assert.match(html, /id="fit-view"/);
 });

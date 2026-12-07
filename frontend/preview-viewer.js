@@ -24,9 +24,10 @@ const MATERIAL_COLOR = 0x8b989b;
 const MODES = new Set(["rotate", "zoom", "pan"]);
 
 export class PreviewViewer {
-  constructor(container, { onError = null } = {}) {
+  constructor(container, { onError = null, onDispose = null } = {}) {
     this.container = container;
     this.onError = onError;
+    this.onDispose = onDispose;
     this.canvas = null;
     this.renderer = null;
     this.scene = null;
@@ -61,9 +62,16 @@ export class PreviewViewer {
     };
   }
 
+  isUsable() {
+    return Boolean(
+      !this.disposed && this.available &&
+      this.renderer && this.scene && this.camera && this.canvas,
+    );
+  }
+
   initialize() {
-    if (this.available) return true;
     if (this.disposed) return false;
+    if (this.available) return true;
     try {
       this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -166,7 +174,7 @@ export class PreviewViewer {
   }
 
   setMesh(meshData) {
-    if (!this.available) throw new Error("The 3D renderer is not available.");
+    if (!this.isUsable() || !this.material) throw new Error("The 3D renderer is not available.");
     this.clearMesh();
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(meshData.positions, 3));
@@ -234,6 +242,7 @@ export class PreviewViewer {
   }
 
   setVisible(visible) {
+    if (this.disposed) return;
     if (this.canvas) this.canvas.hidden = !visible;
     if (this.triad && !visible) this.triad.hidden = true;
     if (visible) {
@@ -244,6 +253,7 @@ export class PreviewViewer {
 
   setMode(mode) {
     this.mode = MODES.has(mode) ? mode : "rotate";
+    if (this.disposed) return this.mode;
     if (this.canvas) {
       this.canvas.dataset.mode = this.mode;
       this.canvas.classList.toggle("mode-rotate", this.mode === "rotate");
@@ -258,21 +268,21 @@ export class PreviewViewer {
   }
 
   fit() {
-    if (!this.available || !this.cameraState) return null;
+    if (!this.isUsable() || !this.cameraState) return null;
     const next = fitCamera(this.cameraState, { aspect: this._aspect() });
     this._commit(next);
     return this.cameraState;
   }
 
   reset() {
-    if (!this.available || !this.cameraState) return null;
+    if (!this.isUsable() || !this.cameraState) return null;
     const next = resetCamera(this.cameraState, { aspect: this._aspect() });
     this._commit(next);
     return this.cameraState;
   }
 
   resize() {
-    if (!this.available || !this.renderer || !this.camera) return;
+    if (!this.isUsable() || !this.material) return;
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
     this.renderer.setSize(width, height, false);
@@ -436,12 +446,17 @@ export class PreviewViewer {
       triangleCount: this.meshData.triangleCount,
       positionSum: Number(positionSum.toFixed(4)),
       normalSum: Number(normalSum.toFixed(4)),
+      positionHash: hashBufferView(this.meshData.positions),
+      normalHash: hashBufferView(this.meshData.normals),
+      indexHash: hashBufferView(this.meshData.indices),
     };
   }
 
   getStats() {
     return {
       available: this.available,
+      disposed: this.disposed,
+      usable: this.isUsable(),
       vertexCount: this.meshData?.vertexCount ?? 0,
       triangleCount: this.meshData?.triangleCount ?? 0,
       geometries: this.renderer?.info?.memory?.geometries ?? 0,
@@ -454,6 +469,7 @@ export class PreviewViewer {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.available = false;
     this.cancelGesture();
     if (this.frame != null) cancelAnimationFrame(this.frame);
     this.frame = null;
@@ -480,9 +496,21 @@ export class PreviewViewer {
     this.scene = null;
     this.camera = null;
     this.material = null;
+    this.onDispose?.(this);
   }
 }
 
 function clampDepth(value) {
   return Math.min(1, Math.max(0, (value + 1) / 2));
+}
+
+
+function hashBufferView(view) {
+  const bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+  let hash = 2166136261;
+  for (let index = 0; index < bytes.length; index += 1) {
+    hash ^= bytes[index];
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
 }

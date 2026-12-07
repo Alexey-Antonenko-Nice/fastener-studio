@@ -272,16 +272,43 @@ navigation schedules frames only while needed. Pointer/controller resources are
 removed on viewer disposal.
 
 Measured browser interaction on the 1366×768 software WebGL run averaged ~13 ms per
-frame during a real middle-drag; no network requests occurred. Short desktop layouts
-remain usable but the 1280×720 viewport is constrained (see external responsive
-evidence); a focused layout correction is deferred rather than redesigning the
-workspace.
+frame during a real middle-drag; no network requests occurred.
 
-## M1.6.4.3 prerequisites
+## Integrated workspace ergonomics (M1.6.4.3)
 
-- Preserve camera conventions, source coordinates, preview lifecycle/security and
-  disabled STEP download until M1.6.5.
+The model is the dominant central element. Short-desktop CSS compacts the header,
+hides the footer, tightens workspace/panel gaps and places Generate plus disabled
+Download in one two-column action row. Summary and control font sizes are unchanged.
+Measured canvas sizes after the correction: **1920 892×537**, **1366 639×360**,
+**1280 596×312**, mobile **329×248** (no regression).
+
+Expanded inspection mode (`Expand` / `Restore`, Escape to close) toggles
+`body.viewer-expanded` and reuses the same canvas, renderer, camera and mesh. It
+hides the side panels/topbar/footer and summary to provide a 1338×664 canvas at
+1366×768, preserves camera target/orientation/zoom and mesh buffer hashes, makes no
+network request and restores focus on close. Selection invalidation closes expanded
+mode and clears the obsolete model.
+
+User-facing future-milestone/duplicate copy was removed. One concise state message
+is retained per generation/preview state; STEP download is explicitly "not yet
+available" and remains disabled.
+
+## Viewer lifecycle correction (M1.6.4.3.1)
+
+A disposed viewer previously retained `available=true`; a later preview could reuse
+it and call `scene.add()` on a null scene, producing persistent preview failure. The
+viewer now invalidates `available` on disposal, exposes `isUsable()`, and notifies the
+app to unregister itself. The app disposes stale viewers and creates a valid one on
+the next preview; a failed initialization no longer permanently blocks Retry. The
+generated STEP artifact is retained and retry/recovery does not regenerate CAD.
+Expanded mode remains CSS-only and does not dispose the active viewer.
+
+## M1.6.5 prerequisites
+
+- Preserve camera conventions, source coordinates, preview lifecycle/security,
+  expanded-mode resource reuse and disabled STEP download until STEP delivery is
+  implemented.
+- Implement STEP download only with signed artifact lifecycle, source verification,
+  scoped access and explicit user action.
 - Consider reliable B-rep edge data only if a future backend contract supplies it.
-- Consider a focused short-desktop viewport height correction if manual acceptance
-  confirms it is needed; do not shrink summary text implicitly.
 - Consider directory-fsync durability and targeted orphan cleanup only with tests.

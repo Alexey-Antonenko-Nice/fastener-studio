@@ -652,6 +652,32 @@ remove handlers; only the current ready preview enables controls. Resize preserv
 user target/orientation/zoom while updating projection.
 
 Camera interaction makes no mechanical API, preview, worker or cache request.
+### Integrated viewer ergonomics (M1.6.4.3)
+
+The central viewport uses compact short-desktop chrome: the brand block collapses,
+the footer is hidden, workspace/panel gaps shrink, the summary is compact and the
+Generate/disabled-Download actions share one two-column row. This is CSS-only; no
+control or summary font is reduced. Measured canvas results: 1920 892×537, 1366
+639×360, 1280 596×312, mobile 329×248.
+
+Expanded mode toggles `body.viewer-expanded`, makes the existing viewport-region a
+fixed application-level overlay, hides side panels/topbar/footer and the central
+summary, and reuses the same renderer, canvas, camera, model and orientation triad.
+The Expand button becomes Restore; Escape restores; focus returns to a usable
+control. Selection invalidation closes expanded mode and clears the viewer. Entering
+or leaving makes no API/preview/worker request; camera target/orientation/zoom and
+mesh buffer hashes are unchanged.
+
+### Viewer lifecycle correction (M1.6.4.3.1)
+
+`PreviewViewer.dispose()` now atomically invalidates `available`, clears scene/camera/
+canvas/material, and notifies the app through `onDispose`. `isUsable()` requires an
+undisposed, available viewer with live renderer, scene, camera and canvas. The app
+disposes/unregisters stale viewers and constructs a fresh one on the next preview;
+it no longer latches a failed initialization, so Retry can recover. A disposed viewer
+therefore cannot be reused for `setMesh`, and a failed preview does not poison later
+generation. Expanded mode remains presentation-only and does not dispose the viewer.
+
 ## Testing
 
 Planned: every supported dimensional combination at resolver level; representative boundary

@@ -1,0 +1,464 @@
+{
+  "actual_representation": "simplified",
+  "artifact": {
+    "bytes": 96472,
+    "filename": "artifact.step",
+    "sha256": "7b3c0f9251ec93b63f9466c30387909aefeed49dadf3206b2430be99113eb17c"
+  },
+  "cache_key": "25d3bb451361ce85639bc32170c2df6e96842c084feaf709f9a0236d4f6258b1",
+  "cache_schema_version": "1",
+  "created_at": "2026-12-07T10:16:50+00:00",
+  "dataset_id": "synth-nut-9076",
+  "dataset_revision": "2026-12-02.1",
+  "exporter_compatibility": "ocp-7.9.3.1-step-v1",
+  "generator_compatibility": "geometry-m1.5.3-v1",
+  "geometry_metadata": {
+    "actual_thread_representation": "simplified",
+    "analytical_volume_mm3": null,
+    "basic_internal_minor_diameter_mm": 2.458734122634726,
+    "basic_pitch_diameter_mm": 2.6752404735808355,
+    "bore_lower_entrance_depth_mm": 0.3,
+    "bore_lower_entrance_diameter_mm": 3.8,
+    "bore_upper_entrance_depth_mm": 0.3,
+    "bore_upper_entrance_diameter_mm": 3.8,
+    "coordinate_system": {
+      "axis": "Z",
+      "direction": "+Z",
+      "lower_bearing_plane": "Z=0",
+      "origin": "centre_of_lower_bearing_plane",
+      "units": "mm",
+      "upper_bearing_plane": "Z=nut_height"
+    },
+    "dataset_id": "synth-nut-9076",
+    "dataset_revision": "2026-12-02.1",
+    "effective_wrenching_height_mm": null,
+    "external_design_minor_diameter_mm": 2.3865653389860224,
+    "flange_cone_apex_z_mm": null,
+    "flange_cone_corner_intersection_z_mm": null,
+    "flange_cone_flat_intersection_z_mm": null,
+    "flange_diameter_mm": null,
+    "flange_thickness_mm": null,
+    "flange_upper_angle_deg": null,
+    "functional_thread": false,
+    "generator": "hex_nut",
+    "hex_orientation_deg": 30.0,
+    "ideal_corner_diameter_basis": "regular_hexagon_from_width_across_flats",
+    "ideal_corner_diameter_mm": 6.3508529610858835,
+    "minimum_remaining_wall_mm": 0.975426480542942,
+    "nominal_major_diameter_mm": 3.0,
+    "non_helical": true,
+    "notes": [
+      "Synthetic nut geometry; no ISO/DIN conformity or manufacturing claim.",
+      "Visual internal threads are non-helical annular grooves and are not functional.",
+      "The simplified bore is the nominal major diameter, not a minor-diameter/fit dimension."
+    ],
+    "nut_bottom_chamfer_axial_mm": 0.3,
+    "nut_bottom_chamfer_radial_mm": 0.3,
+    "nut_form": "normal",
+    "nut_height_mm": 2.4,
+    "nut_top_chamfer_axial_mm": 0.3,
+    "nut_top_chamfer_radial_mm": 0.3,
+    "pitch_mm": 0.5,
+    "production_supported": false,
+    "requested_thread_representation": "simplified",
+    "simplified_bore_diameter_mm": 2.458734122634726,
+    "simplified_bore_policy": "basic_internal_minor_diameter",
+    "standard_designation": "SYNTH 9076:2026",
+    "standard_edition": "2026",
+    "standard_schema_version": "1.4",
+    "thread_envelope": "internal_basic_minor_diameter_bore",
+    "thread_representation": "simplified",
+    "units": "mm",
+    "visual_bore_max_diameter_mm": null,
+    "visual_bore_min_diameter_mm": null,
+    "visual_crest_width_mm": null,
+    "visual_flank_axial_mm": null,
+    "visual_groove_count": null,
+    "visual_groove_pitch_mm": null,
+    "visual_included_flank_angle_deg": null,
+    "visual_internal_crest_diameter_mm": null,
+    "visual_internal_root_diameter_mm": null,
+    "visual_max_grooves": null,
+    "visual_phase_policy": null,
+    "visual_profile_policy": null,
+    "visual_radial_depth_mm": null,
+    "visual_region_end_mm": null,
+    "visual_region_start_mm": null,
+    "visual_root_width_mm": null,
+    "visual_tail_adjusted": null,
+    "visual_tail_length_mm": null,
+    "visual_tail_policy": null,
+    "width_across_flats_mm": 5.5
+  },
+  "input_identity": {
+    "classification": {
+      "category": "nut",
+      "variant": {
+        "nut_geometry": "hex"
+      }
+    },
+    "dimensions": {
+      "bore_lower_entrance_depth": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 300
+      },
+      "bore_lower_entrance_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 3800
+      },
+      "bore_upper_entrance_depth": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 300
+      },
+      "bore_upper_entrance_diameter": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 3800
+      },
+      "nut_bottom_chamfer_axial": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 300
+      },
+      "nut_bottom_chamfer_radial": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 300
+      },
+      "nut_height": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 2400
+      },
+      "nut_top_chamfer_axial": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 300
+      },
+      "nut_top_chamfer_radial": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 300
+      },
+      "width_across_flats": {
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mdeg": null,
+        "value_um": 5500
+      }
+    },
+    "length": null,
+    "production_supported": false,
+    "provenance": {
+      "reuse_notes": null,
+      "reuse_status": "internal_only",
+      "source_id": "synthetic-nut-fixture",
+      "verification_date": null,
+      "verification_status": "synthetic",
+      "verifier": null
+    },
+    "requested_representation": "simplified",
+    "thread": {
+      "coverage": "full",
+      "direction": "right",
+      "nominal_major_diameter_mm": "3.0",
+      "nominal_major_diameter_um": 3000,
+      "pitch_mm": "0.5",
+      "pitch_um": 500,
+      "series": "metric",
+      "threaded_length_mm": null,
+      "threaded_length_um": null,
+      "tolerance_class": "6H"
+    }
+  },
+  "kernel_compatibility": "cadquery-2.8.0/ocp-7.9.3.1.1",
+  "manifest_version": "1",
+  "measurements": {
+    "bbox_mm": [
+      -2.750000000000011,
+      2.7500000000000138,
+      -3.1754264805429417,
+      3.175426480542942,
+      -8.881784197001252e-16,
+      2.4000000000000004
+    ],
+    "brepcheck": true,
+    "edges": 61,
+    "faces": 23,
+    "free_edge_count": 0,
+    "ok": true,
+    "problems": [],
+    "shell_count": 1,
+    "solid_count": 1,
+    "volume_mm3": 49.436341674437536
+  },
+  "namespace": "development",
+  "production_supported": false,
+  "provenance": {
+    "reuse_notes": null,
+    "reuse_status": "internal_only",
+    "source_id": "synthetic-nut-fixture",
+    "verification_date": null,
+    "verification_status": "synthetic",
+    "verifier": null
+  },
+  "requested_representation": "simplified",
+  "resolved_identity": {
+    "dataset_id": "synth-nut-9076",
+    "dataset_revision": "2026-12-02.1",
+    "resolved_dimensions": {
+      "bore_lower_entrance_depth": {
+        "key": "bore_lower_entrance_depth",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.3",
+        "value_um": 300
+      },
+      "bore_lower_entrance_diameter": {
+        "key": "bore_lower_entrance_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "3.8",
+        "value_um": 3800
+      },
+      "bore_upper_entrance_depth": {
+        "key": "bore_upper_entrance_depth",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.3",
+        "value_um": 300
+      },
+      "bore_upper_entrance_diameter": {
+        "key": "bore_upper_entrance_diameter",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "3.8",
+        "value_um": 3800
+      },
+      "nut_bottom_chamfer_axial": {
+        "key": "nut_bottom_chamfer_axial",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.3",
+        "value_um": 300
+      },
+      "nut_bottom_chamfer_radial": {
+        "key": "nut_bottom_chamfer_radial",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.3",
+        "value_um": 300
+      },
+      "nut_height": {
+        "key": "nut_height",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "2.4",
+        "value_um": 2400
+      },
+      "nut_top_chamfer_axial": {
+        "key": "nut_top_chamfer_axial",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.3",
+        "value_um": 300
+      },
+      "nut_top_chamfer_radial": {
+        "key": "nut_top_chamfer_radial",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "0.3",
+        "value_um": 300
+      },
+      "width_across_flats": {
+        "key": "width_across_flats",
+        "kind": "length",
+        "modelling": null,
+        "source": "nominal",
+        "value_mm": "5.5",
+        "value_um": 5500
+      }
+    },
+    "selection": {
+      "category": "nut",
+      "diameter_um": 3000,
+      "geometry": "hex",
+      "pitch_um": 500,
+      "standard_preference": {
+        "dataset_id": "synth-nut-9076",
+        "edition": "2026",
+        "number": "9076",
+        "system": "SYNTH"
+      }
+    },
+    "standard": "SYNTH 9076:2026"
+  },
+  "standard": {
+    "designation": "SYNTH 9076:2026",
+    "edition": "2026",
+    "form": null,
+    "number": "9076",
+    "part": null,
+    "system": "SYNTH"
+  },
+  "validation": {
+    "common": {
+      "bbox_mm": [
+        -2.750000000000011,
+        2.7500000000000138,
+        -3.1754264805429417,
+        3.175426480542942,
+        -8.881784197001252e-16,
+        2.4000000000000004
+      ],
+      "brepcheck": true,
+      "edges": 61,
+      "faces": 23,
+      "free_edge_count": 0,
+      "ok": true,
+      "problems": [],
+      "shell_count": 1,
+      "solid_count": 1,
+      "volume_mm3": 49.436341674437536
+    },
+    "family": {
+      "checks": {
+        "positive_volume": true,
+        "single_valid_solid": true
+      },
+      "measured": {
+        "bbox_mm": {
+          "xmax": 2.7500000000000138,
+          "xmin": -2.750000000000011,
+          "ymax": 3.175426480542942,
+          "ymin": -3.1754264805429417,
+          "zmax": 2.4000000000000004,
+          "zmin": -8.881784197001252e-16
+        },
+        "size_mm": [
+          5.500000000000025,
+          6.350852961085884,
+          2.4000000000000012
+        ],
+        "solid_count": 1,
+        "valid": true,
+        "volume_mm3": 49.436341674437536
+      },
+      "metadata": {
+        "actual_thread_representation": "simplified",
+        "analytical_volume_mm3": null,
+        "basic_internal_minor_diameter_mm": 2.458734122634726,
+        "basic_pitch_diameter_mm": 2.6752404735808355,
+        "bore_lower_entrance_depth_mm": 0.3,
+        "bore_lower_entrance_diameter_mm": 3.8,
+        "bore_upper_entrance_depth_mm": 0.3,
+        "bore_upper_entrance_diameter_mm": 3.8,
+        "coordinate_system": {
+          "axis": "Z",
+          "direction": "+Z",
+          "lower_bearing_plane": "Z=0",
+          "origin": "centre_of_lower_bearing_plane",
+          "units": "mm",
+          "upper_bearing_plane": "Z=nut_height"
+        },
+        "dataset_id": "synth-nut-9076",
+        "dataset_revision": "2026-12-02.1",
+        "effective_wrenching_height_mm": null,
+        "external_design_minor_diameter_mm": 2.3865653389860224,
+        "flange_cone_apex_z_mm": null,
+        "flange_cone_corner_intersection_z_mm": null,
+        "flange_cone_flat_intersection_z_mm": null,
+        "flange_diameter_mm": null,
+        "flange_thickness_mm": null,
+        "flange_upper_angle_deg": null,
+        "functional_thread": false,
+        "generator": "hex_nut",
+        "hex_orientation_deg": 30.0,
+        "ideal_corner_diameter_basis": "regular_hexagon_from_width_across_flats",
+        "ideal_corner_diameter_mm": 6.3508529610858835,
+        "minimum_remaining_wall_mm": 0.975426480542942,
+        "nominal_major_diameter_mm": 3.0,
+        "non_helical": true,
+        "notes": [
+          "Synthetic nut geometry; no ISO/DIN conformity or manufacturing claim.",
+          "Visual internal threads are non-helical annular grooves and are not functional.",
+          "The simplified bore is the nominal major diameter, not a minor-diameter/fit dimension."
+        ],
+        "nut_bottom_chamfer_axial_mm": 0.3,
+        "nut_bottom_chamfer_radial_mm": 0.3,
+        "nut_form": "normal",
+        "nut_height_mm": 2.4,
+        "nut_top_chamfer_axial_mm": 0.3,
+        "nut_top_chamfer_radial_mm": 0.3,
+        "pitch_mm": 0.5,
+        "production_supported": false,
+        "requested_thread_representation": "simplified",
+        "simplified_bore_diameter_mm": 2.458734122634726,
+        "simplified_bore_policy": "basic_internal_minor_diameter",
+        "standard_designation": "SYNTH 9076:2026",
+        "standard_edition": "2026",
+        "standard_schema_version": "1.4",
+        "thread_envelope": "internal_basic_minor_diameter_bore",
+        "thread_representation": "simplified",
+        "units": "mm",
+        "visual_bore_max_diameter_mm": null,
+        "visual_bore_min_diameter_mm": null,
+        "visual_crest_width_mm": null,
+        "visual_flank_axial_mm": null,
+        "visual_groove_count": null,
+        "visual_groove_pitch_mm": null,
+        "visual_included_flank_angle_deg": null,
+        "visual_internal_crest_diameter_mm": null,
+        "visual_internal_root_diameter_mm": null,
+        "visual_max_grooves": null,
+        "visual_phase_policy": null,
+        "visual_profile_policy": null,
+        "visual_radial_depth_mm": null,
+        "visual_region_end_mm": null,
+        "visual_region_start_mm": null,
+        "visual_root_width_mm": null,
+        "visual_tail_adjusted": null,
+        "visual_tail_length_mm": null,
+        "visual_tail_policy": null,
+        "width_across_flats_mm": 5.5
+      },
+      "ok": true,
+      "problems": [],
+      "tolerances": {
+        "bounding_mm": 1e-06,
+        "slice_mm": 0.005
+      }
+    }
+  }
+}

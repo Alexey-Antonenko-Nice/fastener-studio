@@ -1,4 +1,4 @@
-# Fastener Studio frontend (M1.6.4.2.3)
+# Fastener Studio frontend (M1.6.4.3)
 
 The frontend is a native ES-module application served directly by Flask. It
 uses a pinned, locally vendored Three.js build for the CAD preview renderer; it
@@ -29,7 +29,7 @@ startup with an empty production catalogue is a valid empty state.
 cd frontend
 npm ci          # reproducible install from package-lock.json
 npm run build   # syntax validation only; no bundle is generated
-npm test        # 124 tests; actual-mesh fixture when FS_PREVIEW_FIXTURE is supplied (otherwise 123 pass + 1 skip)
+npm test        # 126 tests; actual-mesh fixture when FS_PREVIEW_FIXTURE is supplied (otherwise 125 pass + 1 skip)
 ```
 
 ## Live catalogue and options

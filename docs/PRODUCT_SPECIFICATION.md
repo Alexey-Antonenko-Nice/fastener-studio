@@ -107,7 +107,11 @@ authorization. M1.6.4.2.2 renders the validated preview in the central viewport 
 vendored Three.js build, deterministic orthographic fitting, explicit preview
 loading/error/retry states and stale-response protection. M1.6.4.2.3 adds
 mid-drag orbit, Ctrl+middle pan, cursor-centered wheel zoom, toolbar modes, Fit and
-Reset, touch navigation and a live orientation triad. Camera interaction preserves
+Reset, touch navigation and a live orientation triad. M1.6.4.3 makes the generated
+model dominant, reclaims short-desktop canvas space, puts Generate and disabled
+Download on one compact action row, and provides an application-level expanded
+inspection mode. M1.6.4.3.1 corrects viewer lifecycle reuse after disposal so
+subsequent previews recover without CAD regeneration. Camera interaction preserves
 source coordinates and never regenerates CAD. STEP download remains disabled.
 A schematic is shown only before a valid generated preview exists; it is never
 presented as generated CAD.

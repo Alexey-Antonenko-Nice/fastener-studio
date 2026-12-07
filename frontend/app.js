@@ -65,8 +65,9 @@ let generationRun = 0;
 let previewAbort = null;
 let previewRun = 0;
 let previewViewer = null;
-let viewerInitError = null;
 let renderedArtifact = null;
+let expanded = false;
+let expandReturnFocus = null;
 let pendingFocus = null;
 const candidateDetailCache = new Map();
 
@@ -530,20 +531,34 @@ function handleViewerError(message) {
   render();
 }
 
+function viewerIsUsable(viewer) {
+  return Boolean(viewer?.isUsable?.());
+}
+
 function ensurePreviewViewer() {
-  if (viewerInitError) throw viewerInitError;
-  if (previewViewer?.available) return previewViewer;
+  if (!viewerIsUsable(previewViewer)) {
+    previewViewer?.dispose();
+    previewViewer = null;
+  }
+  if (viewerIsUsable(previewViewer)) return previewViewer;
   const host = byId("preview-viewer");
   if (!host) throw new Error("The preview viewport is unavailable.");
-  previewViewer = new PreviewViewer(host, { onError: handleViewerError });
+  const viewer = new PreviewViewer(host, {
+    onError: handleViewerError,
+    onDispose: (disposed) => {
+      if (previewViewer === disposed) previewViewer = null;
+      if (expanded) closeExpandedForInvalidPreview();
+    },
+  });
+  previewViewer = viewer;
   try {
-    previewViewer.initialize();
+    viewer.initialize();
   } catch (error) {
-    viewerInitError = error;
-    previewViewer = null;
+    if (previewViewer === viewer) previewViewer = null;
+    viewer.dispose();
     throw error;
   }
-  return previewViewer;
+  return viewer;
 }
 
 async function loadPreviewForArtifact(artifact = state.artifact) {
@@ -613,7 +628,12 @@ async function loadPreviewForArtifact(artifact = state.artifact) {
   } catch (error) {
     if (error?.name === "AbortError") return;
     if (previewStale(run, artifact, signature, requestEpoch, previewToken)) return;
-    previewViewer?.clear();
+    if (viewerIsUsable(previewViewer)) {
+      previewViewer.clear();
+    } else {
+      previewViewer?.dispose();
+      previewViewer = null;
+    }
     renderedArtifact = null;
     state = applyPreviewError(state, previewToken, artifact, signature, {
       code: error?.code ?? "preview_error",
@@ -648,17 +668,53 @@ function syncCameraControls(ready) {
   }
   byId("fit-view").disabled = !ready;
   byId("reset-view").disabled = !ready;
+  byId("expand-view").disabled = !ready;
+  if (!ready && expanded) closeExpandedForInvalidPreview();
+}
+
+function updateExpandedChrome() {
+  const button = byId("expand-view");
+  if (!button) return;
+  button.textContent = expanded ? "Restore" : "Expand";
+  button.setAttribute("aria-pressed", String(expanded));
+  button.title = expanded ? "Restore the workspace" : "Expand the model inspection view";
+  document.body.classList.toggle("viewer-expanded", expanded);
+}
+
+function setExpanded(next) {
+  if (next && !(renderedArtifact && state.preview?.status === "ready" && viewerIsUsable(previewViewer))) return;
+  if (next === expanded) return;
+  if (next) expandReturnFocus = document.activeElement;
+  expanded = next;
+  updateExpandedChrome();
+  render();
+  requestAnimationFrame(() => previewViewer?.resize());
+  if (!next) {
+    const target = expandReturnFocus;
+    if (target instanceof HTMLElement && target.isConnected && target.offsetParent !== null) {
+      target.focus({ preventScroll: true });
+    } else {
+      byId("expand-view")?.focus({ preventScroll: true });
+    }
+  }
+}
+
+function closeExpandedForInvalidPreview() {
+  if (!expanded) return;
+  expanded = false;
+  updateExpandedChrome();
+  requestAnimationFrame(() => previewViewer?.resize());
 }
 
 function setCameraMode(mode) {
-  if (!previewViewer?.available || !renderedArtifact) return;
+  if (!viewerIsUsable(previewViewer) || !renderedArtifact) return;
   previewViewer.setMode(mode);
   syncCameraControls(true);
   previewViewer.canvas?.focus({ preventScroll: true });
 }
 
 function resetCameraView() {
-  if (!previewViewer?.available || !renderedArtifact) return;
+  if (!viewerIsUsable(previewViewer) || !renderedArtifact) return;
   previewViewer.reset();
   syncCameraControls(true);
 }
@@ -679,7 +735,8 @@ function renderViewport() {
     state.artifact && state.request?.status === "ready" &&
     signature && state.artifact.signature === signature,
   );
-  const ready = preview.status === "ready" && renderedArtifact && previewViewer?.available;
+  const ready = preview.status === "ready" && renderedArtifact && viewerIsUsable(previewViewer);
+  if (!ready && expanded) closeExpandedForInvalidPreview();
   const loading = preview.status === "loading" || preview.status === "pending";
   const failed = preview.status === "error" || preview.status === "unsupported";
 
@@ -691,13 +748,13 @@ function renderViewport() {
     previewViewer.setVisible(true);
     previewViewer.resize();
     badge.textContent = "CAD-DERIVED PREVIEW";
-    status.textContent = `CAD-derived preview · cache ${preview.cache ?? "UNKNOWN"}`;
+    status.textContent = `CAD-derived preview · cache ${preview.cache ?? "UNKNOWN"}${expanded ? " · expanded" : ""}`;
     syncCameraControls(true);
     stage.dataset.previewVertices = String(preview.vertexCount ?? 0);
     stage.dataset.previewTriangles = String(preview.triangleCount ?? 0);
     stage.dataset.previewCache = String(preview.cache ?? "");
     const footnote = document.querySelector(".viewport-footnote");
-    if (footnote) footnote.textContent = "CAD-derived preview · Middle-drag rotate · Ctrl+middle-drag pan · Wheel zoom · F fit · STEP download disabled until M1.6.5.";
+    if (footnote) footnote.textContent = "CAD-derived preview · Middle-drag rotate · Ctrl+middle-drag pan · Wheel zoom · F fit · STEP download is not yet available.";
     return;
   }
 
@@ -762,7 +819,7 @@ function renderViewport() {
   retry.hidden = true;
   status.textContent = "Preview unavailable · placeholder view";
   const footnote = document.querySelector(".viewport-footnote");
-  if (footnote) footnote.textContent = "The final interactive 3D view and STEP delivery are planned for subsequent milestones.";
+  if (footnote) footnote.textContent = "Generate a model to inspect its authoritative CAD-derived preview. STEP download is not yet available.";
   prefixPreviewIcon(family);
 }
 
@@ -1426,7 +1483,7 @@ function renderControls() {
       state.availableOptions.heads.map((value) => ({ value, label: headFormLabel(value), image: headFormImages[value] })),
       s.headForm,
       (value) => { state = updateLiveSelection(state, { headForm: value }); render(); refreshOptions(); },
-      "Head form availability comes from the live catalogue. Dimensions resolve after compatible identity selection.",
+      "Catalogue-backed head options.",
       2, false,
     ));
   }
@@ -1437,7 +1494,7 @@ function renderControls() {
       state.availableOptions.points.map((value) => ({ value, label: optionLabel("point", value), image: `assets/fasteners/point-${value}.svg` })),
       s.point,
       (value) => { state = updateLiveSelection(state, { point: value }); render(); refreshOptions(); },
-      "Point availability comes from the live catalogue. The point is included in nominal length.",
+      "Catalogue-backed point; included in nominal length.",
       2, false,
     ));
   }
@@ -1452,7 +1509,7 @@ function renderControls() {
       })),
       s.nutForm,
       (value) => { state = updateLiveSelection(state, { nutForm: value }); render(); refreshOptions(); },
-      "Nut form availability comes from the live catalogue.",
+      "Catalogue-backed nut forms.",
       2, false,
     ));
   }
@@ -1467,7 +1524,7 @@ function renderControls() {
       })),
       s.washerForm,
       (value) => { state = updateLiveSelection(state, { washerForm: value }); render(); refreshOptions(); },
-      "Washer form availability comes from the live catalogue.",
+      "Catalogue-backed washer forms.",
       2, false,
     ));
   }
@@ -1517,17 +1574,17 @@ function renderControls() {
       onCommit: (value) => {
         state = updateLiveSelection(state, { diameterMm: value }); render(); refreshOptions();
       },
-      help: "Discrete catalogue diameters. Enter M8, 8, 8.0 or 8,0.",
+      help: "Catalogue diameters; M8 / 8 / 8.0 / 8,0.",
       kind: "diameter",
       disabled: dependentDisabled,
     }));
   }
   if (controls.includes("length")) {
     const help = state.familyId === "countersunk"
-      ? "Nominal length includes the countersunk head. Discrete catalogue lengths only."
+      ? "Catalogue length; includes countersunk head."
       : state.familyId === "set-screw"
-        ? "Nominal length includes the point. Discrete catalogue lengths only."
-        : "Discrete catalogue lengths. Enter 20, 20.0 or 20,0.";
+        ? "Catalogue length; includes the point."
+        : "Catalogue nominal lengths.";
     container.append(makeDiscreteSlider({
       id: "length",
       label: "Nominal length",
@@ -1549,7 +1606,7 @@ function renderControls() {
       onCommit: (value) => {
         state = updateLiveSelection(state, { threadLength: parseLiveThreadLength(value) }); render(); refreshOptions();
       },
-      help: "Full or an exact partial length from the live catalogue. Enter Full or a numeric value.",
+      help: "Catalogue Full or exact partial length.",
       kind: "thread",
       disabled: dependentDisabled,
       onUnresolved: (text) => {
@@ -1567,7 +1624,7 @@ function renderControls() {
       onCommit: (value) => {
         state = updateLiveSelection(state, { pitchMm: value }); render(); refreshOptions();
       },
-      help: "Discrete catalogue pitches. Enter 1.25 or 1,25.",
+      help: "Catalogue pitches; 1.25 or 1,25.",
       disabled: dependentDisabled,
     }));
   }
@@ -1577,7 +1634,7 @@ function renderControls() {
       { value: "visual", label: "Visual" },
     ], s.appearance, (value) => {
       state = updateLiveSelection(state, { appearance: value }); render(); refreshOptions();
-    }, "Representations advertised by the live catalogue.", dependentDisabled));
+    }, "Catalogue-backed thread representation.", dependentDisabled));
   }
 
 }
@@ -1621,23 +1678,6 @@ function summaryNote(resolveStatus) {
   return "Resolution is waiting for a complete selection and compatible options.";
 }
 
-function placeholderCopy() {
-  const description = liveSelectionDescription(state);
-  const generated = Boolean(
-    state.artifact && state.request?.status === "ready" &&
-    state.artifact.signature === generationSignature(state),
-  );
-  if (generated) {
-    return `${description} — schematic placeholder; CAD artifact generated, interactive preview in M1.6.4.`;
-  }
-  if (state.request?.status === "generating") {
-    return `${description} — schematic placeholder; CAD generation in progress.`;
-  }
-  if (state.request?.status === "error") {
-    return `${description} — schematic placeholder; generation failed.`;
-  }
-  return `${description} — schematic placeholder, not generated CAD.`;
-}
 
 function renderSummary() {
   const list = byId("summary-list");
@@ -1745,8 +1785,8 @@ function renderDownload() {
   download.disabled = true;
   download.setAttribute("aria-disabled", "true");
   byId("download-status").textContent = artifactValid
-    ? "Artifact ready. STEP download remains disabled until M1.6.5."
-    : "STEP download is disabled until M1.6.5.";
+    ? "STEP download is not yet available."
+    : "STEP download is not yet available.";
 }
 
 function render() {
@@ -1800,6 +1840,13 @@ byId("generate-model").addEventListener("click", generateCurrentModel);
 byId("preview-retry").addEventListener("click", retryPreview);
 byId("fit-view").addEventListener("click", () => previewViewer?.fit());
 byId("reset-view").addEventListener("click", resetCameraView);
+byId("expand-view").addEventListener("click", () => setExpanded(!expanded));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && expanded) {
+    event.preventDefault();
+    setExpanded(false);
+  }
+});
 for (const [mode, id] of Object.entries(CAMERA_MODE_BUTTONS)) {
   byId(id).addEventListener("click", () => setCameraMode(mode));
 }

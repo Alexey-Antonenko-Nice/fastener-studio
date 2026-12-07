@@ -1,0 +1,51 @@
+{
+  "angular_deflection_rad": 0.2,
+  "bbox_mm": [
+    -2.75,
+    2.7500000000000004,
+    -3.175426480543,
+    3.175426480543,
+    0.0,
+    2.4
+  ],
+  "cache_schema_version": "1",
+  "crease_angle_deg": 35.0,
+  "created_at": "2026-12-07T10:17:10+00:00",
+  "exporter_compatibility": "tessellation-m1.6.4.1-v1",
+  "format": "indexed-mesh-v1",
+  "format_version": 1,
+  "kernel_compatibility": "cadquery-2.8.0/ocp-7.9.3.1.1",
+  "linear_deflection_mm": 0.02,
+  "manifest_version": "1",
+  "namespace": "development",
+  "preview": {
+    "bytes": 96160,
+    "filename": "preview.bin",
+    "sha256": "86a297492f5c92e0ddad1f50ec944f5667f8aee92442b29441b238e2cd77df9b"
+  },
+  "preview_identity": "3aca332cfd69f463b86d8e01f8bc68d40386ad6b3a18af6feaede2028b7ddcab",
+  "source_bytes": 127067,
+  "source_sha256": "45b045b1993f4ce87292221e4174181081735616a3cf710e8285c99b6954150c",
+  "source_step_cache_key": "e5d61f103a5a816b78c4587c958ddf98ed2dbdd58a8e90627bcb69c3984ea0b4",
+  "triangle_count": 2792,
+  "validation": {
+    "area_epsilon_mm2": 1e-10,
+    "bbox_error_mm": 1.3988810110276972e-13,
+    "bbox_tolerance_mm": 0.05,
+    "boundary_edge_count": 0,
+    "crease_angle_deg": 35.0,
+    "degenerate_triangle_count": 0,
+    "finite_normals": true,
+    "finite_positions": true,
+    "inconsistent_winding_edge_count": 0,
+    "indices_in_range": true,
+    "mesh_volume_mm3": 47.98678639413361,
+    "nonmanifold_edge_count": 0,
+    "ok": true,
+    "problems": [],
+    "shape_volume_mm3": 47.94942800560641,
+    "volume_relative_deviation": 0.0007791206294021811,
+    "volume_relative_tolerance": 0.02
+  },
+  "vertex_count": 2610
+}

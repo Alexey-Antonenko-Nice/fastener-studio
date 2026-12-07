@@ -221,7 +221,9 @@ test("desktop layout constrains workspace height and scrolls parameters independ
   assert.match(css, /height: 100vh/);
   assert.match(css, /grid-auto-rows: minmax\(0, 1fr\)/);
   assert.match(css, /config-controls[\s\S]*overflow-y: auto/);
-  assert.match(css, /central-summary[\s\S]*min-height: 215px/);
+  assert.match(css, /central-summary[\s\S]*min-height: 0/);
+  assert.match(css, /download-block[\s\S]*grid-template-columns/);
+  assert.match(css, /body\.viewer-expanded/);
 });
 
 
@@ -276,7 +278,7 @@ test("active configurator consumes live catalogue options rather than mock dimen
   assert.match(live, /thread_length_options/);
   assert.match(live, /standard_ambiguous/);
   assert.match(live, /selectedIdentity/);
-  assert.match(html, /M1\.6\.4\.2\.3/);
+  assert.match(html, /M1\.6\.4\.3/);
   assert.doesNotMatch(html, /Illustrative data/);
   assert.match(html, /Loading the authoritative catalogue/);
 });
@@ -295,4 +297,32 @@ test("preview integration uses the local Three.js module and exposes the signed 
   assert.match(html, /preview-viewer/);
   assert.match(html, /Retry preview/);
   assert.match(html, /id="fit-view"/);
+});
+
+
+test("integrated viewer shell exposes compact actions, expanded mode and current messages", async () => {
+  const app = await read("app.js");
+  const html = await read("index.html");
+  assert.match(html, /id="expand-view"/);
+  assert.match(html, /class="download-block"/);
+  assert.doesNotMatch(html, /download-hint/);
+  assert.doesNotMatch(html, /M1\.6\.5/);
+  assert.doesNotMatch(app, /M1\.6\.5/);
+  assert.doesNotMatch(app, /subsequent milestone/);
+  assert.match(app, /function setExpanded/);
+  assert.match(app, /viewer-expanded/);
+  assert.match(app, /Escape/);
+  assert.match(app, /STEP download is not yet available/);
+});
+
+
+test("viewer disposal invalidates usability and app recoverably recreates it", async () => {
+  const viewer = await read("preview-viewer.js");
+  const app = await read("app.js");
+  assert.match(viewer, /isUsable\(\)/);
+  assert.match(viewer, /this\.disposed = true;\n    this\.available = false;/);
+  assert.match(viewer, /onDispose\?\.\(this\)/);
+  assert.match(app, /function viewerIsUsable/);
+  assert.match(app, /onDispose:/);
+  assert.doesNotMatch(app, /if \(viewerInitError\) throw viewerInitError/);
 });

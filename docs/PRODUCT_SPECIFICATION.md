@@ -111,8 +111,11 @@ Reset, touch navigation and a live orientation triad. M1.6.4.3 makes the generat
 model dominant, reclaims short-desktop canvas space, puts Generate and disabled
 Download on one compact action row, and provides an application-level expanded
 inspection mode. M1.6.4.3.1 corrects viewer lifecycle reuse after disposal so
-subsequent previews recover without CAD regeneration. Camera interaction preserves
-source coordinates and never regenerates CAD. STEP download remains disabled.
+subsequent previews recover without CAD regeneration. M1.6.5 enables verified STEP
+delivery: the current authorized artifact bytes are bounded-retrieved, SHA-256
+verified and saved with a descriptive filename. Download is independent of the
+preview/WebGL state; it never regenerates CAD. Camera interaction preserves source
+coordinates and never regenerates CAD.
 A schematic is shown only before a valid generated preview exists; it is never
 presented as generated CAD.
 Preview meshes are access-scoped exactly like artifact metadata/download and are

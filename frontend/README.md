@@ -1,4 +1,4 @@
-# Fastener Studio frontend (M1.6.4.3)
+# Fastener Studio frontend (M1.6.5)
 
 The frontend is a native ES-module application served directly by Flask. It
 uses a pinned, locally vendored Three.js build for the CAD preview renderer; it
@@ -29,7 +29,7 @@ startup with an empty production catalogue is a valid empty state.
 cd frontend
 npm ci          # reproducible install from package-lock.json
 npm run build   # syntax validation only; no bundle is generated
-npm test        # 126 tests; actual-mesh fixture when FS_PREVIEW_FIXTURE is supplied (otherwise 125 pass + 1 skip)
+npm test        # 132 tests; actual-mesh fixture when FS_PREVIEW_FIXTURE is supplied (otherwise 131 pass + 1 skip)
 ```
 
 ## Live catalogue and options
@@ -175,6 +175,17 @@ zoom, toolbar Rotate/Zoom/Pan left-drag modes, Fit (F) and Reset. Source millime
 Z-up orientation and the mechanical mesh are preserved; the orbit target is derived
 from model bounds. The live orientation triad follows the actual camera. STEP
 download remains disabled until M1.6.5; edge rendering is deferred.
+
+## Verified STEP downloading (M1.6.5)
+
+Download STEP uses the signed artifact's `download_url` only. The browser performs a
+bounded same-origin Fetch, verifies `application/step`, declared/actual bytes and
+SHA-256 with Web Crypto, then initiates a Blob/anchor download with the server's
+descriptive filename. The artifact is not regenerated and preview/WebGL state is
+irrelevant. Download state is correlated to the current selection, generation and
+artifact; rapid duplicate clicks are suppressed, stale retrieval is aborted, network
+errors retain the artifact for retry, and expired/unavailable artifacts disable the
+button while enabling explicit Generate. A 16 MiB bound caps memory use.
 
 ## CAD generation and artifact state
 

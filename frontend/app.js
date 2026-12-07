@@ -1,7 +1,7 @@
 // Fastener Studio M1.6.3.2 live catalogue/options configurator.
 // Vanilla ES modules: no framework, no bundler, no JavaScript geometry engine.
 
-import { fetchCatalogue, fetchOptions, fetchPreview, generateModel, resolveSelection } from "./api-client.js";
+import { downloadArtifact, downloadUrlValid, fetchCatalogue, fetchOptions, fetchPreview, generateModel, resolveSelection } from "./api-client.js";
 import { parsePreviewMesh } from "./preview-parser.js";
 import { PreviewViewer } from "./preview-viewer.js";
 import { previewResponseIsCurrent } from "./preview-state.js";
@@ -49,8 +49,12 @@ import {
   setCatalogueLoading,
   updateLiveSelection,
   visibleControls,
+  applyDownloadError,
+  applyDownloadStarted,
+  beginDownloadRequest,
   canDownload,
   canRetryPreview,
+  resetDownload,
 } from "./live-state.js";
 import { buildSummaryGroups, candidateDiscriminators } from "./resolved-summary.js";
 
@@ -66,6 +70,7 @@ let previewAbort = null;
 let previewRun = 0;
 let previewViewer = null;
 let renderedArtifact = null;
+let downloadAbort = null;
 let expanded = false;
 let expandReturnFocus = null;
 let pendingFocus = null;
@@ -561,6 +566,116 @@ function ensurePreviewViewer() {
   return viewer;
 }
 
+function safeDownloadFilename(value) {
+  if (typeof value !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,118}\.step$/i.test(value)) {
+    throw new Error("The artifact filename is not safe for browser delivery.");
+  }
+  if (value.includes("..") || value.includes("/") || value.includes("\\")) {
+    throw new Error("The artifact filename is not safe for browser delivery.");
+  }
+  return value;
+}
+
+function downloadStale(run, artifact, signature, requestEpoch) {
+  return (
+    state.download?.run !== run ||
+    state.request?.epoch !== requestEpoch ||
+    state.artifact?.id !== artifact.id ||
+    state.artifact?.sha256 !== artifact.sha256 ||
+    state.artifact?.signature !== signature ||
+    generationSignature(state) !== signature
+  );
+}
+
+function syncDownloadArtifact() {
+  const download = state.download;
+  if (!download || download.status !== "downloading") return;
+  const signature = generationSignature(state);
+  if (!state.artifact || state.artifact.id !== download.artifactId ||
+      state.artifact.signature !== signature) {
+    downloadAbort?.abort();
+    downloadAbort = null;
+    state = resetDownload(state);
+  }
+}
+
+async function downloadCurrentArtifact() {
+  if (!canDownload(state)) return;
+  const artifact = state.artifact;
+  const signature = generationSignature(state);
+  const requestEpoch = state.request?.epoch;
+  if (!artifact || !signature || !requestEpoch) return;
+  let filename;
+  try {
+    filename = safeDownloadFilename(artifact.filename);
+  } catch (error) {
+    state = applyDownloadError(state, state.download?.run ?? 0, artifact, {
+      code: "download_invalid_filename",
+      message: error.message,
+    });
+    render();
+    return;
+  }
+  if (!downloadUrlValid(artifact.downloadUrl)) {
+    state = applyDownloadError(state, state.download?.run ?? 0, artifact, {
+      code: "download_invalid_url",
+      message: "The artifact download URL is not authorized.",
+    });
+    render();
+    return;
+  }
+  state = beginDownloadRequest(state, artifact);
+  const run = state.download.run;
+  downloadAbort?.abort();
+  const controller = new AbortController();
+  downloadAbort = controller;
+  const timingStarted = performance.now();
+  render();
+  try {
+    const transfer = await downloadArtifact(artifact.downloadUrl, {
+      signal: controller.signal,
+      expectedBytes: artifact.bytes,
+      expectedSha256: artifact.sha256,
+    });
+    if (downloadStale(run, artifact, signature, requestEpoch)) return;
+    const blob = new Blob([transfer.bytes], { type: "application/step" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.rel = "noopener";
+    anchor.style.display = "none";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    const initiationMs = performance.now() - timingStarted;
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.__fastenerDownloadMetrics = {
+      artifactId: artifact.id,
+      bytes: transfer.bytesLength,
+      sha256: transfer.sha256,
+      networkMs: transfer.networkMs,
+      verificationMs: transfer.verificationMs,
+      initiationMs,
+      totalMs: performance.now() - timingStarted,
+    };
+    state = applyDownloadStarted(state, run, artifact);
+    render();
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+    if (downloadStale(run, artifact, signature, requestEpoch)) return;
+    state = applyDownloadError(state, run, artifact, {
+      code: error?.code ?? "download_error",
+      message: error?.message ?? "The STEP download failed.",
+      status: error?.status ?? 0,
+      requestId: error?.requestId ?? null,
+    });
+    render();
+  } finally {
+    if (downloadAbort === controller) downloadAbort = null;
+  }
+}
+
 async function loadPreviewForArtifact(artifact = state.artifact) {
   if (!artifact?.previewUrl || !state.artifact || state.artifact.id !== artifact.id) return;
   const signature = generationSignature(state);
@@ -754,7 +869,7 @@ function renderViewport() {
     stage.dataset.previewTriangles = String(preview.triangleCount ?? 0);
     stage.dataset.previewCache = String(preview.cache ?? "");
     const footnote = document.querySelector(".viewport-footnote");
-    if (footnote) footnote.textContent = "CAD-derived preview · Middle-drag rotate · Ctrl+middle-drag pan · Wheel zoom · F fit · STEP download is not yet available.";
+    if (footnote) footnote.textContent = "CAD-derived preview · Middle-drag rotate · Ctrl+middle-drag pan · Wheel zoom · F fit · Download STEP available.";
     return;
   }
 
@@ -819,7 +934,7 @@ function renderViewport() {
   retry.hidden = true;
   status.textContent = "Preview unavailable · placeholder view";
   const footnote = document.querySelector(".viewport-footnote");
-  if (footnote) footnote.textContent = "Generate a model to inspect its authoritative CAD-derived preview. STEP download is not yet available.";
+  if (footnote) footnote.textContent = "Generate a model to inspect its authoritative CAD-derived preview. Download STEP enables after generation.";
   prefixPreviewIcon(family);
 }
 
@@ -1752,14 +1867,15 @@ function renderDownload() {
   );
   const generating = request.status === "generating";
   const eligible = canGenerate(state);
+  const download = state.download ?? { status: "idle", error: null, artifactUnavailable: false };
 
   generate.disabled = generating || !eligible;
   generate.setAttribute("aria-disabled", String(generate.disabled));
   generate.classList.toggle("is-generating", generating);
   byId("generate-label").textContent = generating
     ? "Generating 3D model…"
-    : request.status === "error"
-      ? "Retry generation"
+    : request.status === "error" || download.artifactUnavailable
+      ? "Generate 3D model"
       : artifactValid
         ? "Model generated"
         : "Generate 3D model";
@@ -1781,16 +1897,36 @@ function renderDownload() {
     generateStatus.textContent = "Generation unavailable.";
   }
 
-  const download = byId("download-step");
-  download.disabled = true;
-  download.setAttribute("aria-disabled", "true");
-  byId("download-status").textContent = artifactValid
-    ? "STEP download is not yet available."
-    : "STEP download is not yet available.";
+  const downloadButton = byId("download-step");
+  const downloadStatus = byId("download-status");
+  const downloadReady = canDownload(state);
+  downloadButton.disabled = !downloadReady;
+  downloadButton.setAttribute("aria-disabled", String(downloadButton.disabled));
+  downloadButton.title = artifactValid
+    ? `Download ${artifact.filename} (${artifact.bytes} bytes, SHA-256 ${artifact.sha256})`
+    : "Generate a model to enable STEP download.";
+  if (!artifactValid) {
+    downloadStatus.textContent = "Generate a model to enable STEP download.";
+  } else if (download.status === "downloading") {
+    downloadButton.textContent = "Preparing download…";
+    downloadStatus.textContent = "Preparing download…";
+  } else if (download.status === "started") {
+    downloadButton.textContent = "Download STEP";
+    downloadStatus.textContent = "Download started.";
+  } else if (download.status === "error") {
+    downloadButton.textContent = download.artifactUnavailable ? "Download STEP" : "Retry download";
+    downloadStatus.textContent = download.artifactUnavailable
+      ? "Artifact expired or unavailable. Generate a new model."
+      : `Download failed. ${download.error?.message ?? "Retry download."}`;
+  } else {
+    downloadButton.textContent = "Download STEP";
+    downloadStatus.textContent = "Ready to download.";
+  }
 }
 
 function render() {
   syncPreviewArtifact();
+  syncDownloadArtifact();
   const active = document.activeElement;
   const focus = active && active !== document.body
     ? {
@@ -1837,6 +1973,7 @@ window.__fastenerPreviewDebug = () => ({
 });
 
 byId("generate-model").addEventListener("click", generateCurrentModel);
+byId("download-step").addEventListener("click", downloadCurrentArtifact);
 byId("preview-retry").addEventListener("click", retryPreview);
 byId("fit-view").addEventListener("click", () => previewViewer?.fit());
 byId("reset-view").addEventListener("click", resetCameraView);

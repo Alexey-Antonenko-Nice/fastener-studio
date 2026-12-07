@@ -61,7 +61,10 @@ def test_generation_cache_and_download(tmp_path):
  r=client.post("/api/v1/generate",json=hex_payload()); assert r.status_code==200, r.get_json(); body=r.get_json(); assert body["status"]=="generated" and body["cache"]["hit"] is False and f.calls==1
  aid=body["artifact"]["id"]; assert body["artifact"]["metadata_url"].endswith(aid); assert "path" not in json.dumps(body)
  meta=client.get(f"/api/v1/artifacts/{aid}"); assert meta.status_code==200 and meta.get_json()["artifact"]["sha256"]==body["artifact"]["sha256"]
- dl=client.get(f"/api/v1/artifacts/{aid}/download"); assert dl.status_code==200; assert dl.headers["Content-Type"].startswith("application/step"); assert dl.headers["Content-Length"]==str(len(dl.data)); assert hashlib.sha256(dl.data).hexdigest()==body["artifact"]["sha256"]; assert "attachment" in dl.headers["Content-Disposition"]
+ assert body["artifact"]["filename"].startswith("HexBolt_")
+ assert "_Full_Simplified_SYNTH9060-2026.step" in body["artifact"]["filename"]
+ assert "/" not in body["artifact"]["filename"] and ".." not in body["artifact"]["filename"]
+ dl=client.get(f"/api/v1/artifacts/{aid}/download"); assert dl.status_code==200; assert dl.headers["Content-Type"].startswith("application/step"); assert dl.headers["Content-Length"]==str(len(dl.data)); assert hashlib.sha256(dl.data).hexdigest()==body["artifact"]["sha256"]; assert "attachment" in dl.headers["Content-Disposition"]; assert body["artifact"]["filename"] in dl.headers["Content-Disposition"]
  r2=client.post("/api/v1/generate",json=hex_payload()); assert r2.get_json()["cache"]["hit"] is True and f.calls==1
 
 def test_artifact_lease_held_during_stream_and_released(tmp_path):

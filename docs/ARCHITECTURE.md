@@ -678,6 +678,19 @@ it no longer latches a failed initialization, so Retry can recover. A disposed v
 therefore cannot be reused for `setMesh`, and a failed preview does not poison later
 generation. Expanded mode remains presentation-only and does not dispose the viewer.
 
+### Verified STEP download (M1.6.5)
+
+The browser uses the signed artifact `download_url` only. `downloadArtifact` enforces a
+same-origin `/api/v1/artifacts/<token>/download` route, `application/step`, a positive
+declared and expected size up to 16 MiB, streams/bounds actual bytes, rejects
+truncated/oversized data, and verifies SHA-256 with Web Crypto before handing exact
+bytes to a Blob/anchor download. The app tracks a separate download run and aborts it
+when the artifact/selection/generation epoch changes. Network/checksum errors retain
+the generated artifact for retry; expired/unavailable artifacts disable download and
+allow explicit Generate. No worker, cache generation or independent exporter is used
+for downloading. Filenames are server-derived, deterministic, sanitized and include
+family/form, dimensions, coverage/threaded length, representation and standard identity.
+
 ## Testing
 
 Planned: every supported dimensional combination at resolver level; representative boundary

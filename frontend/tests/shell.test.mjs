@@ -278,7 +278,7 @@ test("active configurator consumes live catalogue options rather than mock dimen
   assert.match(live, /thread_length_options/);
   assert.match(live, /standard_ambiguous/);
   assert.match(live, /selectedIdentity/);
-  assert.match(html, /M1\.6\.4\.3/);
+  assert.match(html, /M1\.6\.5/);
   assert.doesNotMatch(html, /Illustrative data/);
   assert.match(html, /Loading the authoritative catalogue/);
 });
@@ -306,13 +306,13 @@ test("integrated viewer shell exposes compact actions, expanded mode and current
   assert.match(html, /id="expand-view"/);
   assert.match(html, /class="download-block"/);
   assert.doesNotMatch(html, /download-hint/);
-  assert.doesNotMatch(html, /M1\.6\.5/);
-  assert.doesNotMatch(app, /M1\.6\.5/);
-  assert.doesNotMatch(app, /subsequent milestone/);
+  assert.match(html, /id="download-step"[^>]*disabled/);
+  assert.match(app, /downloadCurrentArtifact/);
+  assert.match(app, /downloadArtifact/);
   assert.match(app, /function setExpanded/);
   assert.match(app, /viewer-expanded/);
   assert.match(app, /Escape/);
-  assert.match(app, /STEP download is not yet available/);
+  assert.match(app, /Download STEP/);
 });
 
 

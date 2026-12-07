@@ -213,6 +213,18 @@ override is exposed.
 
 ### `GET /api/v1/artifacts/{id}/download`
 
+The response is `application/step` with `Content-Length` and an attachment
+`Content-Disposition`. The filename is deterministic for the signed selection and
+contains family/form, nominal dimensions, full/partial coverage (including exact
+threaded length), representation and the resolved standard identity, e.g.
+`HexBolt_D6.0_L20.0_P1.0_Full_Simplified_SYNTH9060-2026.step`. Only
+`[A-Za-z0-9._-]` is used; the server rejects unsafe names. Clients must verify the
+declared/actual byte count and the metadata SHA-256 against the generated artifact.
+The browser enforces a 16 MiB maximum and does not treat download as a geometry
+operation.
+
+
+
 Streams the verified STEP file with `application/step`, attachment filename and
 length. The same active-scope re-resolution is required; an old token for a
 now test-only dataset is rejected before any cache lease. The cache lease remains held through streaming and is released on

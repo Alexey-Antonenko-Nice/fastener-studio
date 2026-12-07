@@ -2,9 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  applyDownloadError,
+  applyDownloadStarted,
   applyGenerationError,
   applyGenerationSuccess,
+  beginDownloadRequest,
   beginGenerationRequest,
+  canDownload,
   canGenerate,
   createLiveState,
   generationPayload,
@@ -184,4 +188,47 @@ test("generation errors retain structured codes and request ids", () => {
   assert.equal(state.request.error.requestId, "request-2");
   assert.equal(state.artifact, null);
   assert.equal(canGenerate(state), true);
+});
+
+
+test("download eligibility follows artifact association and survives preview failure", () => {
+  let state = readyState();
+  const signature = generationSignature(state);
+  state = beginGenerationRequest(state, signature);
+  state = applyGenerationSuccess(state, state.request.epoch, signature, generationBody());
+  assert.equal(canDownload(state), true);
+  assert.equal(canDownload({ ...state, preview: { status: "error" } }), true);
+  assert.equal(canDownload({ ...state, request: { ...state.request, status: "generating" } }), false);
+  assert.equal(canDownload({ ...state, artifact: { ...state.artifact, signature: "other" } }), false);
+  assert.equal(canDownload({ ...state, download: { ...state.download, artifactUnavailable: true } }), false);
+});
+
+test("download lifecycle distinguishes started, recoverable error and unavailable artifact", () => {
+  let state = readyState();
+  const signature = generationSignature(state);
+  state = beginGenerationRequest(state, signature);
+  state = applyGenerationSuccess(state, state.request.epoch, signature, generationBody());
+  const artifact = state.artifact;
+  state = beginDownloadRequest(state, artifact);
+  const run = state.download.run;
+  assert.equal(state.download.status, "downloading");
+  assert.equal(canDownload(state), false);
+
+  const started = applyDownloadStarted(state, run, artifact);
+  assert.equal(started.download.status, "started");
+  assert.equal(canDownload(started), true);
+
+  const network = applyDownloadError(started, run, artifact, { code: "download_network_error" });
+  assert.equal(network.download.status, "error");
+  assert.equal(network.download.artifactUnavailable, false);
+  assert.equal(canDownload(network), true);
+  assert.equal(canGenerate(network), false);
+
+  const expired = applyDownloadError(network, run, artifact, { code: "artifact_not_found" });
+  assert.equal(expired.download.artifactUnavailable, true);
+  assert.equal(canDownload(expired), false);
+  assert.equal(canGenerate(expired), true);
+
+  const changed = updateLiveSelection(started, { diameterMm: "8.0" });
+  assert.equal(canDownload(changed), false);
 });

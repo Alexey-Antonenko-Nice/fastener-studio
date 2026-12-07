@@ -165,6 +165,16 @@ function initialFamily(availability) {
   return FAMILIES.find((family) => availability?.[family.id]?.available)?.id ?? null;
 }
 
+function initialDownload() {
+  return {
+    status: "idle",
+    error: null,
+    run: 0,
+    artifactId: null,
+    artifactUnavailable: false,
+  };
+}
+
 export function createLiveState() {
   return {
     familyId: "hex-bolt",
@@ -192,6 +202,7 @@ export function createLiveState() {
       vertexCount: 0, triangleCount: 0, error: null, requestId: null,
     },
     request: { status: "idle", error: null, epoch: 0 },
+    download: initialDownload(),
   };
 }
 
@@ -768,7 +779,8 @@ export function canGenerate(state) {
   if (state.request?.status === "generating") return false;
   if (state.artifact?.signature === signature &&
       state.artifact?.sha256 &&
-      state.request?.status === "ready") return false;
+      state.request?.status === "ready" &&
+      !state.download?.artifactUnavailable) return false;
   return true;
 }
 
@@ -779,6 +791,7 @@ export function beginGenerationRequest(state, signature) {
     artifact: null,
     preview: { status: "idle", message: "Generation in progress.", epoch: state.preview?.epoch ?? 0, artifactId: null, signature: null, cache: null, bytes: 0, vertexCount: 0, triangleCount: 0, error: null, requestId: null },
     request: { status: "generating", error: null, epoch, signature, requestId: null },
+    download: initialDownload(),
   };
 }
 
@@ -959,12 +972,77 @@ export function canRetryPreview(state) {
 }
 
 export function canDownload(state) {
-  return Boolean(
-    state.artifact &&
-      state.artifact.sha256 &&
-      state.request.status === "artifact-ready" &&
-      state.request.epoch === state.artifact.epoch,
-  );
+  if (!state?.artifact || !state.artifact.sha256 || !state.artifact.downloadUrl) return false;
+  if (state.request?.status !== "ready") return false;
+  if (state.artifact.signature !== generationSignature(state)) return false;
+  if (state.download?.artifactUnavailable) return false;
+  if (state.download?.status === "downloading") return false;
+  return Boolean(state.artifact.id && state.artifact.bytes > 0);
+}
+
+export function beginDownloadRequest(state, artifact) {
+  if (!state || !artifact) return state;
+  const run = (state.download?.run ?? 0) + 1;
+  return {
+    ...state,
+    download: {
+      status: "downloading",
+      error: null,
+      run,
+      artifactId: artifact.id,
+      artifactUnavailable: false,
+    },
+  };
+}
+
+export function applyDownloadStarted(state, run, artifact) {
+  if (state.download?.run !== run || state.artifact?.id !== artifact?.id) return state;
+  return {
+    ...state,
+    download: {
+      ...state.download,
+      status: "started",
+      error: null,
+      artifactUnavailable: false,
+    },
+  };
+}
+
+const UNAVAILABLE_DOWNLOAD_CODES = new Set([
+  "artifact_not_found",
+  "artifact_expired",
+  "artifact_unavailable",
+  "artifact_integrity_failure",
+]);
+
+export function applyDownloadError(state, run, artifact, error) {
+  if (state.download?.run !== run || state.artifact?.id !== artifact?.id) return state;
+  const code = error?.code ?? "download_error";
+  return {
+    ...state,
+    download: {
+      ...state.download,
+      status: "error",
+      error: {
+        message: error?.message ?? "The STEP download failed.",
+        code,
+        status: error?.status ?? 0,
+        requestId: error?.requestId ?? null,
+      },
+      artifactUnavailable: UNAVAILABLE_DOWNLOAD_CODES.has(code),
+    },
+  };
+}
+
+export function resetDownload(state, status = "idle") {
+  return {
+    ...state,
+    download: {
+      ...initialDownload(),
+      run: (state.download?.run ?? 0) + 1,
+      status,
+    },
+  };
 }
 
 export function liveThreadLengthOptions(state) {

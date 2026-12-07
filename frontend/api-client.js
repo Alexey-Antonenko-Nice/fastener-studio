@@ -7,6 +7,8 @@
 
 export const PREVIEW_MAX_BYTES = 32 * 1024 * 1024;
 export const PREVIEW_CONTENT_TYPE = "application/vnd.fastener.preview-mesh";
+export const STEP_MAX_BYTES = 16 * 1024 * 1024;
+export const STEP_CONTENT_TYPE = "application/step";
 
 export class ApiClientError extends Error {
   constructor(message, { status = 0, code = "api_error", details = null, requestId = null } = {}) {
@@ -263,6 +265,7 @@ export async function fetchPreview(url, { signal, maxBytes = PREVIEW_MAX_BYTES }
   if (!Number.isInteger(maxBytes) || maxBytes <= 0) {
     throw new ApiClientError("The preview size limit is invalid.", { code: "preview_invalid_limit" });
   }
+  const startedAt = performance.now();
   let response;
   try {
     response = await fetch(url, {
@@ -324,6 +327,182 @@ export async function fetchPreview(url, { signal, maxBytes = PREVIEW_MAX_BYTES }
     identity: response.headers?.get?.("x-preview-identity") ?? null,
     sourceSha256: response.headers?.get?.("x-preview-source-sha256") ?? null,
     contentType,
+    requestId: response.headers?.get?.("x-request-id") ?? null,
+  };
+}
+
+
+export function downloadUrlValid(value) {
+  if (typeof value !== "string" || !value.startsWith("/api/v1/artifacts/") ||
+      !value.endsWith("/download") || value.includes("://") || value.includes("..") ||
+      value.includes("?") || value.includes("#")) return false;
+  if (typeof window === "undefined" || !window.location?.origin) return true;
+  try {
+    return new URL(value, window.location.href).origin === window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
+async function downloadError(response) {
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+  const detail = body?.error ?? {};
+  return new ApiClientError(
+    typeof detail.message === "string" ? detail.message : "The STEP artifact could not be downloaded.",
+    {
+      status: response.status,
+      code: typeof detail.code === "string" ? detail.code : "download_http_error",
+      details: detail.details ?? null,
+      requestId: response.headers?.get?.("x-request-id") ?? null,
+    },
+  );
+}
+
+function parseDeclaredLength(value) {
+  if (value == null) return null;
+  if (!/^[0-9]+$/.test(value)) {
+    throw new ApiClientError("The download length header is invalid.", { code: "download_invalid_length" });
+  }
+  const size = Number(value);
+  if (!Number.isSafeInteger(size) || size <= 0) {
+    throw new ApiClientError("The download length header is invalid.", { code: "download_invalid_length" });
+  }
+  return size;
+}
+
+function bytesToHex(bytes) {
+  let result = "";
+  for (const byte of bytes) result += byte.toString(16).padStart(2, "0");
+  return result;
+}
+
+export async function downloadArtifact(url, {
+  signal, expectedBytes, expectedSha256, maxBytes = STEP_MAX_BYTES,
+} = {}) {
+  if (!downloadUrlValid(url)) {
+    throw new ApiClientError("The download URL is not an authorized artifact URL.", {
+      code: "download_invalid_url",
+    });
+  }
+  if (!Number.isInteger(maxBytes) || maxBytes <= 0) {
+    throw new ApiClientError("The download size limit is invalid.", { code: "download_invalid_limit" });
+  }
+  if (!Number.isInteger(expectedBytes) || expectedBytes <= 0 || expectedBytes > maxBytes) {
+    throw new ApiClientError("The artifact byte count is invalid.", { code: "download_invalid_expected_size" });
+  }
+  if (typeof expectedSha256 !== "string" || !/^[0-9a-f]{64}$/.test(expectedSha256)) {
+    throw new ApiClientError("The artifact checksum is invalid.", { code: "download_invalid_checksum" });
+  }
+  const startedAt = performance.now();
+  let response;
+  try {
+    response = await fetch(url, {
+      credentials: "same-origin",
+      headers: { Accept: STEP_CONTENT_TYPE },
+      signal,
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") throw error;
+    throw new ApiClientError("The download service could not be reached.", { code: "download_network_error" });
+  }
+  if (!response.ok) throw await downloadError(response);
+  const networkMs = performance.now() - startedAt;
+  const contentType = response.headers?.get?.("content-type") ?? "";
+  if (!contentType.toLowerCase().startsWith(STEP_CONTENT_TYPE)) {
+    throw new ApiClientError("The server returned an unsupported STEP type.", {
+      status: response.status,
+      code: "download_unsupported_type",
+    });
+  }
+  let declaredBytes;
+  try {
+    declaredBytes = parseDeclaredLength(response.headers?.get?.("content-length"));
+  } catch (error) {
+    response.body?.cancel?.();
+    throw error;
+  }
+  if (declaredBytes != null && (declaredBytes > maxBytes || declaredBytes !== expectedBytes)) {
+    response.body?.cancel?.();
+    throw new ApiClientError("The STEP response length does not match the artifact.", {
+      status: response.status,
+      code: "download_size_mismatch",
+    });
+  }
+  let bytes;
+  try {
+    if (!response.body?.getReader) {
+      const buffer = await response.arrayBuffer();
+      bytes = new Uint8Array(buffer);
+      if (bytes.byteLength > maxBytes) {
+        throw new ApiClientError("The STEP response exceeds the accepted size limit.", { code: "download_too_large" });
+      }
+    } else {
+      const reader = response.body.getReader();
+      const chunks = [];
+      let total = 0;
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > maxBytes) {
+            await reader.cancel();
+            throw new ApiClientError("The STEP response exceeds the accepted size limit.", { code: "download_too_large" });
+          }
+          chunks.push(value);
+        }
+      } finally {
+        reader.releaseLock?.();
+      }
+      bytes = new Uint8Array(total);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+    }
+  } catch (error) {
+    if (error instanceof ApiClientError) throw error;
+    if (error?.name === "AbortError") throw error;
+    throw new ApiClientError("The STEP response could not be read.", { code: "download_truncated" });
+  }
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength <= 0 || bytes.byteLength > maxBytes) {
+    throw new ApiClientError("The STEP response has an invalid size.", { code: "download_invalid_size" });
+  }
+  if (bytes.byteLength !== expectedBytes || (declaredBytes != null && bytes.byteLength !== declaredBytes)) {
+    throw new ApiClientError("The STEP response was truncated or oversized.", { code: "download_size_mismatch" });
+  }
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) {
+    throw new ApiClientError("This browser cannot verify the STEP checksum.", { code: "download_crypto_unavailable" });
+  }
+  const verificationStarted = performance.now();
+  let digest;
+  try {
+    digest = bytesToHex(new Uint8Array(await subtle.digest("SHA-256", bytes)));
+  } catch {
+    throw new ApiClientError("The STEP checksum could not be verified.", { code: "download_crypto_failed" });
+  }
+  const verificationMs = performance.now() - verificationStarted;
+  if (digest !== expectedSha256) {
+    throw new ApiClientError("The downloaded STEP checksum does not match the generated artifact.", {
+      code: "download_checksum_mismatch",
+    });
+  }
+  return {
+    bytes,
+    bytesLength: bytes.byteLength,
+    declaredBytes,
+    contentType,
+    sha256: digest,
+    networkMs,
+    verificationMs,
+    filename: response.headers?.get?.("content-disposition") ?? null,
     requestId: response.headers?.get?.("x-request-id") ?? null,
   };
 }

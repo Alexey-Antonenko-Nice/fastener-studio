@@ -169,9 +169,75 @@ def _artifact_identifier(selection, representation: str, result) -> str:
     )
 
 
-def _safe_artifact_filename(category: str, key: str) -> str:
-    candidate = f"fastener-{category}-{key[:12]}.step"
-    if not _SAFE_FILENAME_RE.fullmatch(candidate):
+_HEAD_FILENAME_NAMES = {
+    "hex": "HexBolt",
+    "flanged_hex": "FlangedHexBolt",
+    "cylindrical": "SocketHead",
+    "button": "ButtonHead",
+    "flanged_button": "FlangedButton",
+    "countersunk": "Countersunk",
+}
+_NUT_FILENAME_NAMES = {
+    "hex": "HexNut",
+    "thin_hex": "ThinNut",
+    "flanged": "FlangedNut",
+}
+_WASHER_FILENAME_NAMES = {
+    "flat": "Washer",
+    "large_flat": "LargeWasher",
+}
+
+
+def _filename_token(value: object) -> str:
+    token = re.sub(r"[^A-Za-z0-9.-]+", "", str(value or "").strip())
+    return token[:40]
+
+
+def _safe_artifact_filename(selection, resolved, representation: str) -> str:
+    """Build a deterministic, human-readable name without implying a standard claim."""
+    category = selection_category(selection).value
+    diameter = _filename_token(format_mm(selection.diameter_um))
+    parts: list[str] = []
+    if category == "headed_fastener":
+        head = getattr(selection.head, "value", str(selection.head))
+        parts.append(_HEAD_FILENAME_NAMES.get(head, "Fastener"))
+        if head == "countersunk":
+            parts.append(_filename_token(getattr(selection.drive, "value", selection.drive).title()))
+        parts.extend((f"D{diameter}", f"L{_filename_token(format_mm(selection.length_um))}", f"P{_filename_token(format_mm(selection.pitch_um))}"))
+        coverage = getattr(selection.thread_coverage, "value", str(selection.thread_coverage))
+        if coverage == "partial":
+            threaded = getattr(selection, "threaded_length_um", None)
+            if threaded is None and resolved is not None and getattr(resolved, "thread", None) is not None:
+                threaded = resolved.thread.threaded_length_um
+            parts.append(f"Partial{_filename_token(format_mm(threaded))}" if threaded is not None else "Partial")
+        else:
+            parts.append("Full")
+        if representation != "not_applicable":
+            parts.append(_filename_token(representation.title()))
+    elif category == "set_screw":
+        point = _filename_token(getattr(selection.point, "value", selection.point).title())
+        drive = _filename_token(getattr(selection.drive, "value", selection.drive).replace("_", "").title())
+        parts.extend((f"SetScrew{point}{drive}", f"D{diameter}", f"L{_filename_token(format_mm(selection.length_um))}", f"P{_filename_token(format_mm(selection.pitch_um))}"))
+    elif category == "nut":
+        geometry = getattr(selection.geometry, "value", str(selection.geometry))
+        parts.extend((_NUT_FILENAME_NAMES.get(geometry, "Nut"), f"D{diameter}", f"P{_filename_token(format_mm(selection.pitch_um))}"))
+    elif category == "washer":
+        geometry = getattr(selection.geometry, "value", str(selection.geometry))
+        parts.append(_WASHER_FILENAME_NAMES.get(geometry, "Washer"))
+        parts.append(f"D{diameter}")
+    standard = getattr(resolved, "standard", None) if resolved is not None else None
+    if standard is not None:
+        standard_token = f"{standard.system}{standard.number}"
+        if standard.part:
+            standard_token += f"-{standard.part}"
+        if standard.form:
+            standard_token += f"-{standard.form}"
+        standard_token += f"-{standard.edition}"
+        parts.append(_filename_token(standard_token))
+    candidate = "_".join(part for part in parts if part) + ".step"
+    if len(candidate) > 120:
+        candidate = candidate[:111] + ".step"
+    if ".." in candidate or not _SAFE_FILENAME_RE.fullmatch(candidate):
         raise ApiError("Could not construct a safe artifact filename.", code="artifact_unavailable", status=500)
     return candidate
 
@@ -199,7 +265,7 @@ def _generation_payload(result, selection, requested: str, resolved=None) -> dic
         raise ApiError("Cached geometry measurements are unavailable.", code="artifact_unavailable", status=500)
     artifact = result.artifact
     artifact_id = _artifact_identifier(selection, requested, result)
-    filename = _safe_artifact_filename(selection_category(selection).value, result.cache_key)
+    filename = _safe_artifact_filename(selection, resolved, requested)
     selection_map = selection_to_mapping(selection)
     classification = {
         key: selection_map[key]
@@ -403,9 +469,9 @@ def artifact_preview(artifact_id: str) -> Response:
 
 @v1_bp.get("/artifacts/<artifact_id>/download")
 def artifact_download(artifact_id: str) -> Response:
-    result, _resolved, selection, representation = _artifact_context(artifact_id)
+    result, resolved, selection, representation = _artifact_context(artifact_id)
     path = result.path
-    filename = _safe_artifact_filename(selection_category(selection).value, result.cache_key)
+    filename = _safe_artifact_filename(selection, resolved, representation)
     size = result.artifact.bytes
 
     stream = _ArtifactStream(result, path)

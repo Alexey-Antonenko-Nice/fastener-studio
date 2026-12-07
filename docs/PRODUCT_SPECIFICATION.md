@@ -100,7 +100,10 @@ datasets; no dimensional tables are implemented yet.
 
 A narrow backend preview path exists for M1.6.4.2. It derives a bounded indexed
 mesh from the exact verified STEP artifact, validates it and exposes it through
-the signed artifact lifecycle. The current viewport remains a schematic
+the signed artifact lifecycle. M1.6.4.2.1 adds a persistent, integrity-checked
+preview sidecar cache with separate quotas and atomic publication; warm previews
+require no CAD worker but still require a live source STEP and current signed
+authorization. The current viewport remains a schematic
 placeholder; no interactive browser viewer or download activation was added.
 Preview meshes are access-scoped exactly like artifact metadata/download and are
 not a production geometry claim.

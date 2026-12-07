@@ -19,7 +19,7 @@ from .api.artifacts import ArtifactIdService
 from .api.v1 import v1_bp
 from .cad.cache import CacheService
 from .cad.client import WorkerClient
-from .cad.preview import PreviewService
+from .cad.preview_cache import PreviewCacheService
 from .config import Settings
 from .domain.catalogue import Catalogue, load_catalogue
 from .domain.errors import ApiError, DomainError, error_payload
@@ -70,7 +70,7 @@ def create_app(settings: Settings | None = None, worker_client: WorkerClient | N
     )
     app.extensions["fastener_studio.catalogue"] = catalogue
     app.extensions["fastener_studio.cache"] = cache_service or CacheService(settings, worker)
-    app.extensions["fastener_studio.preview"] = PreviewService(settings, worker)
+    app.extensions["fastener_studio.preview"] = PreviewCacheService(settings, worker)
     app.extensions["fastener_studio.artifact_signer"] = ArtifactIdService(
         settings.artifact_id_secret, settings.artifact_id_ttl_seconds
     )

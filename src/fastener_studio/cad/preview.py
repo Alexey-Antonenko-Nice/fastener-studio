@@ -18,6 +18,7 @@ from typing import Any
 from ..config import Settings
 from ..domain.errors import ApiError
 from . import protocol
+from .cache import KERNEL_COMPATIBILITY
 from .client import WorkerClient
 
 PREVIEW_EXPORTER_REVISION = "tessellation-m1.6.4.1-v1"
@@ -29,6 +30,7 @@ PREVIEW_SETTINGS = {
     "angular_deflection_rad": protocol.PREVIEW_ANGULAR_DEFLECTION_RAD,
     "crease_angle_deg": protocol.PREVIEW_CREASE_ANGLE_DEG,
     "exporter_revision": PREVIEW_EXPORTER_REVISION,
+    "kernel_compatibility": KERNEL_COMPATIBILITY,
 }
 
 
@@ -37,18 +39,26 @@ def preview_identity(source_sha256: str, *, settings: dict[str, Any] | None = No
 
     payload = {
         "source_sha256": source_sha256,
-        "settings": dict(settings or PREVIEW_SETTINGS),
+        "settings": {**PREVIEW_SETTINGS, **(settings or {})},
     }
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(slots=True)
 class PreviewData:
     data: bytes
     identity: str
     source_sha256: str
     metadata: dict[str, Any]
+    cache_hit: bool = False
+    cache_key: str | None = None
+    _release: Any = None
+
+    def close(self) -> None:
+        if self._release is not None:
+            self._release()
+            self._release = None
 
 
 class PreviewService:

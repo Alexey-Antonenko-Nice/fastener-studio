@@ -185,21 +185,31 @@ available.
 Returns the browser preview mesh derived from the **same verified STEP artifact**
 as the signed token. The endpoint requires the normal signed artifact lifecycle,
 current catalogue exposure and production eligibility. It re-resolves the
-selection, stages an application-owned copy of the verified STEP file into the
-isolated CAD worker, tessellates, validates and returns:
+selection and verifies the source STEP artifact before preview delivery.
+
+A persistent sidecar cache is keyed by source STEP SHA-256 plus preview
+format/settings/exporter/kernel compatibility. A warm hit is validated for
+manifest/identity/source/bytes/SHA/binary layout and served without a CAD worker.
+A miss stages a verified source copy into the isolated worker, validates the
+mesh, atomically publishes `preview.bin` + `manifest.json`, and returns it.
+
+Response:
 
 - `Content-Type: application/vnd.fastener.preview-mesh`
 - exact `Content-Length`
 - `Cache-Control: no-store`
+- `X-Preview-Cache: HIT|MISS`
 - `X-Preview-Identity`, `X-Preview-Format`, `X-Preview-Format-Version`
 - `X-Preview-Source-Sha256`, `X-Preview-Vertices`, `X-Preview-Triangles`
 - tessellation setting headers
 
 The binary format is the versioned indexed mesh documented in
 `docs/PREVIEW_FOUNDATION.md`. The STEP file is never rewritten. Preview failures
-are structured (`preview_unavailable`, worker/cache codes) and never invalidate
-the STEP artifact. Invalid/expired/test-only tokens return `artifact_not_found`
-404 before preview generation. No filesystem path is exposed.
+are structured (`preview_unavailable`, `preview_cache_busy`,
+`preview_cache_capacity_exhausted`, `preview_cache_corrupt`, worker/cache codes)
+and never invalidate the STEP artifact. Invalid/expired/test-only tokens return
+`artifact_not_found` 404 before preview generation. No filesystem path or cache
+override is exposed.
 
 ### `GET /api/v1/artifacts/{id}/download`
 
@@ -297,7 +307,8 @@ Structured envelope:
 Representative codes: `invalid_request`, `invalid_selection`,
 `unsupported_configuration`, `unsupported_representation`,
 `no_matching_dataset`, `ambiguous_standard` (including exact-thread ambiguity), `dataset_not_production_eligible`,
-`artifact_not_found`, `artifact_expired`, `preview_unavailable`, `worker_saturated`,
+`artifact_not_found`, `artifact_expired`, `preview_unavailable`, `preview_cache_busy`,
+`preview_cache_capacity_exhausted`, `preview_cache_corrupt`, `worker_saturated`,
 `worker_timeout`, `artifact_cache_capacity_exhausted`. Responses retain stable
 status classes and `Retry-After` where the existing worker gate supplies it.
 Internal paths and stack traces are not exposed.
@@ -310,7 +321,9 @@ Internal paths and stack traces are not exposed.
 - Worker request/response/stderr, artifact and timeout limits from M1.5.2:
   64 KiB, 1 MiB, 64 KiB, 16 MiB, 120 s.
 - Preview bounds: 500,000 vertices, 750,000 triangles, 32 MiB serialized mesh;
-  the existing worker timeout/concurrency limits apply.
+  the existing worker timeout/concurrency limits apply. Persistent preview
+  defaults: 256 MiB / 1,000 completed entries / 30 days / 1-hour staging cleanup,
+  configurable with `FS_PREVIEW_CACHE_*` settings.
 - Default one CAD worker per application process; visual complexity 400.
 - Cache wait 130 s; completed-entry quota 512 MiB / 1,000 entries.
 - No end-to-end HTTP deadline is enforced by the application. A request can wait

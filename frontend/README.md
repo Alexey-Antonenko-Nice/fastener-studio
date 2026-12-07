@@ -159,7 +159,7 @@ continues to show the curated representative development datasets only.
 ## Preview boundary (M1.6.4.1)
 
 The backend exposes a CAD-derived preview mesh through the signed artifact
-lifecycle, but this milestone does not render it. The central viewport remains the
+lifecycle and caches it persistently, but this milestone does not render it. The central viewport remains the
 schematic placeholder, and the Generate/invalidate/download behavior is unchanged.
 The interactive viewer belongs to M1.6.4.2.
 

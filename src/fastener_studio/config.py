@@ -28,6 +28,10 @@ DEFAULT_CACHE_MAX_BYTES = 512 * 1024 * 1024
 DEFAULT_CACHE_MAX_ENTRIES = 1000
 DEFAULT_CACHE_RETENTION_DAYS = 30
 DEFAULT_CACHE_WAIT_SECONDS = 130.0
+DEFAULT_PREVIEW_CACHE_MAX_BYTES = 256 * 1024 * 1024
+DEFAULT_PREVIEW_CACHE_MAX_ENTRIES = 1000
+DEFAULT_PREVIEW_CACHE_RETENTION_DAYS = 30
+DEFAULT_PREVIEW_CACHE_STAGING_MAX_AGE_SECONDS = 3600
 DEFAULT_CATALOGUE_DIR = PROJECT_ROOT / "data" / "catalogue-production"
 DEFAULT_ARTIFACT_ID_TTL_SECONDS = 3600
 
@@ -95,6 +99,10 @@ class Settings:
     cache_max_entries: int = DEFAULT_CACHE_MAX_ENTRIES
     cache_retention_days: int = DEFAULT_CACHE_RETENTION_DAYS
     cache_wait_seconds: float = DEFAULT_CACHE_WAIT_SECONDS
+    preview_cache_max_bytes: int = DEFAULT_PREVIEW_CACHE_MAX_BYTES
+    preview_cache_max_entries: int = DEFAULT_PREVIEW_CACHE_MAX_ENTRIES
+    preview_cache_retention_days: int = DEFAULT_PREVIEW_CACHE_RETENTION_DAYS
+    preview_cache_staging_max_age_seconds: int = DEFAULT_PREVIEW_CACHE_STAGING_MAX_AGE_SECONDS
     catalogue_dir: Path = DEFAULT_CATALOGUE_DIR
     development_enabled: bool = False
     artifact_id_ttl_seconds: int = DEFAULT_ARTIFACT_ID_TTL_SECONDS
@@ -136,6 +144,14 @@ class Settings:
             raise ConfigurationError("FS_CACHE_RETENTION_DAYS must not be negative.")
         if self.cache_wait_seconds <= 0:
             raise ConfigurationError("FS_CACHE_WAIT_SECONDS must be greater than zero.")
+        if self.preview_cache_max_bytes < 1:
+            raise ConfigurationError("FS_PREVIEW_CACHE_MAX_BYTES must be greater than zero.")
+        if self.preview_cache_max_entries < 1:
+            raise ConfigurationError("FS_PREVIEW_CACHE_MAX_ENTRIES must be greater than zero.")
+        if self.preview_cache_retention_days < 0:
+            raise ConfigurationError("FS_PREVIEW_CACHE_RETENTION_DAYS must not be negative.")
+        if self.preview_cache_staging_max_age_seconds < 1:
+            raise ConfigurationError("FS_PREVIEW_CACHE_STAGING_MAX_AGE_SECONDS must be greater than zero.")
         if self.artifact_id_ttl_seconds <= 0:
             raise ConfigurationError("FS_ARTIFACT_ID_TTL must be greater than zero.")
         if self.development_enabled and self.environment not in {"development", "test"}:
@@ -170,6 +186,10 @@ class Settings:
             cache_max_entries=_env_int("FS_CACHE_MAX_ENTRIES", DEFAULT_CACHE_MAX_ENTRIES),
             cache_retention_days=_env_int("FS_CACHE_RETENTION_DAYS", DEFAULT_CACHE_RETENTION_DAYS),
             cache_wait_seconds=_env_float("FS_CACHE_WAIT_SECONDS", DEFAULT_CACHE_WAIT_SECONDS),
+            preview_cache_max_bytes=_env_int("FS_PREVIEW_CACHE_MAX_BYTES", DEFAULT_PREVIEW_CACHE_MAX_BYTES),
+            preview_cache_max_entries=_env_int("FS_PREVIEW_CACHE_MAX_ENTRIES", DEFAULT_PREVIEW_CACHE_MAX_ENTRIES),
+            preview_cache_retention_days=_env_int("FS_PREVIEW_CACHE_RETENTION_DAYS", DEFAULT_PREVIEW_CACHE_RETENTION_DAYS),
+            preview_cache_staging_max_age_seconds=_env_int("FS_PREVIEW_CACHE_STAGING_MAX_AGE_SECONDS", DEFAULT_PREVIEW_CACHE_STAGING_MAX_AGE_SECONDS),
             catalogue_dir=Path(_env_text("FS_CATALOGUE_DIR", str(DEFAULT_CATALOGUE_DIR))),
             development_enabled=_env_bool("FS_DEVELOPMENT_ENABLED", False),
             artifact_id_ttl_seconds=_env_int("FS_ARTIFACT_ID_TTL", DEFAULT_ARTIFACT_ID_TTL_SECONDS),

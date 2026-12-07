@@ -45,7 +45,7 @@ class FakePreviewService:
         self.error = error
         self.calls = []
 
-    def generate(self, path, *, source_sha256, source_bytes):
+    def generate(self, path, *, source_sha256, source_bytes, namespace=None, source_step_cache_key=None):
         self.calls.append({"path": str(path), "source_sha256": source_sha256, "source_bytes": source_bytes})
         if self.error is not None:
             raise self.error
@@ -108,6 +108,7 @@ def test_preview_endpoint_uses_artifact_identity_and_safe_headers(tmp_path: Path
     assert response.headers["X-Preview-Source-Sha256"] == body["artifact"]["sha256"]
     assert response.headers["X-Preview-Identity"] == preview_identity(body["artifact"]["sha256"])
     assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["X-Preview-Cache"] == "MISS"
     assert len(preview.calls) == 1
     assert preview.calls[0]["source_sha256"] == body["artifact"]["sha256"]
 

@@ -580,7 +580,7 @@ production-eligible, generator-supported catalogue entries. Development mode is
 an explicit server configuration restricted to development/test environments and
 a loopback host, and is never selectable by a request parameter. The supported cache deployment is one application process per cache root; cross-process single-flight and active leases are deferred.
 
-## Preview foundation (M1.6.4.1)
+## Preview foundation and persistent sidecar cache (M1.6.4.1 / M1.6.4.2.1)
 
 `cad/preview.py` is the application-side orchestrator and imports no
 CadQuery/OCP. It copies a verified STEP cache artifact into the isolated worker,
@@ -596,11 +596,27 @@ triangles, winding, watertightness, manifoldness, bbox and volume deviation.
 production eligibility before calling the worker, then returns
 `application/vnd.fastener.preview-mesh` with no-store cache headers.
 
-No preview file cache exists in this foundation. STEP cache quotas/leases and
-signed tokens are unchanged; preview identity is source SHA + format/settings +
-exporter revision and is independent of the STEP cache key. A sidecar preview
-cache is proposed for M1.6.4.2 rather than migrating the STEP cache now. See
-`docs/PREVIEW_FOUNDATION.md`.
+`cad/preview_cache.py` adds a logically independent persistent sidecar cache under
+`<cache_root>/previews/<namespace>/<identity>`. It reuses the established striped
+single-flight coordinator and active-lease bookkeeping, but has its own identity,
+manifest schema, quotas, staging and quarantine. STEP cache traversal and
+maintenance only inspect `<cache_root>/production` and
+`<cache_root>/development`, so preview entries are never treated as STEP entries.
+No STEP entry is migrated, rewritten or invalidated.
+
+A cache hit validates the manifest, source SHA/bytes/cache key, settings,
+exporter/kernel compatibility, fixed filename, symlink/regular-file rules, SHA-256,
+binary header/version/counts and exact array layout. A miss stages a complete
+entry, verifies it, then atomically renames it into place. The API re-verifies the
+currently authorized source STEP before any preview lookup. Active preview leases
+protect entries from eviction. Lock order is source STEP lease -> preview identity
+coordinator -> maintenance/publication -> active preview lease; no reverse path
+takes a STEP cache lock while holding a preview lock.
+
+Preview identity is source SHA + format/version + tessellation settings +
+exporter and kernel compatibility; it remains distinct from the STEP cache key.
+See `docs/PREVIEW_FOUNDATION.md` for the manifest contract, defaults and resource
+limits.
 
 ## Testing
 
@@ -616,7 +632,7 @@ Run tests in CI before release.
 .\scripts\test.ps1 -IncludeCad   # full suite, real kernel
 ```
 
-896 tests: 472 infrastructure and 424 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
+915 tests: 490 infrastructure and 425 CadQuery-marked. The original 464 baseline tests are retained; focused body, socket-head, countersunk, washer, nut, shared-metric and schema tests were added. Infrastructure tests cover the factory,
 error contract, health/version, worker protocol, worker client, concurrency gate/saturation,
 process-tree cleanup, dataset schema 1.2 (including the hexagonal generator dimensions) and
 resolver behaviour. The `cad` tests build real geometry, validate the generator contract, export

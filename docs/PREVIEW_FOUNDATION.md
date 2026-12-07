@@ -1,15 +1,13 @@
-# Preview foundation (M1.6.4.1)
+# Preview foundation and persistent cache (M1.6.4.1 / M1.6.4.2.1)
 
 ## Scope
 
-This milestone adds a narrow backend foundation for a future browser preview. It
-does **not** replace the schematic viewport, does not add an interactive frontend
-viewer and does not activate STEP downloading.
+The backend can derive a browser preview mesh from the same validated STEP
+artifact as the signed download. M1.6.4.2.1 adds a persistent, integrity-checked
+preview sidecar cache. The frontend viewport remains schematic; no browser mesh
+parser, interactive viewer or STEP download activation is implemented.
 
-The preview mesh is always derived from the same validated STEP artifact as the
-download. No independent JavaScript CAD generator exists.
-
-## Selected format
+## Format and coordinates
 
 **indexed-mesh-v1**, little-endian:
 
@@ -24,95 +22,195 @@ download. No independent JavaScript CAD generator exists.
 | normals | float32 × 3 × N | unit, crease-aware |
 | indices | uint32 × 3 × T | outward-wound triangles |
 
-Header size 16 bytes. Settings and source identity are carried in response
-headers; the payload contains only geometry arrays. Content type is
-`application/vnd.fastener.preview-mesh`.
+Content type: `application/vnd.fastener.preview-mesh`. Header size is 16 bytes.
+Positions retain source CAD millimetres and orientation; no axis conversion or
+normalization is applied.
 
-Measured comparison on five representative STEP artifacts: indexed mesh
-1,206,584 bytes total, binary STL 1,799,460 bytes and GLB 1,210,444 bytes.
-Indexed mesh was the smallest, preserves explicit normals/winding and needs no
-GLTF runtime. STL duplicates all triangle vertices and has no smooth vertex
-normals. GLB was 3,860 bytes larger than the indexed mesh on the same samples and
-would add a GLTF loader dependency for M1.6.4.2.
+## Tessellation source and accuracy
 
-## Tessellation source
-
-The worker re-imports and tessellates the **verified STEP cache artifact**. It does
-not regenerate CAD. This supports existing warm cache entries and guarantees that
-preview and STEP refer to the same source bytes. The application copies only the
-verified cache artifact into the worker's owned job directory; no caller-created
-path crosses the process boundary.
-
-## Accuracy policy
+The isolated worker re-imports the **verified STEP artifact** and never
+regenerates mechanical CAD. Settings remain the accepted values:
 
 - linear deflection **0.02 mm**
 - angular deflection **0.2 rad**
-- crease/smoothing angle **35°**
+- crease angle **35°**
 
-The mesh retains cylindrical/elliptical smoothness through vertex normals while
-splitting normals at sharp hex flats, chamfers and unrelated face boundaries.
-Coordinates remain source millimetres with Z as the fastener axis; no axis
-conversion or independent normalization is applied.
+The crease rule keeps cylindrical/elliptical surfaces smooth while preserving
+sharp hex flats, chamfers and unrelated face boundaries. Measured on 32
+specimens in M1.6.4.1: all watertight/manifold, zero degenerate/boundary/
+non-manifold edges, maximum volume deviation 0.0051289, maximum bbox error
+0.018646 mm.
 
-Measured 32 preview specimens:
-
-- all finite positions/normals
-- no zero-area triangles
-- no boundary edges or non-manifold edges after position welding
-- consistent outward winding
-- maximum volume deviation 0.00513 relative (0.513%)
-- maximum bounding-box error 0.01865 mm
-- maximum 13,395 vertices, 15,596 triangles, 508,648 mesh bytes
-- worst observed preview wall time 6.88 s including worker startup
-
-These are tessellation tolerances, not a claim of exact B-rep equivalence.
-
-## Preview identity
+## Persistent cache layout
 
 ```text
-sha256({
+<cache_root>/
+    production/...                 existing STEP cache (unchanged)
+    development/...                existing STEP cache (unchanged)
+    previews/
+        production/
+            <identity[:2]>/<preview-identity>/
+                preview.bin
+                manifest.json
+        development/...
+        .corrupt/                  quarantined preview entries only
+```
+
+The preview tree is logically independent. Existing STEP cache traversal,
+maintenance and quotas only inspect `<cache_root>/production` and
+`<cache_root>/development`, so preview directories are never interpreted as STEP
+entries. No STEP migration or invalidation occurs.
+
+## Identity
+
+```text
+preview_identity = sha256(canonical_json({
   source_sha256,
   format, format_version,
   linear_deflection_mm, angular_deflection_rad, crease_angle_deg,
-  exporter_revision
-})
+  exporter_revision,
+  kernel_compatibility
+}))
 ```
 
-This identity is separate from the STEP cache identity. It is returned in
-`X-Preview-Identity`; it is not a STEP cache key and does not alter existing cache
-compatibility.
+The STEP cache key, STEP SHA-256, preview cache identity and preview SHA-256 are
+distinct. Identity contains no tokens, timestamps, request IDs or paths. Changing
+tessellation settings or compatibility creates a new preview identity while
+leaving STEP identity untouched.
 
-## Cache relationship
+## Manifest contract
 
-The foundation intentionally does **not** persist preview files. Existing STEP
-cache quotas, leases, manifests and cleanup are unchanged. Preview generation
-holds the STEP artifact lease and releases it after generating the response.
+Versioned `manifest.json` contains:
 
-A future M1.6.4.2 sidecar cache is proposed at
-`<cache_root>/previews/<namespace>/<identity>` with atomic publication and its own
-size/entry limits. Preview eviction or corruption must never remove or mutate a
-STEP entry. Adding that sidecar must not require invalidating existing STEP
-caches or changing generator/exporter compatibility revisions.
+- manifest/cache schema version, preview identity and namespace;
+- source STEP SHA-256/bytes and source STEP cache key;
+- format/version, tessellation settings and exporter/kernel compatibility;
+- fixed preview filename, bytes and SHA-256;
+- vertex/triangle counts, mesh bbox, validation results;
+- UTC creation timestamp.
 
-## Security and limits
+No signed artifact token is persisted. A cache hit validates the manifest,
+source association, compatibility, fixed filename, regular-file/symlink rules,
+byte bounds, SHA-256, binary header/version/counts and exact array layout before
+serving bytes. No CAD worker is used for a valid hit.
 
-`GET /api/v1/artifacts/{id}/preview` uses the existing signed token and scope
-re-resolution. It rejects invalid, expired and now-test-only tokens with 404 before
-preview work. It never accepts a filesystem path and cannot bypass catalogue or
-production eligibility. Bounds:
+## Atomic publication and recovery
 
-- vertices 500,000
-- triangles 750,000
-- preview bytes 32 MiB
-- existing 120 s worker timeout and concurrency gate
-- existing 16 MiB STEP source bound
+A miss runs the existing tessellation pipeline into a `.staging-<uuid>` directory,
+writes `preview.bin` and `manifest.json` with file `fsync`, validates the complete
+staged entry, then atomically `os.replace`s it into the identity directory.
+Incomplete `.staging-*` entries are never considered valid and are cleaned after
+the configured age. File fsync is implemented; crash durability of the directory
+rename is not claimed beyond the filesystem's atomic-replace semantics.
 
-Preview failures are structured (`preview_unavailable`, worker/cache errors) and
-do not invalidate the STEP artifact.
+Corrupt entries are rejected. Inactive entries are moved to `previews/.corrupt`;
+an entry currently leased is reported as `preview_cache_corrupt` rather than
+removed underneath a reader. A later request regenerates from the valid STEP
+artifact. Corruption never deletes or invalidates a STEP entry.
 
-## Frontend boundary
+## Concurrency and locking
 
-No viewport, controls, generation lifecycle, download behavior or mechanical
-summary changed. M1.6.4.2 will add an indexed-mesh parser, camera fitting, smooth
-normal rendering, optional edge rendering and the interactive viewer. It will
-consume the same `preview_url` exposed in artifact metadata.
+Single-process deployment remains assumed. The preview cache reuses the established
+bounded striped single-flight coordinator:
+
+- lock order: source STEP lease -> preview identity coordinator -> maintenance/
+  publication -> active preview lease;
+- no reverse path takes a STEP cache lock while holding a preview lock;
+- same-key requests double-check after acquiring the coordinator;
+- at most one tessellation for concurrent identical misses;
+- waiting is bounded by `FS_CACHE_WAIT_SECONDS`;
+- worker concurrency still uses the process CAD gate;
+- active preview leases prevent eviction;
+- worker failure/timeout releases coordinator and leaves no completed entry.
+
+A warm hit does not need a worker and remains available while an unrelated CAD
+worker is busy.
+
+## Capacity and retention
+
+Settings/defaults:
+
+| Setting | Default |
+|---|---:|
+| `FS_PREVIEW_CACHE_MAX_BYTES` | 256 MiB |
+| `FS_PREVIEW_CACHE_MAX_ENTRIES` | 1000 |
+| `FS_PREVIEW_CACHE_RETENTION_DAYS` | 30 |
+| `FS_PREVIEW_CACHE_STAGING_MAX_AGE_SECONDS` | 3600 |
+
+The quota covers completed preview files and manifests across both development
+and production namespaces. Expired/oldest eligible inactive entries are evicted
+first; active previews are never evicted. If capacity cannot be obtained, the
+request fails with `preview_cache_capacity_exhausted`. Staging and quarantine are
+reported separately from completed usage. Logical entry/byte limits are not a
+hard physical disk reservation. STEP quotas are unchanged.
+
+## Leases and delivery
+
+A cache hit acquires an active preview lease under the same lock that protects
+eviction. The endpoint returns a bounded in-memory buffer; the lease is released
+in `finally` after response construction because the buffer no longer depends on
+the cached file. The endpoint also releases the STEP artifact lease. Failure,
+partial construction and exceptions release both.
+
+## API and security
+
+`GET /api/v1/artifacts/{id}/preview` preserves the signed artifact lifecycle:
+
+- current signed-token validation and expiry;
+- current catalogue scope and independent production eligibility;
+- source STEP cache authorization and SHA/byte verification before preview;
+- no caller path, cache override or tessellation settings;
+- `application/vnd.fastener.preview-mesh`, exact Content-Length,
+  `Cache-Control: no-store`;
+- existing `X-Preview-*` headers plus `X-Preview-Cache: HIT|MISS`;
+- structured `preview_unavailable`, `preview_cache_busy`,
+  `preview_cache_capacity_exhausted`, `preview_cache_corrupt`, worker and cache
+  errors; no internal paths or exception details.
+
+An evicted source STEP cannot be reconstructed from a preview. The artifact
+lookup fails with the existing 404 semantics; an orphan preview remains until
+ordinary preview retention/eviction. No complete cross-cache scan happens on
+each request.
+
+## Measured performance
+
+M1.6.4.2.1 benchmark on 12 representative eligible specimens:
+
+- cold preview wall: approximately 4.75-6.76 s including worker start and
+  tessellation;
+- warm median: **9.17-19.53 ms**;
+- warm worker tessellations: **0**; cold: **1** per identity;
+- 12 preview entries / 1,650,439 bytes, no staging/quarantine;
+- identical bytes after cold/warm and service restart.
+
+The 100 ms warm target was met for every measured specimen.
+
+## Limits
+
+- 500,000 vertices.
+- 750,000 triangles.
+- 32 MiB preview artifact.
+- 16 MiB STEP source.
+- Existing 120 s worker timeout.
+- Existing 16 MiB source bound.
+
+Vertex/triangle limits are checked immediately after kernel tessellation, before
+crease splitting and serialization. OpenCASCADE may already have allocated the
+tessellation arrays at that point; no hard worker memory limit is claimed.
+
+## Failure/source dependency
+
+- Preview failure does not invalidate STEP.
+- Missing source STEP rejects preview before cache delivery.
+- Source SHA/byte/identity mismatch rejects the preview entry.
+- Invalid/expired/excluded tokens return 404 before preview.
+- Preview cache can survive service/application restart when the same cache root
+  is used and a fresh valid token is issued.
+
+## M1.6.4.2.2 prerequisites
+
+- Add the frontend indexed-mesh parser, camera fitting and viewport rendering.
+- Keep STEP download disabled until M1.6.5.
+- Preserve scope/security and the single-process cache assumption.
+- Consider directory-fsync durability and optional targeted orphan cleanup only
+  with tests.

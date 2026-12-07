@@ -310,6 +310,10 @@ def _active_count(root: Path, key: str) -> int:
         return _ACTIVE_COUNTS.get((str(root.resolve()), key), 0)
 
 
+def _active_count_locked(root: Path, key: str) -> int:
+    return _ACTIVE_COUNTS.get((str(root.resolve()), key), 0)
+
+
 def _mark_active(root: Path, key: str) -> None:
     with _ACTIVE_LOCK:
         _mark_active_locked(root, key)
@@ -351,6 +355,9 @@ def _try_remove_inactive(root: Path, key: str, entry: Path) -> bool:
 
 
 _PUBLISH_LOCK = threading.Lock()
+
+
+KeyedCoordinator = _KeyedCoordinator
 
 
 class CacheService:

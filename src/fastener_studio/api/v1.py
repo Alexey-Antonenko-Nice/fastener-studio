@@ -371,28 +371,34 @@ def artifact_metadata(artifact_id: str) -> Response:
 @v1_bp.get("/artifacts/<artifact_id>/preview")
 def artifact_preview(artifact_id: str) -> Response:
     result, _resolved, _selection, _representation = _artifact_context(artifact_id)
+    preview = None
     try:
         service = current_app.extensions["fastener_studio.preview"]
         preview = service.generate(
             result.path,
             source_sha256=result.artifact.sha256,
             source_bytes=result.artifact.bytes,
+            namespace=result.namespace,
+            source_step_cache_key=result.cache_key,
         )
+        response = Response(preview.data, mimetype=PREVIEW_CONTENT_TYPE)
+        response.headers["Content-Length"] = str(len(preview.data))
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["X-Preview-Cache"] = "HIT" if preview.cache_hit else "MISS"
+        response.headers["X-Preview-Identity"] = preview.identity
+        response.headers["X-Preview-Format"] = str(preview.metadata.get("format", "indexed-mesh-v1"))
+        response.headers["X-Preview-Format-Version"] = str(preview.metadata.get("format_version", 1))
+        response.headers["X-Preview-Source-Sha256"] = preview.source_sha256
+        response.headers["X-Preview-Vertices"] = str(preview.metadata.get("vertex_count", 0))
+        response.headers["X-Preview-Triangles"] = str(preview.metadata.get("triangle_count", 0))
+        response.headers["X-Preview-Linear-Deflection-Mm"] = str(preview.metadata.get("linear_deflection_mm"))
+        response.headers["X-Preview-Angular-Deflection-Rad"] = str(preview.metadata.get("angular_deflection_rad"))
+        response.headers["X-Preview-Crease-Angle-Deg"] = str(preview.metadata.get("crease_angle_deg"))
+        return response
     finally:
+        if preview is not None:
+            preview.close()
         result.close()
-    response = Response(preview.data, mimetype=PREVIEW_CONTENT_TYPE)
-    response.headers["Content-Length"] = str(len(preview.data))
-    response.headers["Cache-Control"] = "private, no-store"
-    response.headers["X-Preview-Identity"] = preview.identity
-    response.headers["X-Preview-Format"] = str(preview.metadata.get("format", "indexed-mesh-v1"))
-    response.headers["X-Preview-Format-Version"] = str(preview.metadata.get("format_version", 1))
-    response.headers["X-Preview-Source-Sha256"] = preview.source_sha256
-    response.headers["X-Preview-Vertices"] = str(preview.metadata.get("vertex_count", 0))
-    response.headers["X-Preview-Triangles"] = str(preview.metadata.get("triangle_count", 0))
-    response.headers["X-Preview-Linear-Deflection-Mm"] = str(preview.metadata.get("linear_deflection_mm"))
-    response.headers["X-Preview-Angular-Deflection-Rad"] = str(preview.metadata.get("angular_deflection_rad"))
-    response.headers["X-Preview-Crease-Angle-Deg"] = str(preview.metadata.get("crease_angle_deg"))
-    return response
 
 
 @v1_bp.get("/artifacts/<artifact_id>/download")

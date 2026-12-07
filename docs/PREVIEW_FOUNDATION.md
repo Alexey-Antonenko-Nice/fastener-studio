@@ -241,12 +241,47 @@ Real-browser verification covered all six families and 23 variants, simplified/
 visual pairs, M16 alternatives, failure/retry, stale responses, WebGL absence and
 four responsive widths. See external M1.6.4.2.2 artifacts.
 
-## M1.6.4.2.3 prerequisites
+## Interactive camera (M1.6.4.2.3)
 
-- Add controlled orbit/pan/zoom/reset interaction on the existing orthographic
-  camera, preserving initial fit and source coordinates.
-- Keep STEP download disabled until M1.6.5.
-- Preserve scope/security, preview lifecycle/stale protection and the
-  single-process cache assumption.
+The viewer keeps the accepted orthographic camera and adds a dedicated,
+deterministic camera controller (`frontend/camera-controller.js`):
+
+- middle-drag rotates around the fitted model target;
+- Ctrl+middle-drag pans in screen space;
+- wheel performs bounded cursor-centered orthographic zoom;
+- toolbar Rotate/Zoom/Pan select left-drag modes (accessible `aria-pressed`, cursor feedback);
+- Fit preserves current orientation and re-frames the complete model; F works when
+  the viewport has focus and not while a form field is focused;
+- Reset restores the initial isometric orientation, target and zoom;
+- one-finger touch rotates, two-finger movement pans and pinch zooms.
+
+Camera state contains target, yaw/pitch, zoom, aspect and fit height. All values are
+validated/clamped; orbit keeps Z-up and limits pitch to avoid singularities. Pan and
+cursor-centered zoom operate in the camera plane. Fit preserves orientation; Reset
+restores deterministic initial state. Repeated Reset is equivalent.
+
+A small non-interactive orientation triad is rendered from the actual camera basis;
+X/Y/Z are mechanical axes and update during rotation. The former static axis is
+hidden in the ready model view.
+
+Geometry is never modified by camera operations. Mesh positions/normals/indices and
+source bbox remain identical before/after rotate, pan, zoom, Fit and Reset; no
+mechanical API, preview or CAD request occurs. Resize preserves target, orientation
+and zoom while updating projection/aspect. On-demand rendering remains; camera
+navigation schedules frames only while needed. Pointer/controller resources are
+removed on viewer disposal.
+
+Measured browser interaction on the 1366×768 software WebGL run averaged ~13 ms per
+frame during a real middle-drag; no network requests occurred. Short desktop layouts
+remain usable but the 1280×720 viewport is constrained (see external responsive
+evidence); a focused layout correction is deferred rather than redesigning the
+workspace.
+
+## M1.6.4.3 prerequisites
+
+- Preserve camera conventions, source coordinates, preview lifecycle/security and
+  disabled STEP download until M1.6.5.
 - Consider reliable B-rep edge data only if a future backend contract supplies it.
+- Consider a focused short-desktop viewport height correction if manual acceptance
+  confirms it is needed; do not shrink summary text implicitly.
 - Consider directory-fsync durability and targeted orphan cleanup only with tests.

@@ -636,6 +636,22 @@ artifact; stale responses are rejected even if abort is ignored. Rotate/Zoom/Pan
 Reset remain disabled; Fit reuses the deterministic camera. STEP download remains
 disabled.
 
+### Camera interaction (M1.6.4.2.3)
+
+`frontend/camera-controller.js` is a pure, deterministic camera model: target,
+yaw/pitch, orthographic zoom, aspect and fitted height. Orbit keeps Z-up and clamps
+pitch; pan and cursor-centered zoom operate in the camera plane; Fit preserves
+orientation; Reset restores the initial fitted isometric view. It never touches
+mesh/STEP data.
+
+`PreviewViewer` applies camera state to the one orthographic Three camera, handles
+middle-drag orbit, Ctrl+middle-drag pan, wheel zoom, toolbar left-drag modes,
+one/two-finger touch, F/Fit and Reset, updates the actual orientation triad, and
+schedules rendering on demand. Pointer capture, cancellation and viewer disposal
+remove handlers; only the current ready preview enables controls. Resize preserves
+user target/orientation/zoom while updating projection.
+
+Camera interaction makes no mechanical API, preview, worker or cache request.
 ## Testing
 
 Planned: every supported dimensional combination at resolver level; representative boundary

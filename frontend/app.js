@@ -632,6 +632,37 @@ function retryPreview() {
   loadPreviewForArtifact(state.artifact);
 }
 
+const CAMERA_MODE_BUTTONS = {
+  rotate: "rotate-mode",
+  zoom: "zoom-mode",
+  pan: "pan-mode",
+};
+
+function syncCameraControls(ready) {
+  for (const [mode, id] of Object.entries(CAMERA_MODE_BUTTONS)) {
+    const button = byId(id);
+    if (!button) continue;
+    button.disabled = !ready;
+    const active = Boolean(ready && previewViewer?.getMode() === mode);
+    button.setAttribute("aria-pressed", String(active));
+  }
+  byId("fit-view").disabled = !ready;
+  byId("reset-view").disabled = !ready;
+}
+
+function setCameraMode(mode) {
+  if (!previewViewer?.available || !renderedArtifact) return;
+  previewViewer.setMode(mode);
+  syncCameraControls(true);
+  previewViewer.canvas?.focus({ preventScroll: true });
+}
+
+function resetCameraView() {
+  if (!previewViewer?.available || !renderedArtifact) return;
+  previewViewer.reset();
+  syncCameraControls(true);
+}
+
 function renderViewport() {
   const family = FAMILY_BY_ID[state.familyId] ?? FAMILIES[0];
   const preview = state.preview ?? { status: "placeholder" };
@@ -661,12 +692,12 @@ function renderViewport() {
     previewViewer.resize();
     badge.textContent = "CAD-DERIVED PREVIEW";
     status.textContent = `CAD-derived preview · cache ${preview.cache ?? "UNKNOWN"}`;
-    byId("fit-view").disabled = false;
+    syncCameraControls(true);
     stage.dataset.previewVertices = String(preview.vertexCount ?? 0);
     stage.dataset.previewTriangles = String(preview.triangleCount ?? 0);
     stage.dataset.previewCache = String(preview.cache ?? "");
     const footnote = document.querySelector(".viewport-footnote");
-    if (footnote) footnote.textContent = "CAD-derived preview from the verified signed artifact. STEP download remains disabled until M1.6.5.";
+    if (footnote) footnote.textContent = "CAD-derived preview · Middle-drag rotate · Ctrl+middle-drag pan · Wheel zoom · F fit · STEP download disabled until M1.6.5.";
     return;
   }
 
@@ -675,7 +706,7 @@ function renderViewport() {
   if (placeholder) placeholder.hidden = false;
   if (axis) axis.hidden = generated;
   previewViewer?.setVisible(false);
-  byId("fit-view").disabled = true;
+  syncCameraControls(false);
   delete stage.dataset.previewVertices;
   delete stage.dataset.previewTriangles;
   delete stage.dataset.previewCache;
@@ -1760,11 +1791,18 @@ window.__fastenerPreviewDebug = () => ({
   },
   metrics: window.__fastenerPreviewMetrics ?? null,
   viewer: previewViewer?.getStats() ?? null,
+  camera: previewViewer?.getCameraState() ?? null,
+  mesh: previewViewer?.getMeshInfo() ?? null,
+  mode: previewViewer?.getMode() ?? null,
 });
 
 byId("generate-model").addEventListener("click", generateCurrentModel);
 byId("preview-retry").addEventListener("click", retryPreview);
 byId("fit-view").addEventListener("click", () => previewViewer?.fit());
+byId("reset-view").addEventListener("click", resetCameraView);
+for (const [mode, id] of Object.entries(CAMERA_MODE_BUTTONS)) {
+  byId(id).addEventListener("click", () => setCameraMode(mode));
+}
 window.addEventListener("beforeunload", () => previewViewer?.dispose());
 
 render();

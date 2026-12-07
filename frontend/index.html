@@ -17,7 +17,7 @@
       <p class="brand-subtitle">Geometry-first fastener workspace</p>
     </div>
     <div class="topbar-meta">
-      <span class="build-tag">M1.6.4.2.2 · CAD PREVIEW</span>
+      <span class="build-tag">M1.6.4.2.3 · CAMERA CONTROLS</span>
       <span class="mock-tag" title="Authoritative API v1 catalogue options">Live catalogue</span>
     </div>
   </header>
@@ -59,11 +59,11 @@
       </div>
 
       <div class="viewport-toolbar" role="toolbar" aria-label="Model view controls (placeholder)">
-        <button type="button" disabled title="Model interaction is not connected in this milestone">Rotate</button>
-        <button type="button" disabled title="Model interaction is not connected in this milestone">Zoom</button>
-        <button type="button" disabled title="Model interaction is not connected in this milestone">Pan</button>
-        <button type="button" id="fit-view" disabled title="Fit the current CAD preview">Fit</button>
-        <button type="button" disabled title="Model interaction is not connected in this milestone">Reset</button>
+        <button type="button" id="rotate-mode" disabled aria-pressed="false" title="Left-drag to rotate the model">Rotate</button>
+        <button type="button" id="zoom-mode" disabled aria-pressed="false" title="Left-drag vertically to zoom">Zoom</button>
+        <button type="button" id="pan-mode" disabled aria-pressed="false" title="Left-drag to pan the model">Pan</button>
+        <button type="button" id="fit-view" disabled title="Fit the current model, preserving orientation">Fit</button>
+        <button type="button" id="reset-view" disabled title="Restore the initial engineering view">Reset</button>
         <span class="toolbar-status" id="toolbar-status" role="status" aria-live="polite">Preview unavailable · placeholder view</span>
       </div>
       <p class="viewport-footnote">The final interactive 3D view and STEP delivery are planned for subsequent milestones. No JavaScript geometry engine is used.</p>

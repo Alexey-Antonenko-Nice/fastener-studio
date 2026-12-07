@@ -105,8 +105,10 @@ preview sidecar cache with separate quotas and atomic publication; warm previews
 require no CAD worker but still require a live source STEP and current signed
 authorization. M1.6.4.2.2 renders the validated preview in the central viewport with a locally
 vendored Three.js build, deterministic orthographic fitting, explicit preview
-loading/error/retry states and stale-response protection. Rotate/Zoom/Pan/Reset
-remain disabled until M1.6.4.2.3; Fit is available. STEP download remains disabled.
+loading/error/retry states and stale-response protection. M1.6.4.2.3 adds
+mid-drag orbit, Ctrl+middle pan, cursor-centered wheel zoom, toolbar modes, Fit and
+Reset, touch navigation and a live orientation triad. Camera interaction preserves
+source coordinates and never regenerates CAD. STEP download remains disabled.
 A schematic is shown only before a valid generated preview exists; it is never
 presented as generated CAD.
 Preview meshes are access-scoped exactly like artifact metadata/download and are

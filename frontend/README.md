@@ -1,4 +1,4 @@
-# Fastener Studio frontend (M1.6.4.2.2)
+# Fastener Studio frontend (M1.6.4.2.3)
 
 The frontend is a native ES-module application served directly by Flask. It
 uses a pinned, locally vendored Three.js build for the CAD preview renderer; it
@@ -29,7 +29,7 @@ startup with an empty production catalogue is a valid empty state.
 cd frontend
 npm ci          # reproducible install from package-lock.json
 npm run build   # syntax validation only; no bundle is generated
-npm test        # 116 tests; actual-mesh fixture when FS_PREVIEW_FIXTURE is supplied (otherwise 115 pass + 1 skip)
+npm test        # 124 tests; actual-mesh fixture when FS_PREVIEW_FIXTURE is supplied (otherwise 123 pass + 1 skip)
 ```
 
 ## Live catalogue and options
@@ -159,7 +159,7 @@ client-side scope override and does not send dataset eligibility metadata.
 Test-only and production-only datasets are filtered by the API; development mode
 continues to show the curated representative development datasets only.
 
-## CAD preview rendering (M1.6.4.2.2)
+## CAD preview rendering and camera controls (M1.6.4.2.2 / M1.6.4.2.3)
 
 The backend exposes a signed, persistently cached indexed-mesh preview. After a
 successful explicit generation the frontend retrieves that preview, validates
@@ -170,8 +170,11 @@ A pre-generation schematic remains visible. A generated model is never shown
 until the binary validates and the renderer is ready. Preview failure retains the
 STEP artifact and offers Retry preview without regenerating CAD. Stale responses
 are correlated to the current artifact/selection and cannot replace a newer
-model. The Fit action is enabled for a ready preview; Rotate/Zoom/Pan/Reset remain
-disabled until M1.6.4.2.3. STEP download remains disabled until M1.6.5.
+model. The camera supports middle-drag orbit, Ctrl+middle-drag pan, cursor-centered wheel
+zoom, toolbar Rotate/Zoom/Pan left-drag modes, Fit (F) and Reset. Source millimetres,
+Z-up orientation and the mechanical mesh are preserved; the orbit target is derived
+from model bounds. The live orientation triad follows the actual camera. STEP
+download remains disabled until M1.6.5; edge rendering is deferred.
 
 ## CAD generation and artifact state
 
@@ -247,11 +250,14 @@ At narrow breakpoints the layout stacks normally.
 - `styles.css` — engineering visual system, responsive and status states.
 - `app.js` — live catalogue rendering, controls, orchestration and summary.
 - `dimension-input.js` — pure discrete value/index parsing and validation.
-- `api-client.js` — same-origin catalogue/options Fetch client.
+- `api-client.js` — same-origin catalogue/options/generation/preview Fetch client.
 - `live-state.js` — live catalogue/options selection state, normalization, epochs.
+- `preview-parser.js` / `preview-state.js` — indexed-mesh validation and preview correlation.
+- `camera-controller.js` / `camera-fit.js` — pure Z-up orbit/pan/zoom/Fit/Reset camera math.
+- `preview-viewer.js` — local Three renderer, camera input, orientation triad and disposal.
 - `resolved-summary.js` — authoritative resolved-summary and candidate discriminator formatting.
 - `presentation.js` — static family labels, ids, assets and control defaults.
 - `state.js` / `mock-data.js` — legacy M1.6.1 test fixtures; no longer imported by
   the active configurator.
 - `assets/fasteners/` — shaded family rasters and HLR parameter assets.
-- `tests/` — Node API-client, live-state, legacy state and shell tests.
+- `tests/` — Node API-client, live-state, camera math, parser, lifecycle, legacy state and shell tests.

@@ -755,3 +755,15 @@ research and its verification principles are recorded in
 [research/HELICAL_THREAD_FEASIBILITY.md](research/HELICAL_THREAD_FEASIBILITY.md).
 The socket-head generator is synthetic-development-only; `data/datasets` remains
 empty and no public socket-head endpoint exists.
+
+## External helical generator (research-only, M2.2)
+
+The isolated package `geometry/helical/` implements the accepted refined-D and E5
+external-thread constructions for synthetic research specimens. It is not connected to the
+catalogue/API, not exposed as Detailed, and does not alter Simplified or Visual behavior.
+See `docs/research/HELICAL_EXTERNAL_GENERATOR_PHASE2.md` for the contract, validated region,
+fractional/small-pitch limitations and tests.
+
+M2.2.2 applies a narrowly scoped +0.002 mm root-core offset only to M16/P2 E5
+construction to eliminate defective root-cylinder fusion topology. It does not alter
+Simplified or Visual geometry or the application API.

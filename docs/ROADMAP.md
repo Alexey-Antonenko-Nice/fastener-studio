@@ -56,6 +56,9 @@ The current prototype is completed in this order:
 7. M2.1.3 — shared-boundary helical construction research — complete; Method F was not
    validated and refined D/E5 remain the bounded strategies. Findings in
    `docs/research/HELICAL_THREAD_SHARED_BOUNDARIES_PHASE2.md`.
+8. M2.2 — reusable external helical-thread generator — implementation and tests complete;
+   isolated, research-only, Detailed still unavailable through the application. Findings in
+   `docs/research/HELICAL_EXTERNAL_GENERATOR_PHASE2.md`.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

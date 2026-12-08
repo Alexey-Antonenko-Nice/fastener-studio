@@ -27,7 +27,8 @@ Synthetic, non-normative dataset.
 ## Architecture
 
 New isolated entry point:
-`geometry/helical/socket_bolt.py`.
+`geometry/helical/socket_bolt.py`, later extended narrowly for the standard button head in
+M2.3.4.2. The cylindrical reference here is unchanged.
 
 It reuses:
 
@@ -110,7 +111,7 @@ was generated.
 
 Nine new CAD tests cover dataset/dimensions, envelope, head/socket preservation, cavity and
 material below, genuine grooves, STEP round-trip, preview boundary absence, partial rejection
-and unsupported button head. Backend full suite: **978 passed** (old 969); infrastructure 502; CadQuery 476; frontend 132 with actual mesh.
+and unsupported button head. Backend suite after the later button-head tests: **987 passed**; infrastructure 502; CadQuery 485; frontend 132 with actual mesh. The cylindrical reference itself remains unchanged.
 
 ## Limitations
 

@@ -833,3 +833,12 @@ preview; independent SolidWorks acceptance is pending. The socket head region is
 shared with Simplified/Visual. Partially threaded, button-head, flanged-button and
 countersunk socket screws are out of scope; Detailed remains unavailable through the
 application.
+
+### Standard button-head socket full-thread integration (M2.3.4.2)
+
+The isolated socket-screw entry point also supports the standard non-flanged button head,
+reusing the accepted exact elliptical crown and internal hex recess. M6/P1×20 and M6/P1×16
+full are independently accepted in SolidWorks after all thirteen manual checks. The
+cylindrical socket reference is unchanged. Flanged button, countersunk and partial socket
+screws remain out of scope; this is not universal button-head support. Detailed remains
+unavailable through the application.

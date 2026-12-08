@@ -182,18 +182,18 @@ def test_partial_socket_rejected(catalogue):
     with pytest.raises(UnsupportedComponentGeometry):
         build_detailed_socket_screw(partial)
 
-def test_unsupported_button_head_rejected(catalogue):
-    button = resolve(
+def test_unsupported_flanged_button_rejected(catalogue):
+    flanged = resolve(
         catalogue,
         HeadedSelection(
-            head=HeadGeometry("button"),
+            head=HeadGeometry("flanged_button"),
             drive=DriveType.INTERNAL_HEX,
             diameter_um=MM("6"),
             pitch_um=MM("1"),
             length_um=MM("20"),
             thread_coverage=ThreadCoverage("full"),
-            standard_preference=StandardPreference("SYNTH", "9095"),
+            standard_preference=StandardPreference("SYNTH", "9096"),
         ),
     )
     with pytest.raises(UnsupportedComponentGeometry):
-        build_detailed_socket_screw(button)
+        build_detailed_socket_screw(flanged)

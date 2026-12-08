@@ -17,6 +17,7 @@ from ...domain.resolved import ResolvedFastener
 from ..errors import InvalidGeometry, UnsupportedComponentGeometry
 from ..hex_head import _angle_dimension, _length_dimension
 from ..options import GeometryOptions, ThreadRepresentation
+from ..button_head import build_button_head_fastener
 from ..socket_head import build_socket_head_fastener
 from .complete_bolt import _chamfer_body, _make_connector
 from .construction import build_helical_thread
@@ -37,9 +38,12 @@ def _require(resolved: ResolvedFastener) -> None:
             field="category",
             dataset_id=resolved.standard.dataset_id,
         )
-    if resolved.variant.head != HeadGeometry.CYLINDRICAL.value:
+    if resolved.variant.head not in {
+        HeadGeometry.CYLINDRICAL.value,
+        HeadGeometry.BUTTON.value,
+    }:
         raise UnsupportedComponentGeometry(
-            "M2.3.4.1 supports the plain cylindrical head only.",
+            "The socket-screw integration supports cylindrical and standard button heads only.",
             field="variant.head",
             dataset_id=resolved.standard.dataset_id,
         )
@@ -128,10 +132,15 @@ def build_detailed_socket_screw(
             dataset_id=resolved.standard.dataset_id,
         )
 
-    # Reuse the accepted simplified socket head, then retain only the head region.
-    head_source = build_socket_head_fastener(
-        resolved, GeometryOptions(ThreadRepresentation.SIMPLIFIED)
-    )
+    # Reuse the accepted simplified head construction, then retain only the head region.
+    if resolved.variant.head == HeadGeometry.BUTTON.value:
+        head_source = build_button_head_fastener(
+            resolved, GeometryOptions(ThreadRepresentation.SIMPLIFIED)
+        )
+    else:
+        head_source = build_socket_head_fastener(
+            resolved, GeometryOptions(ThreadRepresentation.SIMPLIFIED)
+        )
     head_box = cq.Solid.makeBox(
         head_diameter + 2.0,
         head_diameter + 2.0,
@@ -198,6 +207,7 @@ def build_detailed_socket_screw(
 
     metadata = {
         "generator": "detailed_socket_screw",
+        "head_form": resolved.variant.head,
         "dataset_id": resolved.standard.dataset_id,
         "dataset_revision": resolved.standard.dataset_revision,
         "standard": resolved.standard.designation,
@@ -210,6 +220,18 @@ def build_detailed_socket_screw(
         "threaded_length_mm": resolved.thread.threaded_length_um / 1000.0,
         "head_diameter_mm": head_diameter,
         "head_height_mm": head_height,
+        "button_rim_height_mm": (
+            resolved.dimensions["button_rim_height"].value_um / 1000.0
+            if "button_rim_height" in resolved.dimensions
+            and resolved.dimensions["button_rim_height"].value_um is not None
+            else None
+        ),
+        "head_top_plateau_diameter_mm": (
+            resolved.dimensions["head_top_plateau_diameter"].value_um / 1000.0
+            if "head_top_plateau_diameter" in resolved.dimensions
+            and resolved.dimensions["head_top_plateau_diameter"].value_um is not None
+            else None
+        ),
         "socket_width_across_flats_mm": socket_waf,
         "socket_depth_mm": socket_depth,
         "socket_bottom_z_mm": head_height - socket_depth,

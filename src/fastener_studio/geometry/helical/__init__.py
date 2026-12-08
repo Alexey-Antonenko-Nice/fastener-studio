@@ -1,10 +1,11 @@
-﻿"""Reusable isolated external helical-thread geometry.
+"""Reusable isolated external helical-thread geometry.
 
 The module is independent of catalogue/API/Flask concerns. It provides the
 validated refined Direct-surface (Method D) and five-pitch block (Method E5)
 constructions only. Detailed is not exposed through the application API.
 """
 from .construction import build_helical_thread
+from .complete_bolt import DetailedHexBolt, build_detailed_hex_head_fastener
 from .diagnostics import HelicalDiagnostics, HelicalThreadResult
 from .errors import HelicalConstructionError
 from .parameters import HelicalParameterError
@@ -29,6 +30,8 @@ __all__ = [
     "HelicalProfile",
     "HelicalThreadParameters",
     "HelicalThreadResult",
+    "DetailedHexBolt",
+    "build_detailed_hex_head_fastener",
     "build_helical_thread",
     "LeadMeasurement",
     "fit_lead_from_phase_samples",

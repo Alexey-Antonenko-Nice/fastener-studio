@@ -767,3 +767,10 @@ fractional/small-pitch limitations and tests.
 M2.2.2 applies a narrowly scoped +0.002 mm root-core offset only to M16/P2 E5
 construction to eliminate defective root-cylinder fusion topology. It does not alter
 Simplified or Visual geometry or the application API.
+
+## Complete reference bolt (research-only, M2.3.1)
+
+An isolated M6 ordinary hex-head reference bolt combines the accepted head/bearing/transition
+construction with a refined-D helical body, under-head geometric runout and the resolved
+40-degree end chamfer. It is not connected to the catalogue/API and is not exposed as
+Detailed. See `docs/research/HELICAL_REFERENCE_BOLT_PHASE2.md`.

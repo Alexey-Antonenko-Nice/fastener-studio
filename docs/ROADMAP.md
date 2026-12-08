@@ -59,6 +59,9 @@ The current prototype is completed in this order:
 8. M2.2 — reusable external helical-thread generator — implementation and tests complete;
    isolated, research-only, Detailed still unavailable through the application. Findings in
    `docs/research/HELICAL_EXTERNAL_GENERATOR_PHASE2.md`.
+9. M2.3.1 — complete M6 ordinary hex-head reference bolt with genuine refined-D threads —
+   isolated construction, STEP and preview accepted in research; Detailed remains unavailable
+   through the application. Findings in `docs/research/HELICAL_REFERENCE_BOLT_PHASE2.md`.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

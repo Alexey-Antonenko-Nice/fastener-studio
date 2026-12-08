@@ -16,6 +16,22 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   construction has one fully verified partial specimen (M6/P1×30 b15) and the M6/P1×20 full
   reference; other partial configurations remain unsupported. See
   `docs/research/HELICAL_PARTIAL_BOLTS_PHASE2.md`.
+- M8/P1.25×20 flanged is rejected: SolidWorks imports it hollow despite valid OCCT
+  geometry, STEP and preview. F3 imports solid but replaces the R0.3 fillet; F5 fails
+  preview; F6 runout preserves the fillet but F/H import hollow. No fillet-preserving
+  correction is adopted. M8 research is closed; dedicated cross-kernel termination/topology
+  work is deferred.
+- M8/P1.25×20 under-head connector stage F is the earliest SolidWorks hollow import. F3
+  (root-side cone) imports solid but changes the under-head fillet; F5 cylindrical-neck
+  candidates fail preview. Neither is adopted; M8 remains rejected. Do not substitute a
+  candidate without independent acceptance.
+- M8/P1.25×20 flanged detailed STEP is rejected by SolidWorks as hollow/no-mass despite
+  passing OpenCASCADE native/STEP and preview checks. It is not accepted; M6/P1×20 is the
+  accepted flanged reference. Interoperability stage diagnosis is pending independent
+  SolidWorks verification.
+- Research-only flanged external threads are implemented for the full-thread M6/P1×20 and
+  M8/P1.25×20 smooth-flange references; partially threaded flanges, serrated flanges and
+  flanged nuts are not implemented, and none is offered by the UI/API.
 - Partial-thread research is closed for the current phase. M6/P1×40 b18 is native/STEP
   valid but preview-unsupported; M5/P0.8×20 D has a STEP volume mismatch; M5/P0.8×25 E5 has
   isolated E5 seam preview defects; M5/P0.8×25 D fails isolated sewing. Continuous-core

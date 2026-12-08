@@ -807,3 +807,20 @@ was unsuccessful in bounded testing. The public catalogue is not hard-coded to M
 Detailed remains unavailable through the application. Future work is split between robust
 B-rep termination/E5 seams and independent parametric mesh generation with STEP
 consistency checks.
+
+### Smooth flanged full-thread integration (M2.3.3)
+
+An isolated flanged entry point combines the existing smooth integral-flange/hex-head
+construction with the validated refined-D external thread. The M6/P1×20 full reference and
+M8/P1.25×20 additional specimen pass native, STEP and preview. The flange/head region is
+exactly shared with Simplified/Visual. Partially threaded flange integration, serrated
+flanges and flanged nuts are not implemented, and Detailed remains unavailable through the
+application.
+
+### Flanged research closure (M2.3.3.4)
+
+M6/P1×20 full smooth flanged is fully accepted. M8/P1.25×20 is rejected: SolidWorks imports
+it hollow despite valid OCCT geometry, STEP and preview. F3 imports solid but replaces the
+R0.3 fillet; F5 and F6 do not provide a satisfactory fillet-preserving alternative. The M8
+issue is deferred to dedicated cross-kernel termination/topology research. Detailed remains
+unavailable through the application.

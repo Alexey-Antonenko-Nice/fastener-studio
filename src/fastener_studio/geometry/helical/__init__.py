@@ -6,6 +6,7 @@ constructions only. Detailed is not exposed through the application API.
 """
 from .construction import build_helical_thread
 from .complete_bolt import DetailedHexBolt, build_detailed_hex_head_fastener
+from .flanged_bolt import DetailedFlangedBolt, build_detailed_flanged_hex_head_fastener
 from .diagnostics import HelicalDiagnostics, HelicalThreadResult
 from .errors import HelicalConstructionError
 from .parameters import HelicalParameterError
@@ -31,7 +32,9 @@ __all__ = [
     "HelicalThreadParameters",
     "HelicalThreadResult",
     "DetailedHexBolt",
+    "DetailedFlangedBolt",
     "build_detailed_hex_head_fastener",
+    "build_detailed_flanged_hex_head_fastener",
     "build_helical_thread",
     "LeadMeasurement",
     "fit_lead_from_phase_samples",

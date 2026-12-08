@@ -78,6 +78,26 @@ The current prototype is completed in this order:
    native/STEP-valid but preview-unsupported, STEP failure, isolated-construction failure,
    or untested. No new geometry experiments. Future backlog: robust B-rep termination/E5
    seams, and independent parametric mesh generation with STEP consistency checks.
+14. M2.3.3 — smooth flanged full-thread integration — M6/P1×20 primary and M8/P1.25×20
+   additional specimen accepted in research; partially threaded flanges, serrated flanges
+   and flanged nuts remain out of scope. Detailed remains unavailable through the app.
+   Findings in `docs/research/HELICAL_FLANGED_BOLTS_PHASE2.md`.
+15. M2.3.3.1 — M8 flanged STEP interoperability — M6 accepted; M8 rejected by SolidWorks
+   as hollow despite valid OCCT geometry. Diagnostic stage specimens and fusion-order
+   candidates are external; no correction claimed. Independent user verification pending.
+16. M2.3.3.2 — under-head connector correction — SolidWorks isolated stage F as the first
+   hollow import. Root-side cone candidate F3 passes native/STEP/preview but changes the
+   under-head transition; not accepted pending user verification. M8 remains rejected.
+17. M2.3.3.2 update — F3 independently imports solid but changes the fillet; F5 cylindrical
+   neck candidates fail preview. Neither adopted; M8 remains rejected and needs a future
+   termination design preserving the R0.3 fillet without a cylindrical/thread boundary.
+18. M2.3.3.3 — fillet-preserving conical runout — F6-A 0.25P passes native, STEP and
+   preview with the R0.3 fillet preserved; independent SolidWorks acceptance pending. No
+   adoption; M8 remains unsupported until verified.
+19. M2.3.3.4 — flanged research closure — M6/P1×20 accepted; M8/P1.25×20 rejected by
+   SolidWorks despite native/STEP/preview. F3 is an interoperability control only; F5/F6
+   rejected. Deferred to dedicated cross-kernel termination/topology research. Next
+   integration milestone is M2.3.4 hex socket screws (not started).
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

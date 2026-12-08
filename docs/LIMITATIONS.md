@@ -29,6 +29,9 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   passing OpenCASCADE native/STEP and preview checks. It is not accepted; M6/P1×20 is the
   accepted flanged reference. Interoperability stage diagnosis is pending independent
   SolidWorks verification.
+- Research-only cylindrical socket screws are implemented for the full-thread M6/P1×20
+  reference; independent SolidWorks acceptance is pending. Partially threaded, button-head,
+  flanged-button and countersunk socket screws are not implemented or offered by the UI/API.
 - Research-only flanged external threads are implemented for the full-thread M6/P1×20 and
   M8/P1.25×20 smooth-flange references; partially threaded flanges, serrated flanges and
   flanged nuts are not implemented, and none is offered by the UI/API.

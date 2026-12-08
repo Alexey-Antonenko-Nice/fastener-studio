@@ -824,3 +824,12 @@ it hollow despite valid OCCT geometry, STEP and preview. F3 imports solid but re
 R0.3 fillet; F5 and F6 do not provide a satisfactory fillet-preserving alternative. The M8
 issue is deferred to dedicated cross-kernel termination/topology research. Detailed remains
 unavailable through the application.
+
+### Cylindrical socket-screw full-thread integration (M2.3.4.1)
+
+An isolated cylindrical-head/internal-hex socket entry point combines the accepted simplified
+socket head/recess with the validated refined-D thread. M6/P1×20 full passes native, STEP and
+preview; independent SolidWorks acceptance is pending. The socket head region is exactly
+shared with Simplified/Visual. Partially threaded, button-head, flanged-button and
+countersunk socket screws are out of scope; Detailed remains unavailable through the
+application.

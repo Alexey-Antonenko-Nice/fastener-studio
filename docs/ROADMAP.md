@@ -98,6 +98,10 @@ The current prototype is completed in this order:
    SolidWorks despite native/STEP/preview. F3 is an interoperability control only; F5/F6
    rejected. Deferred to dedicated cross-kernel termination/topology research. Next
    integration milestone is M2.3.4 hex socket screws (not started).
+20. M2.3.4.1 — cylindrical-head hex socket screw integration — M6/P1×20 full passes
+   native/STEP/preview; independent SolidWorks acceptance pending. Button-head/flanged
+   button/countersunk and partial socket screws remain out of scope. Detailed remains
+   unavailable through the app.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

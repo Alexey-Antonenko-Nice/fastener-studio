@@ -25,6 +25,7 @@ from fastener_studio.geometry.errors import UnsupportedComponentGeometry
 from fastener_studio.geometry.helical.complete_bolt import (
     build_detailed_hex_head_fastener,
 )
+from fastener_studio.geometry.helical.parameters import ConstructionStrategy
 from fastener_studio.geometry.hex_head import build_hex_head_fastener
 from fastener_studio.geometry.options import GeometryOptions, ThreadRepresentation
 from support.domain_fixtures import FIXTURE_DIR
@@ -70,6 +71,27 @@ def visual(resolved):
     return build_hex_head_fastener(
         resolved, GeometryOptions(ThreadRepresentation.VISUAL)
     )
+
+
+@pytest.fixture(scope="module")
+def partial_resolved(catalogue):
+    return resolve(
+        catalogue,
+        HeadedSelection(
+            head=HeadGeometry("hex"),
+            drive=DriveType.EXTERNAL_HEX,
+            diameter_um=MM("6"),
+            pitch_um=MM("1"),
+            length_um=MM("30"),
+            thread_coverage=ThreadCoverage("partial"),
+            standard_preference=StandardPreference("SYNTH", "9060"),
+        ),
+    )
+
+
+@pytest.fixture(scope="module")
+def partial(partial_resolved):
+    return build_detailed_hex_head_fastener(partial_resolved)
 
 
 def _inside(shape, x, y, z):
@@ -239,18 +261,137 @@ def test_step_round_trip(tmp_path: Path, detailed):
     assert reimported.isValid()
 
 
-def test_partial_coverage_is_rejected(catalogue):
-    partial = resolve(
+def test_non_hex_head_is_rejected(catalogue):
+    resolved = resolve(
+        catalogue,
+        HeadedSelection(
+            head=HeadGeometry("flanged_hex"),
+            drive=DriveType.EXTERNAL_HEX,
+            diameter_um=MM("6"),
+            pitch_um=MM("1"),
+            length_um=MM("25"),
+            thread_coverage=ThreadCoverage("partial"),
+            standard_preference=StandardPreference("SYNTH", "9090"),
+        ),
+    )
+    with pytest.raises(UnsupportedComponentGeometry):
+        build_detailed_hex_head_fastener(resolved)
+
+
+def test_partial_coverage_geometry(partial):
+    metadata = partial.metadata
+    assert metadata["thread_coverage"] == "partial"
+    assert metadata["length_mm"] == pytest.approx(30.0)
+    assert metadata["threaded_length_mm"] == pytest.approx(15.0)
+    assert metadata["smooth_shank_length_mm"] == pytest.approx(15.0)
+    assert metadata["thread_start_z"] == pytest.approx(-15.0)
+    assert metadata["shank_diameter_mm"] == pytest.approx(6.0)
+    assert metadata["strategy"] == "refined_d"
+    assert metadata["shank_overlap_mm"] == pytest.approx(0.1)
+    assert partial.solid.isValid()
+    assert len(partial.solid.Solids()) == 1
+    assert len(partial.solid.Shells()) == 1
+    box = partial.solid.BoundingBox()
+    assert box.zmin == pytest.approx(-30.0, abs=2e-3)
+    assert box.zmax == pytest.approx(4.0, abs=2e-3)
+    assert box.xlen == pytest.approx(10.0, abs=2e-3)
+
+
+def test_partial_smooth_shank_and_thread_occupancy(partial):
+    smooth = _angular_scan(partial.solid, -7.5, radius=2.99, step_deg=5.0)
+    assert all(smooth)
+    outside = _angular_scan(partial.solid, -7.5, radius=3.01, step_deg=5.0)
+    assert not any(outside)
+    thread = _angular_scan(partial.solid, -22.5, radius=2.7, step_deg=5.0)
+    assert any(thread) and not all(thread)
+    assert _inside(partial.solid, 0.0, 0.0, -14.9)
+    assert _inside(partial.solid, 0.0, 0.0, -15.0)
+    assert _inside(partial.solid, 0.0, 0.0, -15.1)
+
+
+def test_partial_step_round_trip(tmp_path: Path, partial):
+    path = tmp_path / "M6x30-partial.step"
+    export_step(partial.solid, path)
+    reimported = import_step(path)
+    comparison = compare_shapes(
+        partial.solid,
+        reimported,
+        bounding_tolerance_mm=1e-3,
+        volume_relative_tolerance=1e-5,
+    )
+    assert comparison["ok"], comparison["differences"]
+    assert len(reimported.Solids()) == 1
+    assert reimported.isValid()
+    assert _inside(reimported, 0.0, 0.0, -22.5)
+    assert _inside(reimported, 0.0, 0.0, -7.5)
+
+
+def test_fractional_partial_m5(catalogue):
+    resolved = resolve(
         catalogue,
         HeadedSelection(
             head=HeadGeometry("hex"),
             drive=DriveType.EXTERNAL_HEX,
-            diameter_um=MM("6"),
-            pitch_um=MM("1"),
-            length_um=MM("30"),
+            diameter_um=MM("5"),
+            pitch_um=MM("0.8"),
+            length_um=MM("20"),
+            thread_coverage=ThreadCoverage("partial"),
+            standard_preference=StandardPreference("SYNTH", "9060"),
+        ),
+    )
+    result = build_detailed_hex_head_fastener(resolved)
+    assert result.metadata["threaded_length_mm"] == pytest.approx(10.0)
+    assert result.metadata["threaded_length_mm"] / 0.8 == pytest.approx(12.5)
+    assert result.metadata["smooth_shank_length_mm"] == pytest.approx(10.0)
+    assert result.solid.isValid() and len(result.solid.Solids()) == 1
+
+
+def test_explicit_e5_partial(catalogue):
+    resolved = resolve(
+        catalogue,
+        HeadedSelection(
+            head=HeadGeometry("hex"),
+            drive=DriveType.EXTERNAL_HEX,
+            diameter_um=MM("10"),
+            pitch_um=MM("1.5"),
+            length_um=MM("50"),
+            thread_coverage=ThreadCoverage("partial"),
+            standard_preference=StandardPreference("SYNTH", "9060"),
+        ),
+    )
+    result = build_detailed_hex_head_fastener(
+        resolved, strategy=ConstructionStrategy.E5
+    )
+    assert result.metadata["strategy"] == "e5"
+    assert result.metadata["threaded_length_mm"] == pytest.approx(26.0)
+    assert result.metadata["smooth_shank_length_mm"] == pytest.approx(24.0)
+    assert result.solid.isValid() and len(result.solid.Solids()) == 1
+
+
+def test_partial_primary_preview_has_no_boundary_edges(partial):
+    vertices, triangles = partial.solid.tessellate(0.02, 0.2)
+    positions = [(point.x, point.y, point.z) for point in vertices]
+    key = lambda point: (round(point[0], 6), round(point[1], 6), round(point[2], 6))
+    edges = {}
+    for triangle in triangles:
+        for first, second in zip(triangle, (triangle[1], triangle[2], triangle[0])):
+            edge = tuple(sorted((key(positions[first]), key(positions[second]))))
+            edges[edge] = edges.get(edge, 0) + 1
+    assert sum(1 for count in edges.values() if count == 1) == 0
+
+
+def test_unsupported_partial_without_bearing(catalogue):
+    resolved = resolve(
+        catalogue,
+        HeadedSelection(
+            head=HeadGeometry("hex"),
+            drive=DriveType.EXTERNAL_HEX,
+            diameter_um=MM("4"),
+            pitch_um=MM("0.7"),
+            length_um=MM("16"),
             thread_coverage=ThreadCoverage("partial"),
             standard_preference=StandardPreference("SYNTH", "9060"),
         ),
     )
     with pytest.raises(UnsupportedComponentGeometry):
-        build_detailed_hex_head_fastener(partial)
+        build_detailed_hex_head_fastener(resolved)

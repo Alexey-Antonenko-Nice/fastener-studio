@@ -774,3 +774,36 @@ An isolated M6 ordinary hex-head reference bolt combines the accepted head/beari
 construction with a refined-D helical body, under-head geometric runout and the resolved
 40-degree end chamfer. It is not connected to the catalogue/API and is not exposed as
 Detailed. See `docs/research/HELICAL_REFERENCE_BOLT_PHASE2.md`.
+
+## Partially threaded reference bolts (research-only, M2.3.2)
+
+The isolated complete-bolt entry point now supports full and partial ordinary hex-head
+coverage. Partial threads use a resolved smooth shank and a geometric shank/thread
+termination. Only the primary M6/P1×30 partial specimen currently has accepted STEP and
+preview evidence; Detailed remains unavailable through the application. See
+`docs/research/HELICAL_PARTIAL_BOLTS_PHASE2.md`.
+
+### Partial-thread stabilization (M2.3.2.1)
+
+Bounded interface investigation found no common correction for the non-primary partial
+specimens: M6×40 and M10×50 E5 develop preview interface boundaries; M5×25 E5 already has
+isolated E5 seam boundaries; M5×20 D has a STEP volume discrepancy; M5×25 D fails isolated
+sewing. The accepted partial domain remains M6/P1×30 b15. See
+`docs/research/HELICAL_PARTIAL_BOLTS_PHASE2.md`.
+
+### Continuous-core feasibility (M2.3.2.2, rejected)
+
+A bounded continuous revolved-core + helical-band alternative did not produce a valid
+thread/core fusion for M6×30/M6×40 and is rejected. The accepted partial-thread domain
+remains M6/P1×30 b15. See `docs/research/HELICAL_PARTIAL_BOLTS_PHASE2.md`.
+
+### Partial-thread supported-domain closure (M2.3.2.3)
+
+The partial-thread research phase is closed. Only the M6/P1×20 full reference and the
+M6/P1×30 b15 primary partial are fully verified. M6/P1×40 b18 is native/STEP valid but
+preview-unsupported; M5/P0.8×25 E5 has isolated seam defects; M5/P0.8×20 D fails STEP
+volume comparison; M5/P0.8×25 D fails isolated sewing. Continuous-core band/core fusion
+was unsuccessful in bounded testing. The public catalogue is not hard-coded to M6×30, but
+Detailed remains unavailable through the application. Future work is split between robust
+B-rep termination/E5 seams and independent parametric mesh generation with STEP
+consistency checks.

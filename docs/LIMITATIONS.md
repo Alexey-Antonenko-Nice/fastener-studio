@@ -12,7 +12,14 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   manufacturing data and do not claim ISO, DIN or other conformity.
 - The **production catalogue is empty**. Production eligibility remains independently
   enforced and no synthetic dataset is production eligible.
-- Detailed helical threads are **not implemented** and are not offered by the UI/API.
+- Detailed helical threads are **not offered by the UI/API**. Research-only external-thread
+  construction has one fully verified partial specimen (M6/P1×30 b15) and the M6/P1×20 full
+  reference; other partial configurations remain unsupported. See
+  `docs/research/HELICAL_PARTIAL_BOLTS_PHASE2.md`.
+- Partial-thread research is closed for the current phase. M6/P1×40 b18 is native/STEP
+  valid but preview-unsupported; M5/P0.8×20 D has a STEP volume mismatch; M5/P0.8×25 E5 has
+  isolated E5 seam preview defects; M5/P0.8×25 D fails isolated sewing. Continuous-core
+  band/core fusion was not validated.
 - Visual representations are non-helical synthetic revolved metric profiles, not
   genuine helical threads.
 - No functional bolt–nut engagement claim is made for current representations.

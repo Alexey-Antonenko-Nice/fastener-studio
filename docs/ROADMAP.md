@@ -62,6 +62,22 @@ The current prototype is completed in this order:
 9. M2.3.1 — complete M6 ordinary hex-head reference bolt with genuine refined-D threads —
    isolated construction, STEP and preview accepted in research; Detailed remains unavailable
    through the application. Findings in `docs/research/HELICAL_REFERENCE_BOLT_PHASE2.md`.
+10. M2.3.2 — partially threaded ordinary hex-head bolts — primary M6/P1×30 partial detail
+   accepted in research; remaining partial specimens have documented STEP/preview limits and
+   are not claimed as universally accepted. Findings in
+   `docs/research/HELICAL_PARTIAL_BOLTS_PHASE2.md`.
+11. M2.3.2.1 — partial-thread interface/STEP stabilization — bounded diagnosis complete;
+   no common fix for non-primary specimens, which remain explicitly unsupported. Accepted
+   domain remains M6/P1×30 b15. Findings in
+   `D:\work\fastener-research\M2.3.2.1-partial-bolt-stabilization\report.md`.
+12. M2.3.2.2 — continuous-core feasibility — negative; continuous core/band fusion did
+   not validate. Accepted domain remains M6/P1×30 b15. Evidence in
+   `D:\work\fastener-research\M2.3.2.2-continuous-core-feasibility\report.md`.
+13. M2.3.2.3 — partial-thread research closure — completed. Fully verified domain is
+   M6/P1×20 full plus M6/P1×30 b15 partial; the remaining cases are categorized as
+   native/STEP-valid but preview-unsupported, STEP failure, isolated-construction failure,
+   or untested. No new geometry experiments. Future backlog: robust B-rep termination/E5
+   seams, and independent parametric mesh generation with STEP consistency checks.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

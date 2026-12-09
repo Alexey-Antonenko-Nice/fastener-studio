@@ -131,6 +131,13 @@ The current prototype is completed in this order:
    point/drive combinations; total accepted Detailed inventory 22. Dog points excluded from
    groove cutting to preserve functional geometry. M6×12 remains blocked. Detailed remains
    unavailable.
+28. M2.3.7 — external helical integration regression audit — complete. All 22 accepted
+   references regenerated; native/STEP/preview pass; face counts match and volumes agree within
+   ~0.00135 mm³. 22/270 external configurations, all 18 mechanical variants at reference level.
+   Geometry equivalence partial; metrology, cross-kernel, termination/E5 and robustness limits
+   remain. M2.3.7.1 accepted: fresh suites pass; historical hashes 22/22 matched; eight representative
+   regenerated specimens renewed-accepted (32/32), fourteen retain historical acceptance.
+   Recommended next: bounded M2.4.1 internal-thread feasibility, not started.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

@@ -889,3 +889,13 @@ mechanical terminal envelope; dog points are excluded at their accepted shoulder
 perimeter openings are retained. All seven new M6/P1×8 variants are independently accepted;
 M2.3.6 is complete for all eight set-screw point/drive combinations. M6×12 remains
 isolated-helical blocked. Detailed remains unavailable through the application.
+
+### External helical integration audit (M2.3.7)
+
+Twenty-two complete accepted Detailed references were regenerated from the committed baseline:
+all pass native/STEP/preview; face counts match historical acceptance and volume differences
+are ≤0.00135 mm³. The catalogue contains 270 resolved external configurations across 18
+mechanical variants; 22 are accepted reference configurations. Geometry equivalence is
+consistent but not byte-identical and lacks full bidirectional deviation. Eight representative
+regenerated specimens were renewed-accepted; fourteen retain historical acceptance. No universal
+catalogue support is claimed. Detailed remains unavailable through the application.

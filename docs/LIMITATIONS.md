@@ -29,6 +29,15 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   passing OpenCASCADE native/STEP and preview checks. It is not accepted; M6/P1×20 is the
   accepted flanged reference. Interoperability stage diagnosis is pending independent
   SolidWorks verification.
+- M2.3.7 audit: 22 accepted complete references cover 22 of 270 external configurations
+  across all 18 external mechanical variants. All 22 regenerated with matching face counts and
+  volumes within ~0.00135 mm³, but STEP serialization is not byte-identical and full
+  bidirectional geometric deviation is not established. Per-reference lead/flank and global
+  minimum-wall metrology remain incomplete. Cross-kernel, termination/E5, isolated-helical
+  robustness and set-screw performance limitations remain. No universal support/strength/
+  ISO/DIN claim. M2.3.7 is accepted: eight representative regenerated specimens passed 32/32
+  checks; fourteen retain historical acceptance and partial geometric equivalence. Fresh suites
+  pass and historical hashes match. No complete mathematical equivalence is claimed.
 - Remaining set-screw variants (slotted flat/cone/dog/cup and internal-hex cone/dog/cup)
   are independently accepted for M6/P1×8 after 42/42 manual checks. M2.3.6 is complete for
   all eight point/drive combinations. Dog points are excluded from groove cutting to preserve

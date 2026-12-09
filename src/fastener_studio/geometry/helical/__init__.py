@@ -6,6 +6,7 @@ constructions only. Detailed is not exposed through the application API.
 """
 from .construction import build_helical_thread
 from .complete_bolt import DetailedHexBolt, build_detailed_hex_head_fastener
+from .countersunk_bolt import DetailedCountersunkScrew, build_detailed_countersunk_screw
 from .flanged_bolt import DetailedFlangedBolt, build_detailed_flanged_hex_head_fastener
 from .socket_bolt import DetailedSocketScrew, build_detailed_socket_screw
 from .diagnostics import HelicalDiagnostics, HelicalThreadResult
@@ -35,9 +36,11 @@ __all__ = [
     "DetailedHexBolt",
     "DetailedFlangedBolt",
     "DetailedSocketScrew",
+    "DetailedCountersunkScrew",
     "build_detailed_hex_head_fastener",
     "build_detailed_flanged_hex_head_fastener",
     "build_detailed_socket_screw",
+    "build_detailed_countersunk_screw",
     "build_helical_thread",
     "LeadMeasurement",
     "fit_lead_from_phase_samples",

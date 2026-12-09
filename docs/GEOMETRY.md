@@ -851,3 +851,12 @@ recess. M6/P1×20 full passes native, STEP and preview; independent SolidWorks a
 pending. The total head height already includes the collar. Cylindrical and standard button
 references are unchanged. Serrated collars, countersunk and partial socket screws remain
 out of scope; Detailed remains unavailable through the application.
+
+### Countersunk internal-hex socket full-thread integration (M2.3.5.1)
+
+A dedicated isolated countersunk entry point combines the accepted countersunk head/recess
+with the validated thread over the actual body-only interval. M6/P1×20 full (body 15.8 mm)
+passes native, STEP and preview; independent SolidWorks acceptance is pending. Countersunk
+coordinates use top plane Z=0 and negative-Z head; nominal length includes the head. Other
+drive forms, partial countersunk and countersunk variants remain out of scope. Detailed
+remains unavailable through the application.

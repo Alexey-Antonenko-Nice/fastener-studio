@@ -111,6 +111,10 @@ The current prototype is completed in this order:
    native/STEP/preview; M6×16 full also passes automated checks; independent SolidWorks
    acceptance pending. Serrated collars/countersunk/partial remain out of scope. Detailed
    remains unavailable through the app.
+23. M2.3.5.1 — countersunk internal-hex socket integration — M6/P1×20 full (body 15.8 mm)
+   and M6×12 full pass native/STEP/preview; independent SolidWorks acceptance pending.
+   Other countersunk drive forms/partial remain out of scope. Detailed remains unavailable
+   through the app.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

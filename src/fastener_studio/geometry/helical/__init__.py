@@ -8,6 +8,7 @@ from .construction import build_helical_thread
 from .complete_bolt import DetailedHexBolt, build_detailed_hex_head_fastener
 from .countersunk_bolt import DetailedCountersunkScrew, build_detailed_countersunk_screw
 from .flanged_bolt import DetailedFlangedBolt, build_detailed_flanged_hex_head_fastener
+from .set_screw import DetailedSetScrew, build_detailed_set_screw
 from .socket_bolt import DetailedSocketScrew, build_detailed_socket_screw
 from .diagnostics import HelicalDiagnostics, HelicalThreadResult
 from .errors import HelicalConstructionError
@@ -37,10 +38,12 @@ __all__ = [
     "DetailedFlangedBolt",
     "DetailedSocketScrew",
     "DetailedCountersunkScrew",
+    "DetailedSetScrew",
     "build_detailed_hex_head_fastener",
     "build_detailed_flanged_hex_head_fastener",
     "build_detailed_socket_screw",
     "build_detailed_countersunk_screw",
+    "build_detailed_set_screw",
     "build_helical_thread",
     "LeadMeasurement",
     "fit_lead_from_phase_samples",

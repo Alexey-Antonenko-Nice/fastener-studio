@@ -845,28 +845,38 @@ unavailable through the application.
 
 ### Flanged button-head socket full-thread integration (M2.3.4.3)
 
-The isolated socket-screw entry point also supports the standard flanged button head,
-reusing the accepted integral 14.5×1.2 mm collar, exact elliptical crown and internal hex
-recess. M6/P1×20 full passes native, STEP and preview; independent SolidWorks acceptance is
-pending. The total head height already includes the collar. Cylindrical and standard button
-references are unchanged. Serrated collars, countersunk and partial socket screws remain
-out of scope; Detailed remains unavailable through the application.
+The isolated socket-screw entry point supports the standard flanged button head, reusing
+the accepted integral 14.5×1.2 mm collar, exact elliptical crown and internal hex recess.
+M6/P1×20 and M6/P1×16 full are independently accepted. The total head height already
+includes the collar. Serrated collars and partial socket screws remain out of scope; this
+is not universal support. Detailed remains unavailable through the application.
 
 ### Countersunk internal-hex socket full-thread integration (M2.3.5.1)
 
 A dedicated isolated countersunk entry point combines the accepted countersunk head/recess
-with the validated thread over the actual body-only interval. M6/P1×20 full (body 15.8 mm)
-passes native, STEP and preview; independent SolidWorks acceptance is pending. Countersunk
-coordinates use top plane Z=0 and negative-Z head; nominal length includes the head. Other
-drive forms, partial countersunk and countersunk variants remain out of scope. Detailed
-remains unavailable through the application.
+with the validated thread over the actual body-only interval. M6/P1×20 and M6/P1×12 full are
+independently accepted. Countersunk coordinates use top plane Z=0 and negative-Z head;
+nominal length includes the head; body-only helical length is 15.8/7.8 respectively.
+Partial countersunk remains out of scope. Detailed remains unavailable through the
+application.
 
 ### Countersunk remaining drive forms (M2.3.5.2)
 
-The isolated countersunk entry point now dispatches slotted, Phillips-style, Pozidriv-style,
+The isolated countersunk entry point dispatches slotted, Phillips-style, Pozidriv-style,
 internal-hex and hexalobular drives to the existing accepted mechanical head/recess
-construction. M6/P1×20 full passes native, STEP and preview for all; independent SolidWorks
-acceptance is pending per drive. Head diameter 12, axial height 4.2, 90° cone, top plane Z=0,
-nominal length includes head, body-only helical length 15.8. No drive algorithm was
-redesigned. Partial countersunk and other variants remain out of scope; Detailed remains
+construction. M6/P1×20 full is independently accepted for all four remaining forms, with
+24/24 manual checks. Head diameter 12, axial height 4.2, 90° cone, top plane Z=0, nominal
+length includes head, body-only helical length 15.8. Approximations are not normative.
+Partial countersunk remains out of scope; Detailed remains unavailable. M2.3.5 is complete
+for all five existing countersunk drive forms within the tested synthetic domain.
+
+### Internal-hex flat-point set-screw full-thread integration (M2.3.6.1)
+
+An isolated set-screw entry point preserves the accepted flat point, drive-end chamfer and
+internal hex socket, and subtracts a full-length helical groove tool so both terminals
+naturally truncate the thread. Corrected M6/P1×8 is fully accepted in independent SolidWorks
+after all ten corrective checks. The original restricted-interval specimen is retained only
+as a rejected termination reference. Overall length
+includes the point; top plane Z=0; working face Z=−L. Only internal-hex flat point is
+supported; M6×12 is blocked by the current isolated-helical band limit. Detailed remains
 unavailable through the application.

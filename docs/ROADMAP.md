@@ -111,13 +111,21 @@ The current prototype is completed in this order:
    native/STEP/preview; M6×16 full also passes automated checks; independent SolidWorks
    acceptance pending. Serrated collars/countersunk/partial remain out of scope. Detailed
    remains unavailable through the app.
-23. M2.3.5.1 — countersunk internal-hex socket integration — M6/P1×20 full (body 15.8 mm)
-   and M6×12 full pass native/STEP/preview; independent SolidWorks acceptance pending.
-   Other countersunk drive forms/partial remain out of scope. Detailed remains unavailable
-   through the app.
+23. M2.3.5.1 — countersunk internal-hex socket integration — M6/P1×20 full and M6×12 full
+   are fully accepted, including independent SolidWorks verification. Partial countersunk
+   remains out of scope. Detailed remains unavailable through the app.
 24. M2.3.5.2 — remaining countersunk drive forms — slotted, Phillips-style, Pozidriv-style
-   and hexalobular M6/P1×20 full pass native/STEP/preview; individual SolidWorks acceptance
-   pending. Partial/other variants remain out of scope. Detailed remains unavailable.
+   and hexalobular M6/P1×20 full are individually accepted, 24/24 manual checks. M2.3.5 is
+   complete for all five existing countersunk drive forms within the tested synthetic domain.
+   Partial countersunk remains out of scope. Detailed remains unavailable.
+25. M2.3.6.1 — internal-hex flat-point set screw — corrected M6/P1×8 full is fully accepted,
+   all ten corrective manual checks. Original restricted-interval specimen is a rejected
+   termination reference. M6×12 remains isolated-helical blocked. Other points/drives remain
+   out of scope. Detailed remains unavailable.
+26. M2.3.6.1.1 — set-screw termination correction — full-length groove tool gives natural
+   intersections; corrected M6/P1×8 accepted, 10/10 corrective checks. Original restricted
+   specimen retained as rejected reference. M6×12 remains blocked. Deferred: ~49.9 s build,
+   5.46 MB STEP, diagnostic tool preview failure and incomplete global minimum-wall metrology.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

@@ -29,26 +29,33 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   passing OpenCASCADE native/STEP and preview checks. It is not accepted; M6/P1×20 is the
   accepted flanged reference. Interoperability stage diagnosis is pending independent
   SolidWorks verification.
-- Research-only countersunk slotted, Phillips-style, Pozidriv-style and hexalobular full
-  screws are implemented for M6/P1×20. Independent SolidWorks acceptance is pending per
-  drive. Approximations are not normative; partially threaded and other countersunk variants
-  remain out of scope. Nominal length includes head; thread length is body-only.
-- Research-only countersunk internal-hex full screws are implemented for M6/P1×20 and
-  M6×12. Independent SolidWorks acceptance is pending. Other countersunk drive forms and
-  partially threaded countersunk screws remain out of scope. Nominal countersunk length
-  includes the head; thread length is body-only, not the nominal length.
-- Research-only flanged button-head socket screws are implemented for M6/P1×20 full;
-  M6×16 full also passes automated checks. Independent SolidWorks acceptance is pending.
-  Serrated collars, countersunk and partially threaded socket screws remain out of scope.
+- Corrected internal-hex flat-point set screw M6/P1×8 full is fully accepted in SolidWorks
+  after all ten corrective manual checks. Slotted drive and cone/dog/cup points remain out of
+  scope. The original restricted-interval specimen is retained only as a rejected mechanical
+  termination reference. M6×12 remains blocked by the isolated-helical sewing failure;
+  construction is ~49.9 s and the STEP is 5.46 MB. The diagnostic groove tool is not a product
+  specimen and fails preview. Quantitative global minimum-wall metrology remains incomplete.
+  Nominal length includes the point; no strength/ISO/DIN/locking claim.
+- Countersunk slotted, Phillips-style, Pozidriv-style and hexalobular M6/P1×20 full are fully
+  accepted in SolidWorks, each after six manual checks (24/24 total). Approximations are not
+  normative; no commercial-driver compatibility is claimed. Partially threaded countersunk
+  remains out of scope. Nominal length includes head; thread length is body-only.
+- Countersunk internal-hex M6/P1×20 and M6/P1×12 full are fully accepted in SolidWorks.
+  Together with the four remaining drive forms, M2.3.5 is complete for all five existing
+  countersunk drive forms within the tested synthetic domain. Partially threaded countersunk
+  remains out of scope. Nominal countersunk length includes the head; thread length is
+  body-only, not the nominal length.
+- Flanged button-head socket M6/P1×20 and M6/P1×16 full are fully accepted in SolidWorks.
+  Serrated collars and partially threaded socket screws remain out of scope.
   M6×25 full remains deferred under the isolated-helical envelope limitation.
 - Standard button-head socket M6/P1×20 and M6/P1×16 full are fully accepted in the tested
-  synthetic reference domain, including independent SolidWorks verification. Flanged button,
-  countersunk and partially threaded socket screws remain out of scope; this is not universal
-  button-head support. M6×25 full remains deferred due to the pre-existing isolated-helical
-  axial-envelope limitation.
-- Research-only cylindrical socket screws are implemented for the full-thread M6/P1×20
-  reference; independent SolidWorks acceptance is pending. Partially threaded, button-head,
-  flanged-button and countersunk socket screws are not implemented or offered by the UI/API.
+  synthetic reference domain, including independent SolidWorks verification. Partially
+  threaded socket screws remain out of scope; flanged button and countersunk are separate
+  accepted families. This is not universal button-head support. M6×25 full remains deferred
+  under the pre-existing isolated-helical axial-envelope limitation.
+- Cylindrical socket M6/P1×20 full is fully accepted in SolidWorks. Partially threaded socket
+  screws remain out of scope; button-head, flanged-button and countersunk are separate
+  accepted research families and are not offered by the UI/API.
 - Research-only flanged external threads are implemented for the full-thread M6/P1×20 and
   M8/P1.25×20 smooth-flange references; partially threaded flanges, serrated flanges and
   flanged nuts are not implemented, and none is offered by the UI/API.

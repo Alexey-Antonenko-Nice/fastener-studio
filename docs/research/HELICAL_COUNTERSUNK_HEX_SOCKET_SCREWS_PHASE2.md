@@ -1,7 +1,8 @@
 # Countersunk internal-hex screws with genuine helical threads
 
-- **Status:** isolated full-thread countersunk integration implemented; native/STEP/preview
-  pass; independent SolidWorks acceptance pending. Public Detailed remains unsupported.
+- **Status:** M2.3.5 complete. M6/P1×20 and M6/P1×12 countersunk internal-hex references are
+  fully accepted in independent SolidWorks, and the four remaining countersunk drive forms
+  are separately accepted. Public Detailed remains unsupported.
 - **Reference:** SYNTH 9077:2026, `synth-countersunk-9077` rev `2026-12-03.2`,
   M6/P1 ×20 full, countersunk internal-hex, refined D.
 - **Evidence:** `D:\work\fastener-research\M2.3.5.1-countersunk-hex-socket-screws`

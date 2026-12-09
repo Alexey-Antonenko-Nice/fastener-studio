@@ -1,8 +1,9 @@
 # Countersunk remaining drive forms with genuine helical threads
 
-- **Status:** isolated full-thread integration implemented for slotted, Phillips-style,
-  Pozidriv-style and hexalobular countersunk drives; native/STEP/preview pass; independent
-  SolidWorks acceptance pending per drive. Public Detailed remains unsupported.
+- **Status:** M6/P1×20 full slotted, Phillips-style, Pozidriv-style and hexalobular
+  references are fully accepted in independent SolidWorks, each after six manual checks
+  (24/24 total). M2.3.5 is complete for all five existing countersunk drive forms within the
+  tested synthetic reference domain. Public Detailed remains unsupported.
 - **Reference dataset:** `synth-countersunk-9077`, revision `2026-12-03.2`,
   `SYNTH 9077:2026`, M6/P1 ×20 full, refined D, for all four forms.
 - **Evidence:** `D:\work\fastener-research\M2.3.5.2-countersunk-drive-forms`
@@ -50,10 +51,10 @@ Top plane Z=0; head negative; tip Z=−20; nominal length includes head. Head in
 
 | Drive | Volume | Head volume | Faces | STEP bytes | Preview | SolidWorks |
 |---|---:|---:|---:|---:|---|---|
-| Slotted | 657.062925 | 299.757660 | 33 | 987,009 | pass | pending |
-| Phillips-style | 659.527335 | 302.222639 | 45 | 1,027,770 | pass | pending |
-| Pozidriv-style | 655.532386 | 298.228578 | 61 | 1,102,195 | pass | pending |
-| Hexalobular | 655.808180 | 298.505234 | 101 | 1,249,594 | pass | pending |
+| Slotted | 657.062925 | 299.757660 | 33 | 987,009 | pass | **accepted** |
+| Phillips-style | 659.527335 | 302.222639 | 45 | 1,027,770 | pass | **accepted** |
+| Pozidriv-style | 655.532386 | 298.228578 | 61 | 1,102,195 | pass | **accepted** |
+| Hexalobular | 655.808180 | 298.505234 | 101 | 1,249,594 | pass | **accepted** |
 
 All are one valid solid/one closed shell, overall 20, tip −20, head/collar 12×4.2, one
 `CONE` bearing surface. Preview has zero boundary/non-manifold/winding/degenerate defects.
@@ -90,7 +91,7 @@ openings at x=±5, Z=−0.5 are intended and do not open the shell. No strength 
 ## Failure register
 
 No drive-form construction, STEP or preview failure in this bounded matrix. No additional
-lengths were attempted. Cross-kernel acceptance remains pending for all four.
+lengths were attempted. All four references are independently accepted in SolidWorks.
 
 ## Tests
 
@@ -104,7 +105,8 @@ actual mesh.
 - Only M6/P1×20 full per drive; no additional lengths.
 - Only these synthetic drive approximations; no normative conformity or driver
   compatibility claim.
-- Cross-kernel verification pending individually per drive.
+- Cross-kernel acceptance is limited to the tested M6/P1×20 references and the separately
+  accepted internal-hex M6×20/M6×12 references.
 - Detailed remains unavailable through the application.
 
 ## Proposed M2.3.6

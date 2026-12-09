@@ -1,7 +1,8 @@
 # Cylindrical-head hex socket screws with genuine helical threads
 
-- **Status:** isolated full-thread integration implemented; native/STEP/preview pass;
-  independent SolidWorks acceptance pending. Public Detailed remains unsupported.
+- **Status:** M6/P1×20 full cylindrical socket is fully accepted in independent SolidWorks.
+  This is a bounded synthetic reference domain, not universal socket-screw support. Public
+  Detailed remains unsupported.
 - **Reference:** SYNTH 9070:2026, `synth-socket-9070` rev `2026-12-02.1`,
   M6/P1 ×20 full, cylindrical head, internal hex socket, refined D.
 - **Evidence:** `D:\work\fastener-research\M2.3.4.1-cylindrical-socket-screws`
@@ -27,8 +28,8 @@ Synthetic, non-normative dataset.
 ## Architecture
 
 New isolated entry point:
-`geometry/helical/socket_bolt.py`, later extended narrowly for the standard button head in
-M2.3.4.2. The cylindrical reference here is unchanged.
+`geometry/helical/socket_bolt.py`, later extended narrowly for the standard button head (M2.3.4.2) and flanged button head
+(M2.3.4.3). The cylindrical reference here is unchanged.
 
 It reuses:
 
@@ -96,10 +97,9 @@ The socket is part of the head before final fusion; no separate post-assembly cu
 
 ## Cross-kernel status
 
-Native, STEP and preview all pass. **Independent SolidWorks acceptance is pending.** Prior
-flanged work demonstrated these checks are not sufficient for universal cross-kernel
-interoperability. Do not classify this socket screw as fully verified until the user imports
-the ordered specimens.
+**Fully accepted for the tested reference.** The M6/P1×20 cylindrical socket passed
+independent SolidWorks acceptance. This is not a universal socket-screw claim; untested
+sizes, lengths and forms remain unverified.
 
 ## Additional specimen
 
@@ -111,14 +111,14 @@ was generated.
 
 Nine new CAD tests cover dataset/dimensions, envelope, head/socket preservation, cavity and
 material below, genuine grooves, STEP round-trip, preview boundary absence, partial rejection
-and unsupported button head. Backend suite after the later button-head tests: **987 passed**; infrastructure 502; CadQuery 485; frontend 132 with actual mesh. The cylindrical reference itself remains unchanged.
+and unsupported button head. Backend suite after the later button/flanged-button tests: **995 passed**; infrastructure 502; CadQuery 493; frontend 132 with actual mesh. The cylindrical reference itself remains unchanged.
 
 ## Limitations
 
 - Full thread coverage only; partially threaded socket screws out of scope.
 - Cylindrical head/internal hex only; button/flanged button/countersunk out of scope.
 - No strength certification, functional engagement or ISO/DIN conformity.
-- Cross-kernel verification pending.
+- Cross-kernel acceptance is limited to the tested M6/P1×20 cylindrical reference.
 - Detailed remains unavailable through the application API, worker, cache, preview endpoint
   and frontend.
 

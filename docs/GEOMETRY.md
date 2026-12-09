@@ -842,3 +842,12 @@ full are independently accepted in SolidWorks after all thirteen manual checks. 
 cylindrical socket reference is unchanged. Flanged button, countersunk and partial socket
 screws remain out of scope; this is not universal button-head support. Detailed remains
 unavailable through the application.
+
+### Flanged button-head socket full-thread integration (M2.3.4.3)
+
+The isolated socket-screw entry point also supports the standard flanged button head,
+reusing the accepted integral 14.5×1.2 mm collar, exact elliptical crown and internal hex
+recess. M6/P1×20 full passes native, STEP and preview; independent SolidWorks acceptance is
+pending. The total head height already includes the collar. Cylindrical and standard button
+references are unchanged. Serrated collars, countersunk and partial socket screws remain
+out of scope; Detailed remains unavailable through the application.

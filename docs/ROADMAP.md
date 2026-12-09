@@ -107,6 +107,10 @@ The current prototype is completed in this order:
    manual checks. Flanged button/countersunk/partial remain out of scope; not universal
    button-head support. M6×25 full remains deferred under the pre-existing isolated-helical
    axial-envelope limitation.
+22. M2.3.4.3 — flanged button-head hex socket screw integration — M6/P1×20 full passes
+   native/STEP/preview; M6×16 full also passes automated checks; independent SolidWorks
+   acceptance pending. Serrated collars/countersunk/partial remain out of scope. Detailed
+   remains unavailable through the app.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

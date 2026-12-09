@@ -41,9 +41,10 @@ def _require(resolved: ResolvedFastener) -> None:
     if resolved.variant.head not in {
         HeadGeometry.CYLINDRICAL.value,
         HeadGeometry.BUTTON.value,
+        HeadGeometry.FLANGED_BUTTON.value,
     }:
         raise UnsupportedComponentGeometry(
-            "The socket-screw integration supports cylindrical and standard button heads only.",
+            "The socket-screw integration supports cylindrical, standard button and flanged button heads only.",
             field="variant.head",
             dataset_id=resolved.standard.dataset_id,
         )
@@ -117,6 +118,16 @@ def build_detailed_socket_screw(
             field="end_chamfer_length",
             dataset_id=resolved.standard.dataset_id,
         )
+    flange_diameter = _length_dimension(resolved, "flange_diameter", required=False)
+    flange_thickness = _length_dimension(resolved, "flange_thickness", required=False)
+    if resolved.variant.head == HeadGeometry.FLANGED_BUTTON.value:
+        if flange_diameter is None or flange_thickness is None:
+            raise UnsupportedComponentGeometry(
+                "The flanged button head requires resolved flange diameter and thickness.",
+                field="flange_diameter",
+                dataset_id=resolved.standard.dataset_id,
+            )
+    head_envelope = max(head_diameter, flange_diameter or 0.0)
     if min(diameter, pitch, length, shank_diameter, head_diameter, head_height, socket_waf, socket_depth) <= 0:
         raise InvalidGeometry("Socket, head and thread dimensions must be positive.")
     if abs(resolved.thread.threaded_length_um / 1000.0 - length) > 1e-6:
@@ -133,7 +144,10 @@ def build_detailed_socket_screw(
         )
 
     # Reuse the accepted simplified head construction, then retain only the head region.
-    if resolved.variant.head == HeadGeometry.BUTTON.value:
+    if resolved.variant.head in {
+        HeadGeometry.BUTTON.value,
+        HeadGeometry.FLANGED_BUTTON.value,
+    }:
         head_source = build_button_head_fastener(
             resolved, GeometryOptions(ThreadRepresentation.SIMPLIFIED)
         )
@@ -142,10 +156,10 @@ def build_detailed_socket_screw(
             resolved, GeometryOptions(ThreadRepresentation.SIMPLIFIED)
         )
     head_box = cq.Solid.makeBox(
-        head_diameter + 2.0,
-        head_diameter + 2.0,
+        head_envelope + 2.0,
+        head_envelope + 2.0,
         head_height + 1.0,
-        cq.Vector(-(head_diameter + 2.0) / 2.0, -(head_diameter + 2.0) / 2.0, 0.0),
+        cq.Vector(-(head_envelope + 2.0) / 2.0, -(head_envelope + 2.0) / 2.0, 0.0),
     )
     head = head_source.solid.intersect(head_box)
     if head is None or not head.isValid() or len(head.Solids()) != 1:
@@ -198,7 +212,7 @@ def build_detailed_socket_screw(
             dataset_id=resolved.standard.dataset_id,
             details={"zmin": box.zmin, "zmax": box.zmax},
         )
-    if abs(box.xlen - head_diameter) > 2e-3 or abs(box.ylen - head_diameter) > 2e-3:
+    if abs(box.xlen - head_envelope) > 2e-3 or abs(box.ylen - head_envelope) > 2e-3:
         raise InvalidGeometry(
             "The Detailed socket screw head envelope is incorrect.",
             dataset_id=resolved.standard.dataset_id,
@@ -226,6 +240,8 @@ def build_detailed_socket_screw(
             and resolved.dimensions["button_rim_height"].value_um is not None
             else None
         ),
+        "flange_diameter_mm": flange_diameter,
+        "flange_thickness_mm": flange_thickness,
         "head_top_plateau_diameter_mm": (
             resolved.dimensions["head_top_plateau_diameter"].value_um / 1000.0
             if "head_top_plateau_diameter" in resolved.dimensions

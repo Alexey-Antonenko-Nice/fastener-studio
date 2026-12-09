@@ -29,6 +29,10 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   passing OpenCASCADE native/STEP and preview checks. It is not accepted; M6/P1×20 is the
   accepted flanged reference. Interoperability stage diagnosis is pending independent
   SolidWorks verification.
+- Research-only flanged button-head socket screws are implemented for M6/P1×20 full;
+  M6×16 full also passes automated checks. Independent SolidWorks acceptance is pending.
+  Serrated collars, countersunk and partially threaded socket screws remain out of scope.
+  M6×25 full remains deferred under the isolated-helical envelope limitation.
 - Standard button-head socket M6/P1×20 and M6/P1×16 full are fully accepted in the tested
   synthetic reference domain, including independent SolidWorks verification. Flanged button,
   countersunk and partially threaded socket screws remain out of scope; this is not universal

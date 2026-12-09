@@ -31,7 +31,7 @@ current fixture; no dimension was overridden.
 The existing isolated `geometry/helical/socket_bolt.py` entry point was extended narrowly:
 
 - cylindrical head still uses the accepted `build_socket_head_fastener`;
-- standard button head uses the accepted `build_button_head_fastener`;
+- standard and flanged button heads use the accepted `build_button_head_fastener`;
 - both obtain the exact Z≥0 mechanical head/recess region from the Simplified generator;
 - the same helical body, chamfer and connector helpers are reused.
 
@@ -120,8 +120,9 @@ claim; untested head sizes, lengths and configurations remain unverified.
 ## Tests
 
 Nine new button-head CAD tests plus the existing cylindrical socket suite: 18 targeted tests
-pass. Backend **987 passed**; infrastructure **502**; CadQuery **485**; frontend **132** with
-actual mesh.
+pass. Backend suite after the later flanged-button tests: **995 passed**; infrastructure **502**;
+CadQuery **493**; frontend **132** with actual mesh. The standard button reference itself is
+unchanged.
 
 ## Limitations
 

@@ -115,6 +115,9 @@ The current prototype is completed in this order:
    and M6×12 full pass native/STEP/preview; independent SolidWorks acceptance pending.
    Other countersunk drive forms/partial remain out of scope. Detailed remains unavailable
    through the app.
+24. M2.3.5.2 — remaining countersunk drive forms — slotted, Phillips-style, Pozidriv-style
+   and hexalobular M6/P1×20 full pass native/STEP/preview; individual SolidWorks acceptance
+   pending. Partial/other variants remain out of scope. Detailed remains unavailable.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

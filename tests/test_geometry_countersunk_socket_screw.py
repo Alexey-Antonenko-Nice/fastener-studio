@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -194,7 +195,7 @@ def test_countersunk_partial_rejected(catalogue):
         build_detailed_countersunk_screw(partial)
 
 
-def test_countersunk_unsupported_drive_rejected(catalogue):
-    slotted = _resolved(catalogue, length=20, coverage="full", drive="slotted")
+def test_countersunk_unsupported_drive_rejected(resolved):
+    unsupported = replace(resolved, variant=replace(resolved.variant, drive="unsupported"))
     with pytest.raises(UnsupportedComponentGeometry):
-        build_detailed_countersunk_screw(slotted)
+        build_detailed_countersunk_screw(unsupported)

@@ -29,6 +29,10 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   passing OpenCASCADE native/STEP and preview checks. It is not accepted; M6/P1×20 is the
   accepted flanged reference. Interoperability stage diagnosis is pending independent
   SolidWorks verification.
+- Research-only countersunk slotted, Phillips-style, Pozidriv-style and hexalobular full
+  screws are implemented for M6/P1×20. Independent SolidWorks acceptance is pending per
+  drive. Approximations are not normative; partially threaded and other countersunk variants
+  remain out of scope. Nominal length includes head; thread length is body-only.
 - Research-only countersunk internal-hex full screws are implemented for M6/P1×20 and
   M6×12. Independent SolidWorks acceptance is pending. Other countersunk drive forms and
   partially threaded countersunk screws remain out of scope. Nominal countersunk length

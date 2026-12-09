@@ -42,9 +42,15 @@ def _require(resolved: ResolvedFastener) -> None:
             field="variant.head",
             dataset_id=resolved.standard.dataset_id,
         )
-    if resolved.variant.drive != DriveType.INTERNAL_HEX.value:
+    if resolved.variant.drive not in {
+        DriveType.SLOTTED.value,
+        DriveType.PHILLIPS.value,
+        DriveType.POZIDRIV.value,
+        DriveType.INTERNAL_HEX.value,
+        DriveType.HEXALOBULAR.value,
+    }:
         raise UnsupportedComponentGeometry(
-            "The initial countersunk reference supports the internal hex drive only.",
+            "The countersunk integration supports slotted, Phillips-style, Pozidriv-style, internal-hex and hexalobular drives.",
             field="variant.drive",
             dataset_id=resolved.standard.dataset_id,
         )
@@ -83,7 +89,7 @@ def build_detailed_countersunk_screw(
     head_height = _length_dimension(resolved, "head_height")
     junction_diameter = _length_dimension(resolved, "head_junction_diameter")
     countersink_angle = _angle_dimension(resolved, "countersink_angle_deg")
-    socket_waf = _length_dimension(resolved, "drive_recess_across_flats")
+    socket_waf = _length_dimension(resolved, "drive_recess_across_flats", required=False)
     socket_depth = _length_dimension(resolved, "drive_recess_depth")
     end_chamfer_length = _length_dimension(resolved, "end_chamfer_length")
     end_chamfer_angle = _angle_dimension(resolved, "end_chamfer_angle_deg")
@@ -92,7 +98,6 @@ def build_detailed_countersunk_screw(
         head_height,
         junction_diameter,
         countersink_angle,
-        socket_waf,
         socket_depth,
         end_chamfer_length,
         end_chamfer_angle,
@@ -104,11 +109,16 @@ def build_detailed_countersunk_screw(
         )
     assert head_diameter is not None and head_height is not None
     assert junction_diameter is not None and countersink_angle is not None
-    assert socket_waf is not None and socket_depth is not None
+    assert socket_depth is not None
     assert end_chamfer_length is not None and end_chamfer_angle is not None
     if overall <= head_height or head_diameter <= junction_diameter:
         raise InvalidGeometry("Countersunk overall/head dimensions are invalid.")
     body_length = overall - head_height
+    slot_length = (
+        _length_dimension(resolved, "drive_slot_length", required=False)
+        if resolved.variant.drive == DriveType.SLOTTED.value
+        else None
+    )
     if end_chamfer_length >= body_length:
         raise UnsupportedComponentGeometry(
             "The countersunk tip chamfer must fit inside the body length.",
@@ -120,11 +130,12 @@ def build_detailed_countersunk_screw(
     head_source = build_countersunk_fastener(
         resolved, GeometryOptions(ThreadRepresentation.SIMPLIFIED)
     )
+    lateral_extent = max(head_diameter, slot_length or 0.0)
     head_box = cq.Solid.makeBox(
-        head_diameter + 2.0,
+        lateral_extent + 2.0,
         head_diameter + 2.0,
         head_height + 1.0,
-        cq.Vector(-(head_diameter + 2.0) / 2.0, -(head_diameter + 2.0) / 2.0, -head_height),
+        cq.Vector(-(lateral_extent + 2.0) / 2.0, -(head_diameter + 2.0) / 2.0, -head_height),
     )
     head = head_source.solid.intersect(head_box)
     if head is None or not head.isValid() or len(head.Solids()) != 1:
@@ -169,11 +180,21 @@ def build_detailed_countersunk_screw(
             dataset_id=resolved.standard.dataset_id,
             details={"zmin": box.zmin, "zmax": box.zmax},
         )
-    if abs(box.xlen - head_diameter) > 2e-3 or abs(box.ylen - head_diameter) > 2e-3:
+    if resolved.variant.drive == DriveType.SLOTTED.value:
+        envelope_ok = (
+            0.0 < box.xlen <= head_diameter + 2e-3
+            and abs(box.ylen - head_diameter) <= 2e-3
+        )
+    else:
+        envelope_ok = (
+            abs(box.xlen - head_diameter) <= 2e-3
+            and abs(box.ylen - head_diameter) <= 2e-3
+        )
+    if not envelope_ok:
         raise InvalidGeometry(
             "The countersunk head envelope is incorrect.",
             dataset_id=resolved.standard.dataset_id,
-            details={"xlen": box.xlen, "ylen": box.ylen},
+            details={"xlen": box.xlen, "ylen": box.ylen, "expected_max": head_diameter},
         )
 
     metadata = {
@@ -182,7 +203,7 @@ def build_detailed_countersunk_screw(
         "dataset_revision": resolved.standard.dataset_revision,
         "standard": resolved.standard.designation,
         "head_form": "countersunk",
-        "drive_form": "internal_hex",
+        "drive_form": resolved.variant.drive,
         "diameter_mm": diameter,
         "pitch_mm": pitch,
         "overall_length_mm": overall,
@@ -197,6 +218,8 @@ def build_detailed_countersunk_screw(
         "helical_construction_interval_z": [-overall, -head_height],
         "helical_construction_length_mm": body_length,
         "thread_coverage": resolved.thread.coverage,
+        "drive_recess_depth_mm": socket_depth,
+        "drive_slot_length_mm": slot_length,
         "socket_width_across_flats_mm": socket_waf,
         "socket_depth_mm": socket_depth,
         "socket_bottom_z_mm": -socket_depth,

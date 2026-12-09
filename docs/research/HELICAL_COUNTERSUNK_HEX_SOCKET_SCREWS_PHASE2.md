@@ -46,7 +46,8 @@ The effective isolated helical length is `L − k = 15.8`, not the nominal 20.
 ## Architecture
 
 New dedicated `geometry/helical/countersunk_bolt.py` because countersunk coordinates and
-length semantics differ from ordinary headed screws. It reuses:
+length semantics differ from ordinary headed screws. It was later extended to the remaining
+countersunk drives (M2.3.5.2). It reuses:
 
 - accepted `build_countersunk_fastener` Simplified mechanical head;
 - accepted `build_helical_thread` and `_chamfer_body`;

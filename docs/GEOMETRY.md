@@ -860,3 +860,13 @@ passes native, STEP and preview; independent SolidWorks acceptance is pending. C
 coordinates use top plane Z=0 and negative-Z head; nominal length includes the head. Other
 drive forms, partial countersunk and countersunk variants remain out of scope. Detailed
 remains unavailable through the application.
+
+### Countersunk remaining drive forms (M2.3.5.2)
+
+The isolated countersunk entry point now dispatches slotted, Phillips-style, Pozidriv-style,
+internal-hex and hexalobular drives to the existing accepted mechanical head/recess
+construction. M6/P1×20 full passes native, STEP and preview for all; independent SolidWorks
+acceptance is pending per drive. Head diameter 12, axial height 4.2, 90° cone, top plane Z=0,
+nominal length includes head, body-only helical length 15.8. No drive algorithm was
+redesigned. Partial countersunk and other variants remain out of scope; Detailed remains
+unavailable through the application.

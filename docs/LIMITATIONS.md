@@ -29,6 +29,12 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   passing OpenCASCADE native/STEP and preview checks. It is not accepted; M6/P1×20 is the
   accepted flanged reference. Interoperability stage diagnosis is pending independent
   SolidWorks verification.
+- M2.4.1 seven isolated internal specimens are independently accepted (49/49). Primary profile
+  metrology measured major/minor/effective pitch, crest/root/flank widths, pitch-line thickness,
+  included angle and lead. Residuals: effective pitch −0.00238 mm, crest +0.00229 mm, flank
+  −0.00115 mm, angle −0.183°, pitch-line +0.00125 mm; uncertainties ±0.001–0.002 mm and ±0.05°.
+  Lead is resolution-limited (±0.001 mm). No reusable internal generator/nut integration exists.
+  No ISO/DIN, tolerance class, fit, strength or functional engagement claim.
 - M2.3.7 audit: 22 accepted complete references cover 22 of 270 external configurations
   across all 18 external mechanical variants. All 22 regenerated with matching face counts and
   volumes within ~0.00135 mm³, but STEP serialization is not byte-identical and full

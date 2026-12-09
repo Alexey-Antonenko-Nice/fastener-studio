@@ -138,6 +138,12 @@ The current prototype is completed in this order:
    remain. M2.3.7.1 accepted: fresh suites pass; historical hashes 22/22 matched; eight representative
    regenerated specimens renewed-accepted (32/32), fourteen retain historical acceptance.
    Recommended next: bounded M2.4.1 internal-thread feasibility, not started.
+29. M2.4.1 — isolated internal helical-thread feasibility — Candidate A cavity subtraction
+   produced seven valid cylindrical specimens (M6 L3/L5/L5.5/L8, M3 L3, M8 L6.25, M10 L9),
+   all independently accepted 49/49. Native/STEP/preview pass; material deviation 0.0149–0.0406%.
+   Primary profile metrology measured widths, flank angle, pitch-line thickness, effective pitch
+   and lead. No reusable generator/nut integration. Next: M2.4.2 reusable internal generator,
+   not started.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

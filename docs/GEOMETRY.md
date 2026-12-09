@@ -880,3 +880,12 @@ as a rejected termination reference. Overall length
 includes the point; top plane Z=0; working face Z=−L. Only internal-hex flat point is
 supported; M6×12 is blocked by the current isolated-helical band limit. Detailed remains
 unavailable through the application.
+
+### Remaining set-screw point/drive variants (M2.3.6.2)
+
+The isolated set-screw entry point dispatches internal-hex and slotted drives with flat, cone,
+dog and cup points. Flat/cone/cup use full-length groove subtraction truncated by the
+mechanical terminal envelope; dog points are excluded at their accepted shoulder; slotted
+perimeter openings are retained. All seven new M6/P1×8 variants are independently accepted;
+M2.3.6 is complete for all eight set-screw point/drive combinations. M6×12 remains
+isolated-helical blocked. Detailed remains unavailable through the application.

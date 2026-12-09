@@ -160,16 +160,16 @@ def test_set_screw_preview_mesh_has_no_boundary_edges(detailed):
     assert _boundary_edges(detailed.solid) == 0
 
 
-def test_set_screw_unsupported_point_rejected(catalogue):
-    for point in ("cone", "dog", "cup"):
-        with pytest.raises(UnsupportedComponentGeometry):
-            build_detailed_set_screw(_resolved(catalogue, point=point))
-
-
-def test_set_screw_unsupported_drive_rejected(resolved):
-    slotted = replace(resolved, variant=replace(resolved.variant, drive="slotted"))
+def test_set_screw_unknown_point_rejected(resolved):
+    unknown = replace(resolved, variant=replace(resolved.variant, point="unknown"))
     with pytest.raises(UnsupportedComponentGeometry):
-        build_detailed_set_screw(slotted)
+        build_detailed_set_screw(unknown)
+
+
+def test_set_screw_unknown_drive_rejected(resolved):
+    unknown = replace(resolved, variant=replace(resolved.variant, drive="unknown"))
+    with pytest.raises(UnsupportedComponentGeometry):
+        build_detailed_set_screw(unknown)
 
 
 def test_set_screw_m6x12_isolated_failure_recorded(catalogue):

@@ -29,6 +29,11 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   passing OpenCASCADE native/STEP and preview checks. It is not accepted; M6/P1×20 is the
   accepted flanged reference. Interoperability stage diagnosis is pending independent
   SolidWorks verification.
+- Remaining set-screw variants (slotted flat/cone/dog/cup and internal-hex cone/dog/cup)
+  are independently accepted for M6/P1×8 after 42/42 manual checks. M2.3.6 is complete for
+  all eight point/drive combinations. Dog points are excluded from groove cutting to preserve
+  the functional cylinder/shoulder. M6×12 remains isolated-helical blocked. One reference
+  length per variant; no universal/strength/ISO/DIN/locking claim.
 - Corrected internal-hex flat-point set screw M6/P1×8 full is fully accepted in SolidWorks
   after all ten corrective manual checks. Slotted drive and cone/dog/cup points remain out of
   scope. The original restricted-interval specimen is retained only as a rejected mechanical

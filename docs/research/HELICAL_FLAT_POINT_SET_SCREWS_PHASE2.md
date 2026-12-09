@@ -95,7 +95,9 @@ Ten set-screw tests, updated for the full-length interval and angular groove sam
 Backend **1022 passed**; infrastructure **502**; CadQuery **520**; frontend **132** with actual
 mesh.
 
-## Proposed M2.3.6.2
+## M2.3.6 completion
 
-Add the remaining point/drive combinations through the same full-length groove-cut
-architecture, without redesigning mechanical ends.
+M2.3.6 is complete: the seven remaining M6/P1×8 point/drive variants are independently
+accepted (42/42 manual checks), so all eight set-screw combinations now have accepted
+Detailed references alongside this internal-hex flat reference. The accepted flat artifact
+remains SHA b8c0a971…; regenerated serialization differs only by hash.

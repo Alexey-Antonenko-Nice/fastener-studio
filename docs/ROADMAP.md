@@ -98,19 +98,19 @@ The current prototype is completed in this order:
    SolidWorks despite native/STEP/preview. F3 is an interoperability control only; F5/F6
    rejected. Deferred to dedicated cross-kernel termination/topology research. Next
    integration milestone is M2.3.4 hex socket screws (not started).
-20. M2.3.4.1 — cylindrical-head hex socket screw integration — M6/P1×20 full passes
-   native/STEP/preview; independent SolidWorks acceptance pending. Button-head/flanged
-   button/countersunk and partial socket screws remain out of scope. Detailed remains
+20. M2.3.4.1 — cylindrical-head hex socket screw integration — M6/P1×20 full is fully
+   accepted, including independent SolidWorks verification. Partial socket screws remain
+   out of scope; button/countersunk are separate accepted families. Detailed remains
    unavailable through the app.
 21. M2.3.4.2 — standard button-head hex socket screw integration — M6/P1×20 and M6/P1×16
    full are fully accepted, including independent SolidWorks verification of all thirteen
-   manual checks. Flanged button/countersunk/partial remain out of scope; not universal
-   button-head support. M6×25 full remains deferred under the pre-existing isolated-helical
-   axial-envelope limitation.
-22. M2.3.4.3 — flanged button-head hex socket screw integration — M6/P1×20 full passes
-   native/STEP/preview; M6×16 full also passes automated checks; independent SolidWorks
-   acceptance pending. Serrated collars/countersunk/partial remain out of scope. Detailed
-   remains unavailable through the app.
+   manual checks. Partial socket screws remain out of scope; flanged button/countersunk are
+   separate accepted families. Not universal button-head support. M6×25 full remains deferred
+   under the pre-existing isolated-helical axial-envelope limitation.
+22. M2.3.4.3 — flanged button-head hex socket screw integration — M6/P1×20 and M6/P1×16
+   full are fully accepted, including independent SolidWorks verification. Serrated collars
+   and partial socket screws remain out of scope. Detailed remains unavailable through the
+   app.
 23. M2.3.5.1 — countersunk internal-hex socket integration — M6/P1×20 full and M6×12 full
    are fully accepted, including independent SolidWorks verification. Partial countersunk
    remains out of scope. Detailed remains unavailable through the app.
@@ -126,6 +126,11 @@ The current prototype is completed in this order:
    intersections; corrected M6/P1×8 accepted, 10/10 corrective checks. Original restricted
    specimen retained as rejected reference. M6×12 remains blocked. Deferred: ~49.9 s build,
    5.46 MB STEP, diagnostic tool preview failure and incomplete global minimum-wall metrology.
+27. M2.3.6.2 — remaining set-screw point/drive variants — all seven M6/P1×8 combinations
+   are independently accepted, 42/42 manual checks. M2.3.6 is complete for all eight set-screw
+   point/drive combinations; total accepted Detailed inventory 22. Dog points excluded from
+   groove cutting to preserve functional geometry. M6×12 remains blocked. Detailed remains
+   unavailable.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

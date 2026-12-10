@@ -148,6 +148,10 @@ The current prototype is completed in this order:
    pass native/STEP/preview and independent SolidWorks 49/49. Default overlength cavity deviations
    −0.031% to −0.0983%; 0.5 mm overlength is phase-invariant but outside target. Full suite 1066.
    No nut integration. Next: M2.4.3 normal hexagonal nut, not started.
+31. M2.4.3 — Detailed normal hexagonal nut — accepted. SYNTH 9076 M6/P1, M8/P1.25 and M3/P0.5
+   pass native/STEP/preview and independent SolidWorks 30/30. Envelope/entrances preserved;
+   cavity deviations −0.049% to −0.087%. Thin/flanged nuts not implemented. Next: M2.4.4 thin
+   nut, not started.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

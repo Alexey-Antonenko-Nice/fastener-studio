@@ -29,6 +29,11 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   passing OpenCASCADE native/STEP and preview checks. It is not accepted; M6/P1×20 is the
   accepted flanged reference. Interoperability stage diagnosis is pending independent
   SolidWorks verification.
+- M2.4.3 Detailed normal hex nut: M6/P1, M8/P1.25 and M3/P0.5 synthetic references built as
+  Simplified nut minus the accepted cavity; cavity deviations −0.049% to −0.087%; external
+  envelope preserved; independent SolidWorks acceptance complete (30/30). Final-nut profile metrology is
+  partial (major/minor range, lead, phase, occupancy); full crest/root/flank remains cavity-tool
+  based. No thin/flanged nut, fit, engagement, strength, global wall or ISO/DIN claim.
 - M2.4.2 reusable internal generator: seven isolated references are independently accepted
   (49/49) with canonical phase and right-hand lead. Cavity-volume deviations −0.031% to −0.0983%
   at default 1.0 mm overlength. The 0.5 mm overlength is phase-invariant but outside the 0.1%

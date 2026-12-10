@@ -911,3 +911,12 @@ centre lies on +X at the reference plane; right-hand lead equals pitch. Seven re
 cavity-volume comparison; all seven new canonical-phase specimens are independently accepted
 (49/49). This is isolated research infrastructure, not a nut generator or public Detailed
 representation.
+
+### Detailed normal hexagonal nut (M2.4.3)
+
+`geometry/helical/nut.py` builds an isolated Detailed normal hex nut as the existing Simplified
+nut minus the accepted internal helical cavity. It preserves the mechanical envelope, existing
+entrance cones and chamfers, uses canonical tool phase and subtracts over the full nut height.
+SYNTH 9076 M6/P1, M8/P1.25 and M3/P0.5 are evidenced and independently accepted (30/30);
+cavity-tool deviations are −0.049% to −0.087%. Thin/flanged nuts are rejected. This is not
+public Detailed support.

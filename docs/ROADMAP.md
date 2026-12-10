@@ -156,6 +156,11 @@ The current prototype is completed in this order:
    native/STEP/preview and independent SolidWorks 20/20. M8/P1.25 h4 failed final volume
    accounting and is not accepted. Normal regression unchanged. Next: M2.4.5 smooth flanged nut,
    not started.
+33. M2.4.5 — Detailed smooth flanged nut — accepted. SYNTH 9094 M6/P1 and M4/P0.7 pass
+   native/STEP/preview and independent SolidWorks 22/22. M8/P1.25 SYNTH 9032 failed native B-rep
+   validity and is not accepted; M4 final lead remains unestablished. Normal/thin regression
+   unchanged. All21/21 threaded mechanical variants now have reference-level Detailed coverage.
+   Next: M2.4.6 internal integration regression, not started.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

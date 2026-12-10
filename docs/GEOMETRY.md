@@ -928,3 +928,12 @@ envelope minus the accepted cavity. SYNTH 9076 M6/P1 (height 3) and M3/P0.5 (hei
 M8/P1.25 is a documented final-volume-accounting failure. Full-height
 cavity, canonical phase, entrance preservation and normal-nut regression are retained. This is
 not public Detailed support.
+
+### Detailed smooth flanged nut (M2.4.5)
+
+The shared `geometry/helical/nut.py` helper now also supports `FLANGED`: the existing Simplified
+smooth flanged nut minus the accepted cavity over the full mechanical height. The integral flange,
+20° flange-to-hex transition, bearing plane and entrances are preserved. SYNTH 9094 M6/P1 and
+M4/P0.7 are independently accepted (22/22); M8/P1.25 SYNTH 9032 failed final subtraction validity.
+All 21 threaded mechanical variants now have reference-level Detailed coverage. No serrated
+flange or public Detailed support.

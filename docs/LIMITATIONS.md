@@ -29,6 +29,10 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   passing OpenCASCADE native/STEP and preview checks. It is not accepted; M6/P1×20 is the
   accepted flanged reference. Interoperability stage diagnosis is pending independent
   SolidWorks verification.
+- M2.4.5 smooth flanged nut: SYNTH 9094 M6/P1 and M4/P0.7 independently accepted (22/22); M8/P1.25
+  (SYNTH 9032) failed final subtraction validity. M4 final lead is unestablished; full final
+  profile/global wall metrology incomplete. No serrated flange,
+  app activation, universal support, strength/fit/engagement/ISO-DIN claim.
 - M2.4.4 thin hex nut: M6/P1 h3 and M3/P0.5 h1.8 independently accepted (20/20); M8/P1.25 h4 failed
   final independent volume accounting (residual +0.004612 mm³) and is not accepted. M3 lead is
   phase-progression only; full final profile metrology remains incomplete. Independent SolidWorks

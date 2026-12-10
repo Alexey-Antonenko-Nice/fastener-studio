@@ -17,6 +17,7 @@ from .nut import (
     DetailedHexNutGeometry,
     build_detailed_hex_nut,
     build_detailed_normal_hex_nut,
+    build_detailed_smooth_flanged_nut,
     build_detailed_thin_hex_nut,
 )
 from .internal_parameters import (
@@ -85,6 +86,7 @@ __all__ = [
     "DetailedHexNutGeometry",
     "build_detailed_hex_nut",
     "build_detailed_normal_hex_nut",
+    "build_detailed_smooth_flanged_nut",
     "build_detailed_thin_hex_nut",
     "canonical_phase_correction_deg",
     "resolve_internal_profile",

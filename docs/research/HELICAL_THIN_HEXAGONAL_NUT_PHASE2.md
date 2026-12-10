@@ -65,7 +65,7 @@ envelope/chamfers preserved; removed material remains inside the cavity envelope
 | M6 | 197.716699 | 187.686325 | 10.030374 | 10.030767 | +0.000393 | −0.0507% |
 | M3 | 36.566796 | 35.289122 | 1.277674 | 1.277661 | −0.000014 | −0.0777% |
 
-Residual/Simplified: +0.000199% (M6), −0.000037% (M3).  
+Residual/Simplified: +0.000199% (M6), −0.000037% (M3).
 Residual/removed: +0.003921% (M6), −0.001062% (M3).
 
 M8 additional attempt: Simplified 436.208857; candidate 413.611254; expected 413.606642;

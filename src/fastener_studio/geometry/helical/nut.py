@@ -75,14 +75,18 @@ def _inside(shape: Any, x: float, y: float, z: float) -> bool:
 
 
 def _validate_envelope(
-    detailed: Any, simplified: HexNutGeometry, height_mm: float, waf_mm: float, corner_mm: float
+    detailed: Any,
+    simplified: HexNutGeometry,
+    height_mm: float,
+    expected_x_mm: float,
+    expected_y_mm: float,
 ) -> None:
     box = detailed.BoundingBox()
     checks = (
         ("zmin", box.zmin, 0.0),
         ("zmax", box.zmax, height_mm),
-        ("xlen", box.xlen, waf_mm),
-        ("ylen", box.ylen, corner_mm),
+        ("xlen", box.xlen, expected_x_mm),
+        ("ylen", box.ylen, expected_y_mm),
     )
     for name, actual, expected in checks:
         if abs(actual - expected) > _BOX_TOLERANCE_MM:
@@ -150,7 +154,9 @@ def _build_detailed_hex_nut(
     volume = float(detailed.Volume())
     if not math.isfinite(volume) or volume <= 0:
         raise InvalidGeometry("Detailed nut volume is not finite and positive.")
-    _validate_envelope(detailed, simplified, m, waf, corner)
+    expected_x = float(metadata.get("flange_diameter_mm") or waf)
+    expected_y = expected_x if expected_variant is NutGeometry.FLANGED else corner
+    _validate_envelope(detailed, simplified, m, expected_x, expected_y)
 
     # Independent subset/removal accounting. The intersection is evaluated
     # separately from the final subtraction and from the cavity tool.
@@ -209,11 +215,11 @@ def _build_detailed_hex_nut(
     out_metadata = dict(metadata)
     out_metadata.update(
         {
-            "generator": (
-                "detailed_normal_hex_nut"
-                if expected_variant is NutGeometry.HEX
-                else "detailed_thin_hex_nut"
-            ),
+            "generator": {
+                NutGeometry.HEX: "detailed_normal_hex_nut",
+                NutGeometry.THIN_HEX: "detailed_thin_hex_nut",
+                NutGeometry.FLANGED: "detailed_smooth_flanged_nut",
+            }[expected_variant],
             "thread_representation": "detailed",
             "requested_thread_representation": "detailed",
             "actual_thread_representation": "detailed",
@@ -270,17 +276,26 @@ def build_detailed_thin_hex_nut(
     return _build_detailed_hex_nut(resolved, NutGeometry.THIN_HEX)
 
 
+def build_detailed_smooth_flanged_nut(
+    resolved: ResolvedFastener,
+) -> DetailedHexNutGeometry:
+    """Build Detailed = existing Simplified smooth flanged nut minus cavity."""
+    return _build_detailed_hex_nut(resolved, NutGeometry.FLANGED)
+
+
 def build_detailed_hex_nut(
     resolved: ResolvedFastener,
 ) -> DetailedHexNutGeometry:
-    """Explicitly dispatch Detailed integration for normal or thin hex nuts."""
+    """Explicitly dispatch Detailed integration for supported nut variants."""
     if resolved.category is ComponentCategory.NUT:
         if resolved.variant.nut_geometry == NutGeometry.HEX.value:
             return build_detailed_normal_hex_nut(resolved)
         if resolved.variant.nut_geometry == NutGeometry.THIN_HEX.value:
             return build_detailed_thin_hex_nut(resolved)
+        if resolved.variant.nut_geometry == NutGeometry.FLANGED.value:
+            return build_detailed_smooth_flanged_nut(resolved)
     raise UnsupportedComponentGeometry(
-        "Detailed integration supports normal and thin hexagonal nuts only.",
+        "Detailed integration supports normal, thin and smooth flanged hexagonal nuts only.",
         field="variant.geometry",
         dataset_id=resolved.standard.dataset_id,
         details={"geometry": resolved.variant.nut_geometry},
@@ -291,5 +306,6 @@ __all__ = [
     "DetailedHexNutGeometry",
     "build_detailed_hex_nut",
     "build_detailed_normal_hex_nut",
+    "build_detailed_smooth_flanged_nut",
     "build_detailed_thin_hex_nut",
 ]

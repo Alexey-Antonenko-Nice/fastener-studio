@@ -13,7 +13,12 @@ from .internal_construction import (
     build_internal_cavity,
     build_threaded_cylinder,
 )
-from .nut import DetailedHexNutGeometry, build_detailed_normal_hex_nut
+from .nut import (
+    DetailedHexNutGeometry,
+    build_detailed_hex_nut,
+    build_detailed_normal_hex_nut,
+    build_detailed_thin_hex_nut,
+)
 from .internal_parameters import (
     CylindricalInternalSpecimenParameters,
     InternalConstructionParameters,
@@ -78,7 +83,9 @@ __all__ = [
     "build_internal_cavity",
     "build_threaded_cylinder",
     "DetailedHexNutGeometry",
+    "build_detailed_hex_nut",
     "build_detailed_normal_hex_nut",
+    "build_detailed_thin_hex_nut",
     "canonical_phase_correction_deg",
     "resolve_internal_profile",
     "root_center_phase_before_normalization_deg",

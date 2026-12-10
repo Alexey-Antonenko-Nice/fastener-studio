@@ -29,6 +29,10 @@ and M3/P0.5 (WAF 5.5, height 2.4, entrances 3.8/0.3).
 
 `Detailed nut = existing Simplified normal hex nut − accepted internal helical cavity`.
 
+The M2.4.4 refactor shares this helper with the thin variant; normal M6/M8/M3 volumes and face
+counts were verified unchanged (30/30 historical acceptance remains valid for materially
+unchanged geometry).
+
 - Simplified envelope comes from `build_hex_nut(resolved)` with default Simplified options.
 - The internal cavity comes from the accepted M2.4.2 `build_internal_cavity`.
 - No mechanical generator duplication, no external Detailed generator call, no strategy fallback.

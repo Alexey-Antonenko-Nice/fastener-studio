@@ -920,3 +920,11 @@ entrance cones and chamfers, uses canonical tool phase and subtracts over the fu
 SYNTH 9076 M6/P1, M8/P1.25 and M3/P0.5 are evidenced and independently accepted (30/30);
 cavity-tool deviations are −0.049% to −0.087%. Thin/flanged nuts are rejected. This is not
 public Detailed support.
+
+### Detailed thin hexagonal nut (M2.4.4)
+
+The shared `geometry/helical/nut.py` helper builds thin nuts as the existing Simplified thin
+envelope minus the accepted cavity. SYNTH 9076 M6/P1 (height 3) and M3/P0.5 (height 1.8) are independently accepted (20/20);
+M8/P1.25 is a documented final-volume-accounting failure. Full-height
+cavity, canonical phase, entrance preservation and normal-nut regression are retained. This is
+not public Detailed support.

@@ -152,6 +152,10 @@ The current prototype is completed in this order:
    pass native/STEP/preview and independent SolidWorks 30/30. Envelope/entrances preserved;
    cavity deviations −0.049% to −0.087%. Thin/flanged nuts not implemented. Next: M2.4.4 thin
    nut, not started.
+32. M2.4.4 — Detailed thin hexagonal nut — accepted. M6/P1 h3 and M3/P0.5 h1.8 pass
+   native/STEP/preview and independent SolidWorks 20/20. M8/P1.25 h4 failed final volume
+   accounting and is not accepted. Normal regression unchanged. Next: M2.4.5 smooth flanged nut,
+   not started.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

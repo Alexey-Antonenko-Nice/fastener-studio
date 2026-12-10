@@ -41,19 +41,24 @@ class DetailedHexNutGeometry:
     metadata: dict[str, Any]
 
 
-def _require_normal_hex(resolved: ResolvedFastener) -> None:
+def _require_hex_variant(
+    resolved: ResolvedFastener, expected_variant: NutGeometry
+) -> None:
     if resolved.category is not ComponentCategory.NUT:
         raise UnsupportedComponentGeometry(
-            "Detailed normal nut integration supports nuts only.",
+            "Detailed hex nut integration supports nuts only.",
             field="category",
             dataset_id=resolved.standard.dataset_id,
         )
-    if resolved.variant.nut_geometry != NutGeometry.HEX.value:
+    if resolved.variant.nut_geometry != expected_variant.value:
         raise UnsupportedComponentGeometry(
-            "Detailed internal-thread integration currently supports normal hexagonal nuts only.",
+            "Detailed internal-thread integration does not support this nut variant.",
             field="variant.geometry",
             dataset_id=resolved.standard.dataset_id,
-            details={"geometry": resolved.variant.nut_geometry},
+            details={
+                "geometry": resolved.variant.nut_geometry,
+                "expected": expected_variant.value,
+            },
         )
     if resolved.thread is None or resolved.thread.direction != ThreadDirection.RIGHT.value:
         raise UnsupportedComponentGeometry(
@@ -95,11 +100,11 @@ def _validate_envelope(
         raise InvalidGeometry("Detailed nut changed the Simplified mechanical envelope.")
 
 
-def build_detailed_normal_hex_nut(
-    resolved: ResolvedFastener,
+def _build_detailed_hex_nut(
+    resolved: ResolvedFastener, expected_variant: NutGeometry
 ) -> DetailedHexNutGeometry:
-    """Build Detailed = Simplified normal hex nut minus accepted internal cavity."""
-    _require_normal_hex(resolved)
+    """Shared Detailed hex-nut integration for normal and thin variants."""
+    _require_hex_variant(resolved, expected_variant)
     assert resolved.thread is not None
     d = resolved.thread.diameter_um / 1000.0
     p = resolved.thread.pitch_um / 1000.0
@@ -204,7 +209,11 @@ def build_detailed_normal_hex_nut(
     out_metadata = dict(metadata)
     out_metadata.update(
         {
-            "generator": "detailed_normal_hex_nut",
+            "generator": (
+                "detailed_normal_hex_nut"
+                if expected_variant is NutGeometry.HEX
+                else "detailed_thin_hex_nut"
+            ),
             "thread_representation": "detailed",
             "requested_thread_representation": "detailed",
             "actual_thread_representation": "detailed",
@@ -247,4 +256,40 @@ def build_detailed_normal_hex_nut(
     )
 
 
-__all__ = ["DetailedHexNutGeometry", "build_detailed_normal_hex_nut"]
+def build_detailed_normal_hex_nut(
+    resolved: ResolvedFastener,
+) -> DetailedHexNutGeometry:
+    """Build Detailed = existing Simplified normal hex nut minus accepted cavity."""
+    return _build_detailed_hex_nut(resolved, NutGeometry.HEX)
+
+
+def build_detailed_thin_hex_nut(
+    resolved: ResolvedFastener,
+) -> DetailedHexNutGeometry:
+    """Build Detailed = existing Simplified thin hex nut minus accepted cavity."""
+    return _build_detailed_hex_nut(resolved, NutGeometry.THIN_HEX)
+
+
+def build_detailed_hex_nut(
+    resolved: ResolvedFastener,
+) -> DetailedHexNutGeometry:
+    """Explicitly dispatch Detailed integration for normal or thin hex nuts."""
+    if resolved.category is ComponentCategory.NUT:
+        if resolved.variant.nut_geometry == NutGeometry.HEX.value:
+            return build_detailed_normal_hex_nut(resolved)
+        if resolved.variant.nut_geometry == NutGeometry.THIN_HEX.value:
+            return build_detailed_thin_hex_nut(resolved)
+    raise UnsupportedComponentGeometry(
+        "Detailed integration supports normal and thin hexagonal nuts only.",
+        field="variant.geometry",
+        dataset_id=resolved.standard.dataset_id,
+        details={"geometry": resolved.variant.nut_geometry},
+    )
+
+
+__all__ = [
+    "DetailedHexNutGeometry",
+    "build_detailed_hex_nut",
+    "build_detailed_normal_hex_nut",
+    "build_detailed_thin_hex_nut",
+]

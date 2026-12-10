@@ -144,6 +144,10 @@ The current prototype is completed in this order:
    Primary profile metrology measured widths, flank angle, pitch-line thickness, effective pitch
    and lead. No reusable generator/nut integration. Next: M2.4.2 reusable internal generator,
    not started.
+30. M2.4.2 — reusable isolated internal generator — accepted. Seven canonical-phase specimens
+   pass native/STEP/preview and independent SolidWorks 49/49. Default overlength cavity deviations
+   −0.031% to −0.0983%; 0.5 mm overlength is phase-invariant but outside target. Full suite 1066.
+   No nut integration. Next: M2.4.3 normal hexagonal nut, not started.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

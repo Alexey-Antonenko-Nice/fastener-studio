@@ -29,6 +29,12 @@ Cone-point geometry was corrected in M1.7.2 (finite 0.10d tip, 90° included ang
   passing OpenCASCADE native/STEP and preview checks. It is not accepted; M6/P1×20 is the
   accepted flanged reference. Interoperability stage diagnosis is pending independent
   SolidWorks verification.
+- M2.4.2 reusable internal generator: seven isolated references are independently accepted
+  (49/49) with canonical phase and right-hand lead. Cavity-volume deviations −0.031% to −0.0983%
+  at default 1.0 mm overlength. The 0.5 mm overlength is phase-invariant but outside the 0.1%
+  cavity target (−0.1086%) and is not accepted/equivalent. Primary profile matches M2.4.1.1.
+  Phase verified within 0.25° sampling. No nut, engagement, tolerance-class, strength or ISO/DIN
+  support. Peak memory not captured. Project `.venv` OCP restoration remains operational.
 - M2.4.1 seven isolated internal specimens are independently accepted (49/49). Primary profile
   metrology measured major/minor/effective pitch, crest/root/flank widths, pitch-line thickness,
   included angle and lead. Residuals: effective pitch −0.00238 mm, crest +0.00229 mm, flank

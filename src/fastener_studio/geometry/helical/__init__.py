@@ -5,6 +5,25 @@ validated refined Direct-surface (Method D) and five-pitch block (Method E5)
 constructions only. Detailed is not exposed through the application API.
 """
 from .construction import build_helical_thread
+from .internal_construction import (
+    InternalCavityDiagnostics,
+    InternalCavityResult,
+    InternalSpecimenDiagnostics,
+    InternalSpecimenResult,
+    build_internal_cavity,
+    build_threaded_cylinder,
+)
+from .internal_parameters import (
+    CylindricalInternalSpecimenParameters,
+    InternalConstructionParameters,
+    InternalHelicalConstructionError,
+    InternalHelicalParameterError,
+    InternalHelicalProfile,
+    InternalThreadParameters,
+    canonical_phase_correction_deg,
+    resolve_internal_profile,
+    root_center_phase_before_normalization_deg,
+)
 from .complete_bolt import DetailedHexBolt, build_detailed_hex_head_fastener
 from .countersunk_bolt import DetailedCountersunkScrew, build_detailed_countersunk_screw
 from .flanged_bolt import DetailedFlangedBolt, build_detailed_flanged_hex_head_fastener
@@ -45,6 +64,21 @@ __all__ = [
     "build_detailed_countersunk_screw",
     "build_detailed_set_screw",
     "build_helical_thread",
+    "CylindricalInternalSpecimenParameters",
+    "InternalCavityDiagnostics",
+    "InternalCavityResult",
+    "InternalConstructionParameters",
+    "InternalHelicalConstructionError",
+    "InternalHelicalParameterError",
+    "InternalHelicalProfile",
+    "InternalSpecimenDiagnostics",
+    "InternalSpecimenResult",
+    "InternalThreadParameters",
+    "build_internal_cavity",
+    "build_threaded_cylinder",
+    "canonical_phase_correction_deg",
+    "resolve_internal_profile",
+    "root_center_phase_before_normalization_deg",
     "LeadMeasurement",
     "fit_lead_from_phase_samples",
     "measure_brep_lead",

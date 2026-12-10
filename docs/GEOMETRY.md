@@ -899,3 +899,15 @@ mechanical variants; 22 are accepted reference configurations. Geometry equivale
 consistent but not byte-identical and lacks full bidirectional deviation. Eight representative
 regenerated specimens were renewed-accepted; fourteen retain historical acceptance. No universal
 catalogue support is claimed. Detailed remains unavailable through the application.
+
+### Reusable isolated internal helical generator (M2.4.2)
+
+`geometry/helical/internal_parameters.py` defines an independent CAD-free internal profile
+(H=√3P/2, D2=D−3H/4, D1=D−5H/4, crest P/4, root P/8, flanks 5P/16).
+`internal_construction.py` builds a reusable cavity tool and a plain cylindrical specimen by
+Candidate A subtraction. Output phase is canonical: the maximum-radius internal root plateau
+centre lies on +X at the reference plane; right-hand lead equals pitch. Seven references
+(M6/P1 L3/5/5.5/8, M3/P0.5 L3, M8/P1.25 L6.25, M10/P1.5 L9) pass native/STEP/preview and 0.031–0.099%
+cavity-volume comparison; all seven new canonical-phase specimens are independently accepted
+(49/49). This is isolated research infrastructure, not a nut generator or public Detailed
+representation.

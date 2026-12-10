@@ -156,15 +156,25 @@ Construction ~0.98–2.03 s (builder only); STEP export/import ~0.04–1.15 s ea
 - Candidate B/C untested; A succeeded.
 - No reusable internal generator implemented.
 
-## Canonical output phase requirement
+## Historical versus canonical output phase
 
-The current root-plateau center at Z=0 is `2π(e/P)−3π/4`; e=1.0 mm overlength. For M2.4.2,
-anchor the screw transformation in final coordinates and place the internal root (major
-plateau center) at Z=0, +X: `θ(u,z)=θ_profile(u)+2πz/P−3π/4`. Any overlength/trimming must not
-change this anchor. No accepted specimen was rotated; no public phase parameter.
+The M2.4.1 specimens below are historical research artifacts with the phase offsets recorded in
+this document. M2.4.2 introduced a new canonical output phase placing the internal root plateau
+centre on +X at the reference plane. Historical artifacts were **not** rotated; newly generated
+M2.4.2 STEP files are distinct and must be independently verified.
 
-## Proposed M2.4.2
+## Historical output phase
 
-Implement a reusable isolated internal helical-thread generator from the Candidate A
-architecture, preserving this independent profile and cavity-subtraction approach, then
-integrate into a simple nut envelope. Do not begin M2.4.2 yet.
+The historical M2.4.1 root-plateau centre at Z=0 was `2π(e/P)−3π/4` with e=1.0 mm. Those
+artifacts were not rotated and remain accepted as historical references.
+
+## Canonical M2.4.2 outcome
+
+The reusable M2.4.2 generator normalizes phase so the internal root plateau centre is on +X at
+the reference plane. Measured residual at the reference is 0.00–0.25° (0.5° sampling). See
+`HELICAL_INTERNAL_GENERATOR_PHASE2.md`.
+
+## Next
+
+M2.4.2 implemented the reusable generator (see `HELICAL_INTERNAL_GENERATOR_PHASE2.md`).
+M2.4.3 nut integration remains not started.

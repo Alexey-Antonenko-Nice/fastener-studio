@@ -171,6 +171,13 @@ The current prototype is completed in this order:
    initial transform nut lower−10 mm/rotation210°, travel0–2.5 mm; phase residual≤0.25°.
    Radial audit found a classifier false-IN band at r3.05–3.10, no measured protrusion; 41 poses
    and dyadic refinement specified. Engagement not executed; design-fit verdict open.
+36. M2.5.2 — bounded M6/P1 engagement closeout — 41 nominal poses: 35 contact-compatible,
+   1 interference and 5 indeterminate. Original refinement: 1 contact-compatible, 2 interference
+   and 8 indeterminate after considering all validation records. r05a reproduces a 0.012468 mm³
+   common but remains indeterminate across runs; its exact entrance/end-face localization is
+   unresolved. One eligible sampled child reached 0.001953125 mm; 19 children remain unresolved
+   at 0.03125 mm. No continuous-clearance or fit verdict. Findings in
+   `docs/research/HELICAL_M6_P1_ENGAGEMENT_EXPERIMENT_PHASE2.md`.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

@@ -165,7 +165,12 @@ The current prototype is completed in this order:
    configurations regenerated and revalidated; historical hashes intact; 23 internal catalogue
    configurations (7 accepted,2 failed,14 untested); M4 lead established0.699985–0.700025 mm
    (outcome A). Three fresh representative artifacts were subsequently accepted 3/3 in SolidWorks.
-   M2.5 not started.
+   M2.5.1 specification complete; engagement execution not started.
+35. M2.5.1 — M6/P1 engagement reference-pair specification — complete. Selected M6x20 full
+   external bolt + normal M6 nut; verified usable18.95 mm thread; no specified design clearance;
+   initial transform nut lower−10 mm/rotation210°, travel0–2.5 mm; phase residual≤0.25°.
+   Radial audit found a classifier false-IN band at r3.05–3.10, no measured protrusion; 41 poses
+   and dyadic refinement specified. Engagement not executed; design-fit verdict open.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

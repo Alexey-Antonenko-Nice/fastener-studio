@@ -178,6 +178,10 @@ The current prototype is completed in this order:
    unresolved. One eligible sampled child reached 0.001953125 mm; 19 children remain unresolved
    at 0.03125 mm. No continuous-clearance or fit verdict. Findings in
    `docs/research/HELICAL_M6_P1_ENGAGEMENT_EXPERIMENT_PHASE2.md`.
+37. M2.5.3 — three-pose SolidWorks inspection — complete 11 Dec 2026 (Alexey). i0,i1,r05a
+   fixed/read back at the specified placements using M253_Pose_v4. Each reported one “Possible
+   Interference1 - Coincident Interference” with coincidence-as-interference unchecked; volumes
+   not reported. i1 volume remains OpenCASCADE; r05a discrepancy/design fit remain open.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

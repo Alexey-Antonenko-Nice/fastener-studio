@@ -71,7 +71,8 @@ Final inner diameter sampled: M6 4.925–5.975, M4 3.25–3.983 mm (coarse ~0.05
 
 - M6 mid residual phase0.00°, lead1.000000 fixed-angle axial mean; right-hand shift180°.
 - M4 mid residual phase+0.14°, but fixed-angle axial-period results are unreliable (0.6–0.7007,
-  mean0.687455) at this short/entrance-interrupted height. **Final M4 lead unestablished.**
+  mean0.687455) at this short/entrance-interrupted height. M2.4.6 boundary tracking establishes
+  lead **0.699985–0.700025 mm** (outcome A, ±0.0001 mm), superseding the unreliable mean.
 - Right-hand confirmed for both.
 - Full crest/root/flank/pitch-line/effective pitch and global wall remain unestablished on final
   flanged material. M2.4.2 cavity metrology is not final-nut metrology.
@@ -115,7 +116,8 @@ flanged/normal/thin support.
 
 - M6/M4 flanged independent acceptance complete (22/22).
 - M8 additional failure; not corrected.
-- M4 lead unestablished; full final profile metrology incomplete.
+- M4 lead established by M2.4.6 at0.699985–0.700025 mm (outcome A); full final profile metrology
+  remains incomplete.
 - No global wall/strength/fit/engagement/ISO-DIN.
 - No serrated flange; no app activation.
 - Peak memory unavailable.

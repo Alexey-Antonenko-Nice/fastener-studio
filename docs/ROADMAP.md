@@ -188,6 +188,7 @@ The current prototype is completed in this order:
    RH90°/0.25 mm, with a 573-point/0.558 mm² posed-section estimate; both Booleans returned empty
    common with distance0. Positive-control verdict unresolved; overlap not validated. No design-fit
    claim.
+39. M2.5.5 — M6/P1 boundary-section check — complete for i1/assembly Z−7.4375. Closed contours: bolt1 wire, each nut2 wires, open0/repairs0. Planar shared area clearance0; overlap rev2 **0.396848 mm²** (point estimate0.557675, −28.84%). Chord sensitivity0.400290/0.398465/0.397225 at0.005/0.001/0.0002 mm. Section supports local 2D overlap; 3D volume/continuous/fit unresolved.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

@@ -17,6 +17,7 @@ from ..domain.resolver import resolve
 from ..domain.units import format_mm
 from .artifacts import ArtifactIdService
 from ..cad.preview import PREVIEW_CONTENT_TYPE
+from ..admin import DownloadEvent, utc_now
 from .catalogue_service import (
     catalogue_payload,
     options_payload,
@@ -467,6 +468,32 @@ def artifact_preview(artifact_id: str) -> Response:
         result.close()
 
 
+def _record_download(result, resolved, selection, representation: str, filename: str) -> None:
+    try:
+        store = current_app.extensions.get("fastener_studio.download_events")
+        if store is None:
+            return
+        thread = resolved.thread
+        length = resolved.length
+        event = DownloadEvent(
+            occurred_at_utc=utc_now(),
+            dataset_id=resolved.standard.dataset_id,
+            dataset_revision=resolved.standard.dataset_revision,
+            standard_designation=resolved.standard.designation,
+            diameter_mm=format_mm(thread.diameter_um) if thread is not None else None,
+            pitch_mm=format_mm(thread.pitch_um) if thread is not None else None,
+            nominal_length_mm=format_mm(length.nominal_um) if length is not None else None,
+            thread_appearance=getattr(result, "actual_representation", representation),
+            filename=filename,
+            bytes=result.artifact.bytes,
+            sha256=result.artifact.sha256,
+        )
+        store.record(event)
+    except Exception:
+        # A dashboard/history failure must never turn a valid download into an error.
+        current_app.logger.exception("Could not record STEP download event")
+
+
 @v1_bp.get("/artifacts/<artifact_id>/download")
 def artifact_download(artifact_id: str) -> Response:
     result, resolved, selection, representation = _artifact_context(artifact_id)
@@ -484,6 +511,12 @@ def artifact_download(artifact_id: str) -> Response:
         response.headers["Content-Length"] = str(size)
         response.headers["Content-Disposition"] = f'attachment; filename="{filename}"'
         response.headers["Cache-Control"] = "private, no-store"
+        if (
+            request.method == "GET"
+            and response.status_code == 200
+            and request.headers.get("Range") is None
+        ):
+            _record_download(result, resolved, selection, representation, filename)
         return response
     except Exception:
         result.close()

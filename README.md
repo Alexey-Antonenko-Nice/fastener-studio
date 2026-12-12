@@ -276,6 +276,11 @@ Environment variables use the `FS_` prefix; all have development defaults.
 | `FS_ENV` | `development` | `development`, `test` or `production` |
 | `FS_CATALOGUE_DIR` | `data/datasets` | Production/development catalogue root |
 | `FS_ARTIFACT_ID_SECRET` | none | Required for production startup; persistent signing secret |
+| `FS_DOWNLOAD_EVENTS_DIR` | none | Absolute directory for the persistent STEP-download SQLite database; must be outside the repository and artifact cache |
+| `FS_ADMIN_USERNAME` | none | Separate admin Basic-auth username; must be set with a password |
+| `FS_ADMIN_PASSWORD` | none | Separate admin Basic-auth password; never commit it |
+| `FS_ADMIN_PAGE_SIZE` | `50` | Recent-event page size (1–200) |
+| `FS_URL_PREFIX` | empty | Optional public mount such as `/fastener-studio`; admin routes work at root and under the mount |
 | `FS_DEBUG` | `false` | Flask debug mode |
 | `FS_WORKER_TIMEOUT` | `120` | Seconds before the CAD worker is killed |
 | `FS_WORKER_PROBE_TIMEOUT` | `60` | Seconds for the `/api/health/cad` probe |

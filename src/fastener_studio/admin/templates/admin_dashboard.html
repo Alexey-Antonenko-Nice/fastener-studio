@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fastener Studio · Download administration</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:30px;color:#17343b;background:#eef2f3}
+a{color:#087b80}
+h1{margin:0 0 4px}
+section{display:flex;gap:35px;flex-wrap:wrap;margin:25px 0}
+section>div{min-width:170px}
+strong{display:block;font-size:30px;line-height:1.15}
+table{border-collapse:collapse;width:100%;background:white}
+td,th{padding:12px;text-align:left;border-bottom:1px solid #ddd;vertical-align:top}
+pre{white-space:pre-wrap;max-width:520px;font-size:12px}
+#rows strong{font-size:16px;display:block}
+button{padding:8px 12px;cursor:pointer}
+.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:18px 0 8px}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.04em;color:#526a72}
+input[type=date]{font:inherit;padding:6px 8px;border:1px solid #b9c5cf;border-radius:4px}
+.csv{padding:8px 12px;border:1px solid #087b80;border-radius:4px;text-decoration:none}
+#status{color:#a53a25;min-height:20px}
+.table{overflow:auto;margin-top:14px}
+.muted{color:#61707f}
+.page{display:flex;gap:12px;align-items:center;margin-top:12px}
+</style>
+</head>
+<body>
+<h1>Download administration</h1>
+<a href="/">← Projects</a> · <a href="/fastener-studio/">Fastener Studio</a>
+<p>Downloads counted here are files issued by the server, not confirmed saves on a visitor’s computer. Fastener Studio downloads are anonymous.</p>
+
+<div class="filters">
+  <span><strong style="font-size:15px">Project</strong>Fastener Studio</span>
+  <label>Start UTC date <input id="start" type="date"></label>
+  <label>End UTC date <input id="end" type="date"></label>
+  <button id="apply" type="button">Apply range</button>
+  <button id="refresh" type="button">Refresh</button>
+  <a id="csv" class="csv" href="export.csv">Download CSV</a>
+</div>
+<p id="status" role="status"></p>
+
+<section>
+  <div><strong id="total">—</strong>Files issued — all time</div>
+  <div><strong id="simplified">—</strong>Simplified — all time</div>
+  <div><strong id="visual">—</strong>Visual — all time</div>
+</section>
+<p id="range" class="muted"></p>
+
+<h2>Fastener configurations</h2>
+<div id="breakdown"></div>
+
+<h2>Download history</h2>
+<div class="table">
+<table>
+<thead><tr><th>Issued (local time)</th><th>Visitor</th><th>Model &amp; parameters</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+<div class="page"><button id="previous" type="button">Previous</button><button id="next" type="button">Next</button><span id="page"></span></div>
+<script>
+(() => {
+  const PROJECT = "fastener-studio";
+  const pageSize = {{ page_size }};
+  const today = new Date().toISOString().slice(0, 10);
+  const start = document.getElementById("start");
+  const end = document.getElementById("end");
+  start.value = today; end.value = today;
+  let page = 1;
+  const status = document.getElementById("status");
+  const setStatus = (text, error = false) => { status.textContent = text; status.style.color = error ? "#a53a25" : "#526a72"; };
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const number = (value) => Number(value || 0).toLocaleString();
+  const rangeQuery = () => `project=${PROJECT}&start=${encodeURIComponent(start.value)}&end=${encodeURIComponent(end.value)}`;
+  const updateCsv = () => { document.getElementById("csv").href = `export.csv?${rangeQuery()}`; };
+
+  const trim = (value) => String(value ?? "").replace(/\.0$/, "");
+  const appearance = (value) => value ? String(value)[0].toUpperCase() + String(value).slice(1) : "";
+  function label(row) {
+    const size = [row.standard_designation, `M${trim(row.diameter_mm)}×${trim(row.nominal_length_mm)}`, `P${trim(row.pitch_mm)}`, appearance(row.thread_appearance)].filter(Boolean);
+    return size.map(esc).join(" · ");
+  }
+
+  async function loadSummary() {
+    const response = await fetch(`api/summary?${rangeQuery()}`, {cache:"no-store"});
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || `Summary failed (${response.status})`);
+    const data = await response.json();
+    document.getElementById("total").textContent = number(data.all_time.total);
+    document.getElementById("simplified").textContent = number(data.all_time.simplified);
+    document.getElementById("visual").textContent = number(data.all_time.visual);
+    document.getElementById("range").textContent = `Selected UTC range: ${number(data.total)} files issued`;
+    const box = document.getElementById("breakdown");
+    if (!data.breakdown.length) {
+      box.innerHTML = '<p class="muted">No configurations in this UTC date range.</p>';
+      return;
+    }
+    box.innerHTML = `<div class="table"><table><thead><tr><th>Configuration</th><th>Appearance</th><th>Downloads</th></tr></thead><tbody>${data.breakdown.map(row => `<tr><td>${label(row)}</td><td>${esc(appearance(row.thread_appearance) || "—")}</td><td>${number(row.downloads)}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+
+  async function loadEvents() {
+    const response = await fetch(`api/events?${rangeQuery()}&page=${page}&page_size=${pageSize}`, {cache:"no-store"});
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || `History failed (${response.status})`);
+    const data = await response.json();
+    const pages = Math.max(1, Math.ceil(data.total / pageSize));
+    if (page > pages) { page = pages; return loadEvents(); }
+    document.getElementById("page").textContent = `Page ${page} of ${pages}`;
+    document.getElementById("previous").disabled = page <= 1;
+    document.getElementById("next").disabled = page >= pages;
+    const rows = document.getElementById("rows");
+    if (!data.events.length) {
+      rows.innerHTML = '<tr><td colspan="3" class="muted">No STEP downloads recorded for this UTC date range.</td></tr>';
+      return;
+    }
+    rows.innerHTML = data.events.map(row => `<tr><td>${esc(new Date(row.occurred_at_utc).toLocaleString())}</td><td>Anonymous</td><td><strong>${label(row)}</strong><details><summary>Parameters &amp; checksum</summary><pre>Dataset revision: ${esc(row.dataset_revision || "—")}\nFilename: ${esc(row.filename)}\nBytes: ${number(row.bytes)}\nSHA256: ${esc(row.sha256)}</pre></details></td></tr>`).join("");
+  }
+
+  async function load() {
+    setStatus("Loading…");
+    updateCsv();
+    try { await loadSummary(); await loadEvents(); setStatus(""); }
+    catch (error) { setStatus(error.message, true); }
+  }
+  document.getElementById("apply").addEventListener("click", () => { page = 1; load(); });
+  document.getElementById("refresh").addEventListener("click", load);
+  document.getElementById("previous").addEventListener("click", () => { if (page > 1) { page -= 1; loadEvents().catch(e => setStatus(e.message, true)); } });
+  document.getElementById("next").addEventListener("click", () => { page += 1; loadEvents().catch(e => setStatus(e.message, true)); });
+  load();
+})();
+</script>
+</body>
+</html>

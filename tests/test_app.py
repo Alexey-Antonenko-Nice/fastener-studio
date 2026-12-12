@@ -107,6 +107,11 @@ def test_url_prefix_can_be_configured_from_environment(monkeypatch) -> None:
 
 def test_no_public_geometry_generation_endpoint(client) -> None:
     rules = {rule.rule for rule in client.application.url_map.iter_rules()}
-    assert not any(
-        "geometry" in rule or "fastener" in rule for rule in rules
+    assert not any("geometry" in rule for rule in rules), sorted(rules)
+    # Fastener Studio's private admin namespace is the only permitted
+    # "fastener" path; it is authenticated and is not a generation endpoint.
+    assert all(
+        rule.startswith("/fastener-studio/admin")
+        for rule in rules
+        if "fastener" in rule
     ), sorted(rules)

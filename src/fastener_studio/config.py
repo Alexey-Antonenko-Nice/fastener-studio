@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -35,6 +35,7 @@ DEFAULT_PREVIEW_CACHE_RETENTION_DAYS = 30
 DEFAULT_PREVIEW_CACHE_STAGING_MAX_AGE_SECONDS = 3600
 DEFAULT_CATALOGUE_DIR = PROJECT_ROOT / "data" / "datasets"
 DEFAULT_ARTIFACT_ID_TTL_SECONDS = 3600
+DEFAULT_ADMIN_PAGE_SIZE = 50
 
 
 class ConfigurationError(ValueError):
@@ -109,6 +110,10 @@ class Settings:
     artifact_id_ttl_seconds: int = DEFAULT_ARTIFACT_ID_TTL_SECONDS
     artifact_id_secret: str | None = None
     url_prefix: str = ""
+    download_events_dir: Path | None = None
+    admin_username: str | None = None
+    admin_password: str | None = field(default=None, repr=False)
+    admin_page_size: int = DEFAULT_ADMIN_PAGE_SIZE
 
     def __post_init__(self) -> None:
         if self.url_prefix and (
@@ -164,6 +169,23 @@ class Settings:
             raise ConfigurationError("FS_PREVIEW_CACHE_STAGING_MAX_AGE_SECONDS must be greater than zero.")
         if self.artifact_id_ttl_seconds <= 0:
             raise ConfigurationError("FS_ARTIFACT_ID_TTL must be greater than zero.")
+        if self.admin_page_size < 1 or self.admin_page_size > 200:
+            raise ConfigurationError("FS_ADMIN_PAGE_SIZE must be between 1 and 200.")
+        if self.download_events_dir is not None:
+            events_dir = Path(self.download_events_dir)
+            if not events_dir.is_absolute():
+                raise ConfigurationError("FS_DOWNLOAD_EVENTS_DIR must be an absolute path.")
+            resolved_events = events_dir.resolve()
+            project = PROJECT_ROOT.resolve()
+            cache = Path(self.cache_root).resolve()
+            if resolved_events == project or project in resolved_events.parents:
+                raise ConfigurationError("FS_DOWNLOAD_EVENTS_DIR must be outside the repository.")
+            if resolved_events == cache or cache in resolved_events.parents:
+                raise ConfigurationError("FS_DOWNLOAD_EVENTS_DIR must be outside the artifact cache.")
+        if bool(self.admin_username) != bool(self.admin_password):
+            raise ConfigurationError("FS_ADMIN_USERNAME and FS_ADMIN_PASSWORD must be set together.")
+        if self.admin_username and self.download_events_dir is None:
+            raise ConfigurationError("Admin dashboard requires FS_DOWNLOAD_EVENTS_DIR.")
         if self.development_enabled and self.environment not in {"development", "test"}:
             raise ConfigurationError(
                 "Development generation can only be enabled in development or test."
@@ -205,7 +227,19 @@ class Settings:
             artifact_id_ttl_seconds=_env_int("FS_ARTIFACT_ID_TTL", DEFAULT_ARTIFACT_ID_TTL_SECONDS),
             artifact_id_secret=_env_text("FS_ARTIFACT_ID_SECRET", "") or None,
             url_prefix=_env_text("FS_URL_PREFIX", ""),
+            download_events_dir=(Path(_env_text("FS_DOWNLOAD_EVENTS_DIR", "")) if _env_text("FS_DOWNLOAD_EVENTS_DIR", "") else None),
+            admin_username=_env_text("FS_ADMIN_USERNAME", "") or None,
+            admin_password=_env_text("FS_ADMIN_PASSWORD", "") or None,
+            admin_page_size=_env_int("FS_ADMIN_PAGE_SIZE", DEFAULT_ADMIN_PAGE_SIZE),
         )
+
+    @property
+    def download_recording_enabled(self) -> bool:
+        return self.download_events_dir is not None
+
+    @property
+    def admin_enabled(self) -> bool:
+        return bool(self.download_events_dir and self.admin_username and self.admin_password)
 
     @property
     def is_development(self) -> bool:

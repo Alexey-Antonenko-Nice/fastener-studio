@@ -18,6 +18,7 @@ from werkzeug.middleware.dispatcher import DispatcherMiddleware
 from .api import api_bp
 from .api.artifacts import ArtifactIdService
 from .api.v1 import v1_bp
+from .admin import DownloadEventStore, admin_bp
 from .cad.cache import CacheService
 from .cad.client import WorkerClient
 from .cad.preview_cache import PreviewCacheService
@@ -75,10 +76,23 @@ def create_app(settings: Settings | None = None, worker_client: WorkerClient | N
     app.extensions["fastener_studio.artifact_signer"] = ArtifactIdService(
         settings.artifact_id_secret, settings.artifact_id_ttl_seconds
     )
+    event_store = None
+    if settings.download_recording_enabled:
+        event_store = DownloadEventStore(settings.download_events_dir, logger=app.logger)
+    app.extensions["fastener_studio.download_events"] = event_store
 
     @app.before_request
     def assign_request_id() -> Response | None:
         g.request_id = uuid.uuid4().hex[:12]
+        # Fin Studio owns /admin.  The public Fastener mount keeps its admin
+        # blueprint at /admin internally, but that path must not be reachable
+        # through the unprefixed root of the same WSGI app.
+        if (
+            settings.url_prefix
+            and request.script_root != settings.url_prefix
+            and (request.path == "/admin" or request.path.startswith("/admin/"))
+        ):
+            raise ApiError("Resource not found.", code="not_found", status=404)
         if settings.url_prefix and request.script_root == settings.url_prefix and not request.environ["PATH_INFO"]:
             query = request.query_string.decode("latin-1")
             return redirect(f"{request.script_root}/" + (f"?{query}" if query else ""), code=308)
@@ -96,6 +110,10 @@ def create_app(settings: Settings | None = None, worker_client: WorkerClient | N
 
     app.register_blueprint(api_bp)
     app.register_blueprint(v1_bp)
+    # Fin Studio owns /admin. Fastener Studio exposes its dashboard only at
+    # /fastener-studio/admin (or <FS_URL_PREFIX>/admin on the public mount).
+    admin_prefix = "/admin" if settings.url_prefix else "/fastener-studio/admin"
+    app.register_blueprint(admin_bp, url_prefix=admin_prefix)
 
     @app.get("/")
     def index() -> Response:

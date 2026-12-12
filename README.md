@@ -6,6 +6,8 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 ## Current prototype baseline
 
+**M1.8.1 — first production catalogue slice: implemented.** ISO 4017:2014 M6 fully threaded hex bolt, lengths 16 mm and 20 mm, is available on the canonical production catalogue path `data/datasets/`. A Waitress production entry point serves it with development mode disabled. The browser journey and production smoke test cover both lengths and both simplified/visual appearances. Detailed remains unavailable. See `docs/research/PRODUCTION_CATALOGUE_SLICE_M1.8.1.md`.
+
 **M1.7.2 — cone-point set-screw geometry correction: implemented.** Synthetic cone tips were corrected from ~0.67d to a finite **0.10d** tip with 90° included angle, preserving overall nominal length and drive/thread contracts. Dataset revisions changed; all 42 affected combinations generated and round-tripped, flat/dog/cup geometry verified unchanged. See external M1.7.2 evidence.
 
 **M1.7.1 — exhaustive mechanical generation verification: implemented.** All 600 reachable configuration/representation combinations generated actual STEP artifacts in an isolated external cache, re-imported successfully, and passed geometry/bbox/volume/checksum checks. See the external M1.7.1 evidence.
@@ -137,7 +139,7 @@ current state is M1.7. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for the kn
 
 **M1.4.5 — plain washer generator: implemented (synthetic).** One shared generator covers normal-series (`flat`) and large-series (`large_flat`) plain washers over existing schema dimensions, with an open concentric bore, exact thickness, analytical volume validation and STEP round-trip. Spring, split, toothed and other specialized washers remain unsupported.
 
-Deliberately **not** implemented yet: real DIN/ISO dimensional datasets, geometry endpoints, the configurator UI, the 3D viewer, caching, user registration and public deployment. Detailed helical thread geometry is **deferred** after completed research; it is not on the initial public-release critical path.
+Deliberately **not** implemented yet: additional production families beyond ISO 4017 M6, partial-thread production data, Detailed threads, user registration and public deployment. Detailed helical thread geometry is **deferred** after completed research; it is not on the initial public-release critical path.
 
 ## Domain foundation
 
@@ -152,7 +154,7 @@ Deliberately **not** implemented yet: real DIN/ISO dimensional datasets, geometr
 
 No layer in `domain/` imports CadQuery, OCP or Flask, and resolution never starts a CAD worker. The
 schema is documented in [docs/DATASET_SCHEMA.md](docs/DATASET_SCHEMA.md); production datasets live
-in `data/datasets/`, which is intentionally empty until verified, publication-permitted data exists.
+in the canonical `data/datasets/` path; M1.8.1 supplies the first verified, publication-permitted ISO 4017 dataset.
 Synthetic (`SYNTH`) fixtures can never become production-supported, even if their metadata is
 edited, and the production loader rejects them structurally. Resolved lengths are emitted as
 `value_um`/`value_mm` and angles as `value_mdeg`/`value_deg`.
@@ -170,7 +172,9 @@ edited, and the production loader rejects them structurally. Resolved lengths ar
 
 ```powershell
 .\scripts\setup.ps1              # create .venv from uv.lock, verify the CAD stack
-.\scripts\run.ps1                # http://127.0.0.1:8771
+.\scripts\run.ps1                # development: http://127.0.0.1:8771
+$env:FS_ARTIFACT_ID_SECRET = "replace-with-a-persistent-secret"
+.\scripts\run-production.ps1     # production: http://127.0.0.1:8772
 .\scripts\test.ps1               # infrastructure tests (no CadQuery)
 .\scripts\test.ps1 -IncludeCad   # full suite, includes the CAD kernel
 ```
@@ -253,8 +257,10 @@ Environment variables use the `FS_` prefix; all have development defaults.
 | Variable | Default | Meaning |
 |---|---|---|
 | `FS_HOST` | `127.0.0.1` | Bind address |
-| `FS_PORT` | `8771` | Port |
-| `FS_ENV` | `development` | `development` or `test`; other values are refused at startup |
+| `FS_PORT` | `8771` dev / `8772` production script | Port |
+| `FS_ENV` | `development` | `development`, `test` or `production` |
+| `FS_CATALOGUE_DIR` | `data/datasets` | Production/development catalogue root |
+| `FS_ARTIFACT_ID_SECRET` | none | Required for production startup; persistent signing secret |
 | `FS_DEBUG` | `false` | Flask debug mode |
 | `FS_WORKER_TIMEOUT` | `120` | Seconds before the CAD worker is killed |
 | `FS_WORKER_PROBE_TIMEOUT` | `60` | Seconds for the `/api/health/cad` probe |
@@ -272,9 +278,9 @@ frontend/              ES-module configurator: index.html, styles.css, app/state
 tests/                 infrastructure, domain and CadQuery-marked tests;
                        fixtures/datasets/ holds synthetic datasets;
                        support/ holds worker, process-tree and domain helpers
-data/datasets/         production dimensional datasets — intentionally empty in M1.2
+data/datasets/         production dimensional datasets — ISO 4017 M6 slice active
 data/catalogue/        candidate standard catalogue (planning only, no dimensions)
-scripts/               setup.ps1, run.ps1, test.ps1
+scripts/               setup.ps1, run.ps1, run-production.ps1, test.ps1
 .github/workflows/     ci.yml — Windows and Linux matrix
 docs/                  specification, architecture, dataset schema, standards, roadmap, ADRs,
                        research closure notes
@@ -286,7 +292,7 @@ uv.lock                authoritative dependency lock — commit changes to it
 
 - [Product specification](docs/PRODUCT_SPECIFICATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Dataset schema (version 1.3)](docs/DATASET_SCHEMA.md)
+- [Dataset schema (version 1.8)](docs/DATASET_SCHEMA.md)
 - [Standards and data policy](docs/STANDARDS.md)
 - [Geometry engine](docs/GEOMETRY.md)
 - [Helical thread feasibility research closure](docs/research/HELICAL_THREAD_FEASIBILITY.md)

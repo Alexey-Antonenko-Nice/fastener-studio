@@ -2,7 +2,7 @@
 
 This is a candidate catalogue, not a verified claim of compliance or availability. Each standard, edition, size range, form and permitted pitch/length combination must be checked before activation. The same catalogue is stored in machine-readable form at [`data/catalogue/candidate_standards.json`](../data/catalogue/candidate_standards.json) with `status: planning` and no dimensional values.
 
-No production dataset is active: `data/datasets/` is intentionally empty, and the resolver only runs against synthetic fixtures under `tests/fixtures/datasets/`. Editions below are recorded only where an official reference was consulted; a null edition means "not confirmed in this milestone".
+M1.8.1 activates one production dataset: ISO 4017:2014 M6 fully threaded hex bolt (M6×16 and M6×20) under `data/datasets/`. Other families remain synthetic-only. Source and attribution are recorded in `data/datasets/README.md`. Editions below are recorded only where an official reference was consulted; a null edition means "not confirmed in this milestone".
 
 | Family | Candidate standards |
 |---|---|
@@ -26,7 +26,7 @@ The four ISO families are distinct and must not be collapsed into one dataset:
 | ISO 8676 | fully threaded | fine | edition not confirmed |
 | ISO 8765 | partially threaded | fine | edition not confirmed |
 
-The first planned production dataset is **ISO 4017:2022** only. No partial-thread ISO 4017
+The M1.8.1 production dataset uses **ISO 4017:2014**, following the versioned source-file edition; the publisher webpage displays 2022, so edition/DOI remains open for legal review. No partial-thread ISO 4017
 configuration is planned: partially threaded hexagon head screws belong to ISO 4014 (coarse) or
 ISO 8765 (fine). Candidate DIN mappings (DIN 933 ↔ ISO 4017; DIN 931 ↔ ISO 4014; DIN 960 ↔
 ISO 8676; DIN 961 ↔ ISO 8765) remain candidate mappings requiring verification; they are not

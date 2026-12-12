@@ -18,6 +18,7 @@ dev = [
 
 [project.scripts]
 fastener-studio = "fastener_studio.__main__:main"
+fastener-studio-production = "fastener_studio.production:main"
 
 [build-system]
 requires = ["hatchling"]

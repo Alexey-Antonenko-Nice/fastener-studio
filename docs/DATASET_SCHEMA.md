@@ -16,9 +16,10 @@ Catalogue scope is an access-policy declaration, not a mechanical dimension. It 
 independent of, and can never override, production eligibility, provenance or
 publication restrictions. The required separation is documented below.
 
-Production datasets live in `data/datasets/`. The directory is empty and must stay
-empty until verified, publication-permitted data exists. Synthetic fixtures live
-in `tests/fixtures/datasets/`. The development application may load them only when
+Production datasets live in the canonical `data/datasets/` directory. M1.8.1 activates
+the first verified, publication-permitted dataset there (`iso-4017-2014-m6-full-hex`).
+Synthetic fixtures live in `tests/fixtures/datasets/` and are never discovered by
+production mode. The development application may load them only when
 their `catalogue_scope` is `development` or `production`; the production application
 loads only production-scoped, production-eligible datasets.
 

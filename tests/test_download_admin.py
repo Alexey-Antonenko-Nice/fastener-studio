@@ -8,6 +8,7 @@ import hashlib
 from datetime import datetime, timezone
 import io
 import sqlite3
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -39,6 +40,12 @@ PAYLOAD = {
     "representation": "visual",
     "standard": {"system": "ISO", "number": "4017", "edition": "2014"},
 }
+
+
+@pytest.fixture
+def private_tmp_path():
+    with tempfile.TemporaryDirectory() as directory:
+        yield Path(directory)
 
 
 def _settings(tmp_path: Path, *, prefix: str = "", admin_username: str = ADMIN_USER, admin_password: str = ADMIN_PASSWORD) -> Settings:
@@ -88,11 +95,11 @@ def test_admin_is_disabled_until_configured(tmp_path):
         assert client.get(path).status_code == 404
 
 
-def test_admin_auth_protects_fastener_dashboard_on_prefix_and_staging_root(tmp_path):
+def test_admin_auth_protects_fastener_dashboard_on_prefix_and_staging_root(private_tmp_path):
     # Fin Studio owns /admin; Fastener Studio is always namespaced under
     # /fastener-studio/admin, whether the host mounts it at that prefix or root.
     for prefix in ("/fastener-studio", ""):
-        app = create_app(_settings(tmp_path / ("prefixed" if prefix else "root"), prefix=prefix))
+        app = create_app(_settings(private_tmp_path / ("prefixed" if prefix else "root"), prefix=prefix))
         client = app.test_client()
         assert client.get("/admin/").status_code == 404
         for path in ("/", "/api/summary", "/api/events", "/export.csv"):
@@ -106,8 +113,8 @@ def test_admin_auth_protects_fastener_dashboard_on_prefix_and_staging_root(tmp_p
         assert page.headers["X-Robots-Tag"] == "noindex, nofollow"
 
 
-def test_incorrect_non_ascii_username_is_rejected(tmp_path):
-    app = create_app(_settings(tmp_path))
+def test_incorrect_non_ascii_username_is_rejected(private_tmp_path):
+    app = create_app(_settings(private_tmp_path))
     client = app.test_client()
     response = client.get(
         "/fastener-studio/admin/",
@@ -116,8 +123,8 @@ def test_incorrect_non_ascii_username_is_rejected(tmp_path):
     assert response.status_code == 401
 
 
-def test_incorrect_non_ascii_password_is_rejected(tmp_path):
-    app = create_app(_settings(tmp_path))
+def test_incorrect_non_ascii_password_is_rejected(private_tmp_path):
+    app = create_app(_settings(private_tmp_path))
     client = app.test_client()
     response = client.get(
         "/fastener-studio/admin/",
@@ -126,9 +133,9 @@ def test_incorrect_non_ascii_password_is_rejected(tmp_path):
     assert response.status_code == 401
 
 
-def test_correct_non_ascii_password_authenticates_all_protected_routes(tmp_path):
+def test_correct_non_ascii_password_authenticates_all_protected_routes(private_tmp_path):
     password = "pässwörd-éxample-0123456789"
-    app = create_app(_settings(tmp_path, admin_password=password))
+    app = create_app(_settings(private_tmp_path, admin_password=password))
     client = app.test_client()
     headers = _auth(ADMIN_USER, password)
     for path in (
@@ -140,8 +147,8 @@ def test_correct_non_ascii_password_authenticates_all_protected_routes(tmp_path)
         assert client.get(path, headers=headers).status_code == 200, path
 
 
-def test_empty_dashboard_and_csv(tmp_path):
-    app = create_app(_settings(tmp_path))
+def test_empty_dashboard_and_csv(private_tmp_path):
+    app = create_app(_settings(private_tmp_path))
     client = app.test_client()
     page = client.get("/fastener-studio/admin/", headers=AUTH)
     assert page.status_code == 200
@@ -174,16 +181,16 @@ def test_store_filters_dates_paginates_and_handles_concurrent_writes(tmp_path):
     }
 
 
-def test_rejects_event_directory_inside_repository_or_cache(tmp_path):
+def test_rejects_event_directory_inside_repository_or_cache(private_tmp_path):
     with pytest.raises(ConfigurationError):
-        Settings(environment="test", cache_root=tmp_path / "cache", download_events_dir=ROOT / "events")
+        Settings(environment="test", cache_root=private_tmp_path / "cache", download_events_dir=ROOT / "events")
     with pytest.raises(ConfigurationError):
-        Settings(environment="test", cache_root=tmp_path / "cache", download_events_dir=tmp_path / "cache" / "events")
+        Settings(environment="test", cache_root=private_tmp_path / "cache", download_events_dir=private_tmp_path / "cache" / "events")
 
 
 @pytest.mark.cad
-def test_real_download_counts_and_restart(tmp_path, caplog):
-    settings = _settings(tmp_path)
+def test_real_download_counts_and_restart(private_tmp_path, caplog):
+    settings = _settings(private_tmp_path)
     settings = dataclasses.replace(settings, environment="production")
     app = create_app(settings)
     client = app.test_client()

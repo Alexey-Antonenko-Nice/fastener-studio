@@ -182,6 +182,12 @@ The current prototype is completed in this order:
    fixed/read back at the specified placements using M253_Pose_v4. Each reported one “Possible
    Interference1 - Coincident Interference” with coincidence-as-interference unchecked; volumes
    not reported. i1 volume remains OpenCASCADE; r05a discrepancy/design fit remain open.
+38. M2.5.4 — M6/P1 clearance/interference controls — corrected at i1. Radial ±0.030 mm
+   profile controls; straight-flank axial estimate0.015 mm. Clearance verdict0.014154 mm (2/2);
+   nominal interference3.6755e−4 mm³ (2/2). Overlap rev2 verified inner2.428734/2.970307 and
+   RH90°/0.25 mm, with a 573-point/0.558 mm² posed-section estimate; both Booleans returned empty
+   common with distance0. Positive-control verdict unresolved; overlap not validated. No design-fit
+   claim.
 
 Genuine detailed helical-thread research then reopens on a separate development
 branch, not as part of M1.6.5:

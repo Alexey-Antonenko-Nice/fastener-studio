@@ -67,6 +67,23 @@ def test_generation_cache_and_download(tmp_path):
  dl=client.get(f"/api/v1/artifacts/{aid}/download"); assert dl.status_code==200; assert dl.headers["Content-Type"].startswith("application/step"); assert dl.headers["Content-Length"]==str(len(dl.data)); assert hashlib.sha256(dl.data).hexdigest()==body["artifact"]["sha256"]; assert "attachment" in dl.headers["Content-Disposition"]; assert body["artifact"]["filename"] in dl.headers["Content-Disposition"]
  r2=client.post("/api/v1/generate",json=hex_payload()); assert r2.get_json()["cache"]["hit"] is True and f.calls==1
 
+def test_artifact_urls_follow_the_request_mount_and_root_remains_available(tmp_path):
+ import dataclasses
+ app,_,cache,settings=make_app(tmp_path)
+ client=create_app(dataclasses.replace(settings,url_prefix="/fastener-studio"),cache_service=cache).test_client()
+ for prefix in ("","/fastener-studio"):
+  response=client.post(f"{prefix}/api/v1/generate",json=hex_payload())
+  assert response.status_code==200, response.get_json()
+  artifact=response.get_json()["artifact"]
+  base=f"{prefix}/api/v1/artifacts/{artifact['id']}"
+  assert artifact["metadata_url"]==base
+  assert artifact["preview_url"]==base+"/preview"
+  assert artifact["download_url"]==base+"/download"
+  assert client.get(artifact["metadata_url"]).status_code==200
+  download=client.get(artifact["download_url"])
+  assert download.status_code==200
+  assert hashlib.sha256(download.data).hexdigest()==artifact["sha256"]
+
 def test_artifact_lease_held_during_stream_and_released(tmp_path):
  app,f,cache,s=make_app(tmp_path); client=app.test_client(); body=client.post("/api/v1/generate",json=hex_payload()).get_json(); aid=body["artifact"]["id"]
  from fastener_studio.api.catalogue_service import selection_from_mapping

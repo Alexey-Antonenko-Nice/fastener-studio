@@ -7,6 +7,7 @@ secrets, no deployment targets and no Fin Studio references in M1.1.
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -107,8 +108,17 @@ class Settings:
     development_enabled: bool = False
     artifact_id_ttl_seconds: int = DEFAULT_ARTIFACT_ID_TTL_SECONDS
     artifact_id_secret: str | None = None
+    url_prefix: str = ""
 
     def __post_init__(self) -> None:
+        if self.url_prefix and (
+            not re.fullmatch(r"/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*", self.url_prefix)
+            or self.url_prefix.split("/")[1] == "api"
+        ):
+            raise ConfigurationError(
+                "FS_URL_PREFIX must be empty or a slash-prefixed path of URL-safe segments "
+                "without a trailing slash; it cannot start with /api."
+            )
         if not self.host:
             raise ConfigurationError("FS_HOST must not be empty.")
         if not 1 <= self.port <= 65535:
@@ -194,6 +204,7 @@ class Settings:
             development_enabled=_env_bool("FS_DEVELOPMENT_ENABLED", False),
             artifact_id_ttl_seconds=_env_int("FS_ARTIFACT_ID_TTL", DEFAULT_ARTIFACT_ID_TTL_SECONDS),
             artifact_id_secret=_env_text("FS_ARTIFACT_ID_SECRET", "") or None,
+            url_prefix=_env_text("FS_URL_PREFIX", ""),
         )
 
     @property

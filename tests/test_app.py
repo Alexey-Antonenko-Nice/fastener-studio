@@ -2,6 +2,13 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
+import pytest
+
+from fastener_studio.app import create_app
+from fastener_studio.config import ConfigurationError, Settings
+
 
 def test_factory_wires_settings_and_worker(app, settings, stub_worker) -> None:
     assert app.extensions["fastener_studio.settings"] is settings
@@ -14,8 +21,8 @@ def test_index_is_served(client) -> None:
     assert response.mimetype == "text/html"
     body = response.get_data(as_text=True)
     assert "Fastener Studio" in body
-    assert "/app.js" in body
-    assert "/styles.css" in body
+    assert 'src="app.js"' in body
+    assert 'href="styles.css"' in body
 
 
 def test_static_assets_are_served(client) -> None:
@@ -70,6 +77,33 @@ def test_api_security_headers(client) -> None:
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert response.headers["X-Frame-Options"] == "DENY"
     assert response.headers["Cache-Control"] == "no-store"
+
+
+def test_configured_prefix_and_root_are_both_served(settings, stub_worker) -> None:
+    client = create_app(replace(settings, url_prefix="/fastener-studio"), stub_worker).test_client()
+    redirect = client.get("/fastener-studio?source=test")
+    assert redirect.status_code == 308
+    assert redirect.headers["Location"] == "/fastener-studio/?source=test"
+    for prefix in ("", "/fastener-studio"):
+        assert client.get(f"{prefix}/").status_code == 200
+        assert client.get(f"{prefix}/app.js").mimetype == "text/javascript"
+        assert client.get(f"{prefix}/assets/fasteners/hex-bolt.png").status_code == 200
+        response = client.get(f"{prefix}/api/health")
+        assert response.status_code == 200
+        assert response.headers["Cache-Control"] == "no-store"
+    assert client.get("/fastener-studio-other/api/health").status_code == 404
+
+
+@pytest.mark.parametrize("prefix", ["/", "fastener", "/api", "/api/other", "/a/", "/a//b", "/a/../b", "//host", "/a%2fb"])
+def test_invalid_url_prefix_is_rejected(prefix) -> None:
+    with pytest.raises(ConfigurationError, match="FS_URL_PREFIX"):
+        Settings(url_prefix=prefix)
+
+
+def test_url_prefix_can_be_configured_from_environment(monkeypatch) -> None:
+    monkeypatch.setenv("FS_URL_PREFIX", "/fastener-studio")
+    assert Settings.from_env().url_prefix == "/fastener-studio"
+
 
 def test_no_public_geometry_generation_endpoint(client) -> None:
     rules = {rule.rule for rule in client.application.url_map.iter_rules()}

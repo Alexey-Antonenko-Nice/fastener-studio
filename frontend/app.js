@@ -403,7 +403,7 @@ function makeGraphicChoice(label, name, options, value, onChange, help, columns 
     const card = document.createElement("span");
     card.className = "graphic-card";
     const image = document.createElement("img");
-    image.src = `/${item.image}`;
+    image.src = item.image;
     image.alt = "";
     image.loading = "lazy";
     const text = document.createElement("span");
@@ -445,7 +445,7 @@ function renderFamilyTiles() {
     tile.setAttribute("role", "radio");
     tile.setAttribute("aria-checked", String(family.id === state.familyId && available));
     tile.tabIndex = family.id === state.familyId && available ? 0 : -1;
-    tile.innerHTML = `<img class="family-image" src="/${family.asset}" alt=""><span class="family-tile-label">${family.label}</span>`;
+    tile.innerHTML = `<img class="family-image" src="${family.asset}" alt=""><span class="family-tile-label">${family.label}</span>`;
     tile.addEventListener("click", () => {
       if (!available) return;
       state = selectLiveFamily(state, family.id);
@@ -940,7 +940,7 @@ function renderViewport() {
 
 function prefixPreviewIcon(family) {
   const icon = byId("placeholder-icon");
-  if (icon && !icon.hidden) icon.innerHTML = `<img src="/${family.asset}" alt="">`;
+  if (icon && !icon.hidden) icon.innerHTML = `<img src="${family.asset}" alt="">`;
 }
 
 function stale(run, token) {

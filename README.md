@@ -189,6 +189,21 @@ uv sync --frozen --group dev
 
 `--port` overrides the default 8771; Fin Studio listens on 8765, so both can run side by side.
 
+### Optional URL prefix
+
+Set `FS_URL_PREFIX=/fastener-studio` for the Fastener Studio process on
+`127.0.0.1:8788`. The same process continues to serve the root deployment; the prefix
+is an additional mount, not a redirect of root requests. Use an empty setting for
+the existing root-only behavior. Prefixes consist of slash-separated letters,
+digits, `_` or `-`, have no trailing slash, and may not start with `/api`.
+
+The review-only [Nginx location example](deploy/nginx-fastener-studio.conf.example)
+redirects `/fastener-studio` to `/fastener-studio/` and forwards the prefix intact.
+Add it to the existing server block without changing Fin Studio's port-8765 routes.
+No forwarded-prefix header is trusted. Validate the complete server configuration
+and deployment/security policy before applying it; this example is not a deployment
+or an authorization to expose development data publicly.
+
 ## Continuous integration
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `main`, every pull request

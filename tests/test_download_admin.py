@@ -10,6 +10,7 @@ import io
 import sqlite3
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -202,11 +203,11 @@ def test_real_download_counts_and_restart(private_tmp_path, caplog):
     assert preview.headers["X-Preview-Source-Sha256"] == artifact["sha256"]
     assert client.get(f"/fastener-studio/admin/api/summary?start={TODAY}&end={TODAY}", headers=AUTH).get_json()["total"] == 0
 
-    first = client.get(artifact["download_url"])
-    assert first.status_code == 200 and len(first.data) == artifact["bytes"]
-    assert hashlib.sha256(first.data).hexdigest() == artifact["sha256"]
-    second = client.get(artifact["download_url"])
-    assert second.status_code == 200 and hashlib.sha256(second.data).hexdigest() == artifact["sha256"]
+    with closing(client.get(artifact["download_url"])) as first:
+        assert first.status_code == 200 and len(first.data) == artifact["bytes"]
+        assert hashlib.sha256(first.data).hexdigest() == artifact["sha256"]
+    with closing(client.get(artifact["download_url"])) as second:
+        assert second.status_code == 200 and hashlib.sha256(second.data).hexdigest() == artifact["sha256"]
     summary = client.get(f"/fastener-studio/admin/api/summary?start={TODAY}&end={TODAY}", headers=AUTH).get_json()
     assert summary["total"] == 2
     assert summary["breakdown"][0]["dataset_id"] == "iso-4017-2014-m6-full-hex"
@@ -219,12 +220,14 @@ def test_real_download_counts_and_restart(private_tmp_path, caplog):
     client.get(artifact["metadata_url"])
     client.head(artifact["download_url"])
     assert client.get("/api/v1/artifacts/not-a-token/download", headers={"Range": "bytes=0-10"}).status_code == 404
-    client.get(artifact["download_url"], headers={"Range": "bytes=0-10"})
+    with closing(client.get(artifact["download_url"], headers={"Range": "bytes=0-10"})):
+        pass
     assert client.get(f"/fastener-studio/admin/api/summary?start={TODAY}&end={TODAY}", headers=AUTH).get_json()["total"] == 2
 
     # A recorder failure must not break a valid download.
     app.extensions["fastener_studio.download_events"].record = lambda event: (_ for _ in ()).throw(RuntimeError("db down"))
-    assert client.get(artifact["download_url"]).status_code == 200
+    with closing(client.get(artifact["download_url"])) as response:
+        assert response.status_code == 200
     assert "Could not record STEP download event" in caplog.text
 
     restarted = create_app(dataclasses.replace(settings, port=8788))

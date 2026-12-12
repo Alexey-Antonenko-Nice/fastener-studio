@@ -1,9 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { ApiClientError, fetchArtifactMetadata, fetchCatalogue, fetchOptions, fetchPreview, generateModel, resolveSelection } from "../api-client.js";
+import { ApiClientError, basePathFromModuleUrl, fetchArtifactMetadata, fetchCatalogue, fetchOptions, fetchPreview, generateModel, resolveSelection } from "../api-client.js";
 
 const originalFetch = globalThis.fetch;
+
+test("module URL determines the same-origin deployment base", () => {
+  assert.equal(basePathFromModuleUrl("https://example.test/api-client.js"), "");
+  assert.equal(basePathFromModuleUrl("https://example.test/fastener-studio/api-client.js"), "/fastener-studio");
+  assert.equal(basePathFromModuleUrl("https://example.test/nested/studio/api-client.js"), "/nested/studio");
+  assert.equal(basePathFromModuleUrl("file:///C:/project/frontend/api-client.js"), "");
+});
 
 function response(body, { status = 200, contentType = "application/json", headers = {} } = {}) {
   return {
@@ -197,6 +204,11 @@ test("generate client posts the canonical payload and validates the artifact env
 
 test("generate client rejects malformed artifact metadata and retains request ids on errors", async () => {
   globalThis.fetch = async () => response(generationBody({ artifact: { ...generationBody().artifact, sha256: "bad" } }));
+  await assert.rejects(generateModel({ category: "headed_fastener" }), (error) => error.code === "invalid_response");
+
+  globalThis.fetch = async () => response(generationBody({
+    artifact: { ...generationBody().artifact, download_url: "/api/v1/artifacts/other/download" },
+  }));
   await assert.rejects(generateModel({ category: "headed_fastener" }), (error) => error.code === "invalid_response");
 
   globalThis.fetch = async () => response(

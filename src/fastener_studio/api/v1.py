@@ -5,7 +5,7 @@ import math
 import re
 from typing import Any
 
-from flask import Blueprint, Response, current_app, g, jsonify, request
+from flask import Blueprint, Response, current_app, g, jsonify, request, url_for
 
 from ..cad.cache import CacheService, cache_identity
 from ..config import Settings
@@ -286,9 +286,9 @@ def _generation_payload(result, selection, requested: str, resolved=None) -> dic
             "bytes": artifact.bytes,
             "sha256": artifact.sha256,
             "filename": filename,
-            "metadata_url": f"/api/v1/artifacts/{artifact_id}",
-            "download_url": f"/api/v1/artifacts/{artifact_id}/download",
-            "preview_url": f"/api/v1/artifacts/{artifact_id}/preview",
+            "metadata_url": url_for("api_v1.artifact_metadata", artifact_id=artifact_id),
+            "download_url": url_for("api_v1.artifact_download", artifact_id=artifact_id),
+            "preview_url": url_for("api_v1.artifact_preview", artifact_id=artifact_id),
         },
         "standard": {
             "designation": standard.get("designation"),

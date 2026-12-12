@@ -11,8 +11,9 @@ import logging
 import uuid
 from pathlib import Path
 
-from flask import Flask, Response, g, jsonify, request, send_from_directory
+from flask import Flask, Response, g, jsonify, redirect, request, send_from_directory
 from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.dispatcher import DispatcherMiddleware
 
 from .api import api_bp
 from .api.artifacts import ArtifactIdService
@@ -76,8 +77,12 @@ def create_app(settings: Settings | None = None, worker_client: WorkerClient | N
     )
 
     @app.before_request
-    def assign_request_id() -> None:
+    def assign_request_id() -> Response | None:
         g.request_id = uuid.uuid4().hex[:12]
+        if settings.url_prefix and request.script_root == settings.url_prefix and not request.environ["PATH_INFO"]:
+            query = request.query_string.decode("latin-1")
+            return redirect(f"{request.script_root}/" + (f"?{query}" if query else ""), code=308)
+        return None
 
     @app.after_request
     def add_response_headers(response: Response) -> Response:
@@ -106,6 +111,8 @@ def create_app(settings: Settings | None = None, worker_client: WorkerClient | N
         )
 
     _register_error_handlers(app)
+    if settings.url_prefix:
+        app.wsgi_app = DispatcherMiddleware(app.wsgi_app, {settings.url_prefix: app.wsgi_app})
     app.logger.setLevel(logging.INFO)
     return app
 

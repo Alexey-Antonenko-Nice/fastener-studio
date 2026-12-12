@@ -10,6 +10,23 @@ export const PREVIEW_CONTENT_TYPE = "application/vnd.fastener.preview-mesh";
 export const STEP_MAX_BYTES = 16 * 1024 * 1024;
 export const STEP_CONTENT_TYPE = "application/step";
 
+export function basePathFromModuleUrl(moduleUrl) {
+  const url = new URL(".", moduleUrl);
+  return url.protocol === "http:" || url.protocol === "https:"
+    ? url.pathname.replace(/\/$/, "")
+    : "";
+}
+
+const BASE_PATH = basePathFromModuleUrl(import.meta.url);
+
+function artifactUrlValid(value, suffix) {
+  if (typeof value !== "string") return false;
+  const prefix = `${BASE_PATH}/api/v1/artifacts/`;
+  if (!value.startsWith(prefix) || !value.endsWith(suffix)) return false;
+  const id = value.slice(prefix.length, suffix ? -suffix.length : undefined);
+  return /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)?$/.test(id);
+}
+
 export class ApiClientError extends Error {
   constructor(message, { status = 0, code = "api_error", details = null, requestId = null } = {}) {
     super(message);
@@ -42,7 +59,7 @@ async function readJson(response) {
 async function requestJson(path, init = {}) {
   let response;
   try {
-    response = await fetch(path, {
+    response = await fetch(`${BASE_PATH}${path}`, {
       credentials: "same-origin",
       headers: { Accept: "application/json", ...(init.headers ?? {}) },
       ...init,
@@ -183,13 +200,12 @@ function validateGeneration(body) {
       !Number.isInteger(artifact.bytes) || artifact.bytes <= 0 ||
       typeof artifact.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(artifact.sha256) ||
       typeof artifact.filename !== "string" || !artifact.filename ||
-      typeof artifact.metadata_url !== "string" ||
-      !artifact.metadata_url.startsWith("/api/v1/artifacts/") ||
-      typeof artifact.download_url !== "string" ||
-      !artifact.download_url.startsWith("/api/v1/artifacts/") ||
-      typeof artifact.preview_url !== "string" ||
-      !artifact.preview_url.startsWith("/api/v1/artifacts/") ||
-      !artifact.preview_url.endsWith("/preview")) {
+      !artifactUrlValid(artifact.metadata_url, "") ||
+      !artifactUrlValid(artifact.download_url, "/download") ||
+      !artifactUrlValid(artifact.preview_url, "/preview") ||
+      artifact.metadata_url !== `${BASE_PATH}/api/v1/artifacts/${artifact.id}` ||
+      artifact.download_url !== `${artifact.metadata_url}/download` ||
+      artifact.preview_url !== `${artifact.metadata_url}/preview`) {
     throw new ApiClientError("The generation artifact metadata is invalid.", {
       code: "invalid_response",
     });
@@ -230,11 +246,7 @@ export async function fetchArtifactMetadata(artifactId, { signal } = {}) {
 
 
 function previewUrlValid(value) {
-  return typeof value === "string" &&
-    value.startsWith("/api/v1/artifacts/") &&
-    value.endsWith("/preview") &&
-    !value.includes("://") &&
-    !value.includes("..");
+  return artifactUrlValid(value, "/preview");
 }
 
 async function previewError(response) {
@@ -333,9 +345,7 @@ export async function fetchPreview(url, { signal, maxBytes = PREVIEW_MAX_BYTES }
 
 
 export function downloadUrlValid(value) {
-  if (typeof value !== "string" || !value.startsWith("/api/v1/artifacts/") ||
-      !value.endsWith("/download") || value.includes("://") || value.includes("..") ||
-      value.includes("?") || value.includes("#")) return false;
+  if (!artifactUrlValid(value, "/download")) return false;
   if (typeof window === "undefined" || !window.location?.origin) return true;
   try {
     return new URL(value, window.location.href).origin === window.location.origin;

@@ -81,6 +81,7 @@ test("viewport is clearly marked as a schematic placeholder", async () => {
 
 test("all eighteen parameter selectors use uniform CAD line assets", async () => {
   const app = await read("app.js");
+  assert.match(app, /image\.src = item\.image;/);
   for (const needle of [
     "makeGraphicChoice",
     "point-${value}.svg",

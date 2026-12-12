@@ -1,0 +1,15 @@
+# Review-only locations for the existing server block. Do not replace or alter
+# the existing /fin-studio locations and their 127.0.0.1:8765 upstream.
+location = /fastener-studio {
+    return 308 /fastener-studio/$is_args$args;
+}
+
+location ^~ /fastener-studio/ {
+    # No trailing slash: preserve the prefix for the application's WSGI mount.
+    proxy_pass http://127.0.0.1:8788;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 300s;
+}

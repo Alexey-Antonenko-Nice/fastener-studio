@@ -18,6 +18,9 @@ $env:FS_CATALOGUE_DIR="D:\work\fasteners\tests\fixtures\datasets"
 ```
 
 Default URL: **http://127.0.0.1:8771/**.
+With `FS_URL_PREFIX=/fastener-studio`, the same server also serves
+`http://127.0.0.1:8771/fastener-studio/`; root remains available. Asset and API
+paths follow the mount used to load the page.
 
 The development catalogue is request-independent server configuration. The
 browser never sends `trusted_development` or a host/port override. Production

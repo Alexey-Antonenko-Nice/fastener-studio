@@ -44,8 +44,8 @@ is not. Verified decisions:
 - Pure domain resolver with deterministic ISO-first ordering/default preference for internal callers, exact explicit standard matching,
   distinct invalid-combination and missing-dataset errors, and a typed resolved definition.
 - Production eligibility gate: verified **and** publication-permitted only.
-- Twelve synthetic fixtures under `tests/fixtures/datasets/`; `data/datasets/` remains empty and no
-  fastener resolution endpoint is exposed yet.
+- Twelve synthetic fixtures under `tests/fixtures/datasets/`; the production path
+  `data/datasets/` now contains the verified ISO 4017:2014 M6 slice (M1.8.1).
 
 ## Repository layout
 ```text
@@ -64,7 +64,7 @@ frontend/               # static page served by the application
 tests/                  # pytest: infrastructure, domain and cad-marked suites
   fixtures/datasets/    # synthetic datasets (never production data)
 scripts/                # setup.ps1, run.ps1, test.ps1
-data/                   # datasets/ (empty) + catalogue/ (planning catalogue)
+data/                   # datasets/ (production slice) + catalogue/ (planning catalogue)
 docs/                   # specifications, schema, decisions, ADRs
 deploy/                 # planned: nginx + systemd unit (no deployment yet)
 ```

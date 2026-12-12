@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.8",
+  "dataset_id": "iso-4017-2014-m6-full-hex",
+  "dataset_revision": "2026-12-12.1",
+  "standard": {
+    "system": "ISO",
+    "number": "4017",
+    "part": null,
+    "edition": "2014",
+    "form": null
+  },
+  "category": "headed_fastener",
+  "units": "mm",
+  "variants": [
+    {
+      "head": "hex",
+      "drive": "external_hex"
+    }
+  ],
+  "thread": {
+    "series": "metric",
+    "direction": "right"
+  },
+  "rules": {
+    "length_reference": "from_bearing_face",
+    "thread_coverage": [
+      "full"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  },
+  "sizes": [
+    {
+      "diameter": "6.0",
+      "pitch": "1.0",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "10.0"
+        },
+        "head_height": {
+          "nominal": "4.0"
+        },
+        "bearing_face_diameter": {
+          "cad": "8.88"
+        },
+        "bearing_face_height": {
+          "cad": "0.5"
+        },
+        "head_chamfer_angle_deg": {
+          "cad": "25.0"
+        },
+        "transition_radius": {
+          "cad": "0.25"
+        },
+        "transition_envelope_diameter": {
+          "cad": "8.88"
+        },
+        "shank_diameter": {
+          "nominal": "6.0"
+        },
+        "end_chamfer_length": {
+          "cad": "0.8"
+        },
+        "end_chamfer_angle_deg": {
+          "cad": "40.0"
+        }
+      },
+      "lengths": [
+        {
+          "length": "16",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "longze-open-fastener-data-v1.1.0",
+      "description": "ISO 4017 M6 nominal s and k values from Longze Engineering Fastener Standards Data v1.1.0 versioned file (CC BY 4.0). Bearing diameter, transition radius and chamfer values are Fastener Studio CAD modelling values, not claims from the versioned file. The publisher webpage was used only as supplemental context; DOI was not independently verified in this review.",
+      "location": "https://github.com/w1372068887-pixel/longze-fastener-data/blob/v1.1.0/fastener-standards.json"
+    },
+    "verification": {
+      "status": "verified",
+      "date": "2026-12-12",
+      "verifier": "Fastener Studio source-file cross-check (s,k); CAD assumptions documented"
+    },
+    "publication": {
+      "reuse_status": "permitted",
+      "notes": "Dimensional data CC BY 4.0, attribution: Fastener standards data from Longze Engineering (https://lz-engineering.com). No ISO standard text is redistributed.",
+      "catalogue_scope": "production"
+    },
+    "notes": [
+      "Standard edition follows the versioned source file metadata: ISO 4017:2014 (designation recorded there with a verify-against-purchased-text caveat). The publisher webpage says 2022; this edition conflict was not silently resolved, and 2014 is the supported identity used here.",
+      "Versioned source: longze-fastener-data v1.1.0 fastener-standards.json (SHA-256 86418081ec1e44b4ca4b951a6562944919c9d02e6983c35c5839f68296f8f182), ISO 4017 M6 rows; s=10.0 mm, k=4.0 mm. The file does not contain s/k min-max, dw, r, e, da, c or length ranges.",
+      "s/k min-max limits, dw 8.88, r 0.25, bearing height, transition envelope and chamfers are CAD modelling values or omitted; they are not claims from the versioned source file.",
+      "M6x16 and M6x20 length availability corroborated from the Boellhoff ISO 4017 stock catalogue.",
+      "No ISO standard text is redistributed. DOI 10.5281/zenodo.24716249 is cited by the publisher but was not independently verified in this review."
+    ]
+  }
+}

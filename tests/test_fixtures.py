@@ -97,9 +97,14 @@ def test_fixture_files_live_under_tests_and_are_documented_as_synthetic() -> Non
         assert "artificial" in description or "synthetic" in description
 
 
-def test_production_dataset_directory_is_empty() -> None:
+def test_production_dataset_directory_contains_the_m181_slice() -> None:
     assert PRODUCTION_DATA.is_dir()
-    assert list(PRODUCTION_DATA.glob("*.json")) == []
+    files = sorted(PRODUCTION_DATA.glob("*.json"))
+    assert [path.name for path in files] == ["iso-4017-2014-m6-full-hex.json"]
+    document = json.loads(files[0].read_text(encoding="utf-8"))
+    assert document["standard"]["system"] == "ISO"
+    assert document["standard"]["number"] == "4017"
+    assert document["provenance"]["publication"]["catalogue_scope"] == "production"
 
 
 def test_candidate_catalogue_is_planning_only() -> None:

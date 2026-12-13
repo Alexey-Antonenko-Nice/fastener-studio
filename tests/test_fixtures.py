@@ -101,9 +101,9 @@ def test_production_dataset_directory_contains_the_production_slice() -> None:
     assert PRODUCTION_DATA.is_dir()
     files = sorted(PRODUCTION_DATA.glob("*.json"))
     expected = {
-        "iso-4017-2014-m6-full-hex.json": "4017",
-        "iso-4032-2023-m6-hex.json": "4032",
-        "iso-7089-2000-m6-flat.json": "7089",
+        "iso-4017-2014-hex-full.json": "4017",
+        "iso-4032-2023-hex.json": "4032",
+        "iso-7089-2000-flat.json": "7089",
     }
     assert {path.name for path in files} == set(expected)
     for path in files:

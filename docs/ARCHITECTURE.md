@@ -45,7 +45,7 @@ is not. Verified decisions:
   distinct invalid-combination and missing-dataset errors, and a typed resolved definition.
 - Production eligibility gate: verified **and** publication-permitted only.
 - Twelve synthetic fixtures under `tests/fixtures/datasets/`; the production path
-  `data/datasets/` now contains the verified ISO 4017:2014 M6 slice (M1.8.1).
+  `data/datasets/` now contains the verified M6/M8/M10 bolt, nut and washer families (M1.9.2).
 
 ## Repository layout
 ```text

@@ -17,7 +17,7 @@ independent of, and can never override, production eligibility, provenance or
 publication restrictions. The required separation is documented below.
 
 Production datasets live in the canonical `data/datasets/` directory. M1.8.1 activates
-the first verified, publication-permitted dataset there (`iso-4017-2014-m6-full-hex`).
+the verified M6/M8/M10 production families there (`iso-4017-2014-hex-full`, `iso-4032-2023-hex`, `iso-7089-2000-flat`).
 Synthetic fixtures live in `tests/fixtures/datasets/` and are never discovered by
 production mode. The development application may load them only when
 their `catalogue_scope` is `development` or `production`; the production application

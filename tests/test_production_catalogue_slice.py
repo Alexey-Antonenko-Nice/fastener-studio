@@ -58,14 +58,14 @@ def test_catalogue_and_resolution_are_production_only(production_client):
     }
     family = next(item for item in catalogue["families"] if item["category"] == "headed_fastener")
     assert family["head"] == "hex"
-    assert family["lengths_mm"] == ["16.0", "20.0"]
+    assert family["lengths_mm"] == ["16.0", "20.0", "30.0", "40.0"]
     assert family["representations"] == ["simplified", "visual"]
     resolved = client.post("/api/v1/resolve", json={**PAYLOAD, "length_mm": "16", "representation": "simplified"})
     assert resolved.status_code == 200, resolved.get_json()
     body = resolved.get_json()
     assert body["production_supported"] is True
     assert body["synthetic"] is False
-    assert body["standard"]["dataset_id"] == "iso-4017-2014-m6-full-hex"
+    assert body["standard"]["dataset_id"] == "iso-4017-2014-hex-full"
     assert body["nominal"]["length_mm"] == "16.0"
     assert body["representations"] == ["simplified", "visual"]
     assert body["dimensions"]["head_chamfer_angle_deg"]["source"] == "cad"

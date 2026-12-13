@@ -70,7 +70,7 @@ def _settings(tmp_path: Path, *, prefix: str = "", admin_username: str = ADMIN_U
 def _event(index: int, *, day: str = "2026-12-12") -> DownloadEvent:
     return DownloadEvent(
         occurred_at_utc=f"{day}T12:{index:02d}:00Z",
-        dataset_id="iso-4017-2014-m6-full-hex",
+        dataset_id="iso-4017-2014-hex-full",
         dataset_revision="2026-12-12.1",
         standard_designation="ISO 4017:2014",
         diameter_mm="6.0",
@@ -210,7 +210,7 @@ def test_real_download_counts_and_restart(private_tmp_path, caplog):
         assert second.status_code == 200 and hashlib.sha256(second.data).hexdigest() == artifact["sha256"]
     summary = client.get(f"/fastener-studio/admin/api/summary?start={TODAY}&end={TODAY}", headers=AUTH).get_json()
     assert summary["total"] == 2
-    assert summary["breakdown"][0]["dataset_id"] == "iso-4017-2014-m6-full-hex"
+    assert summary["breakdown"][0]["dataset_id"] == "iso-4017-2014-hex-full"
     assert summary["breakdown"][0]["standard_designation"] == "ISO 4017:2014"
     assert summary["breakdown"][0]["diameter_mm"] == "6.0"
     assert summary["breakdown"][0]["nominal_length_mm"] == "20.0"
@@ -237,4 +237,4 @@ def test_real_download_counts_and_restart(private_tmp_path, caplog):
     rows = list(csv.DictReader(io.StringIO(exported.data.decode())))
     assert len(rows) == 2
     assert {row["sha256"] for row in rows} == {artifact["sha256"]}
-    assert all(row["dataset_id"] == "iso-4017-2014-m6-full-hex" for row in rows)
+    assert all(row["dataset_id"] == "iso-4017-2014-hex-full" for row in rows)

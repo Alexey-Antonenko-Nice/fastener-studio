@@ -226,7 +226,7 @@ def build_plain_washer(
         "dataset_revision": resolved.standard.dataset_revision,
         "notes": [
             "Plain washer geometry has no external or internal thread.",
-            "Synthetic dimensions only; no ISO/DIN conformity or manufacturing claim.",
+            "No ISO/DIN conformity or manufacturing claim.",
             "Optional edge chamfers are not implemented in this milestone.",
         ],
     }

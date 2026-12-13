@@ -1,7 +1,7 @@
 ﻿"""Independent parametric hexagonal nut generator.
 
 Supports normal and thin hexagonal nuts with simplified or visual non-helical
-internal threads. Synthetic-only; no ISO/DIN conformity claim.
+internal threads. No ISO/DIN conformity or manufacturing claim is made.
 """
 
 from __future__ import annotations
@@ -368,7 +368,11 @@ def build_hex_nut(resolved: ResolvedFastener, options: GeometryOptions | None = 
         "minimum_remaining_wall_mm": minimum_wall, "analytical_volume_mm3": analytical,
         "production_supported": resolved.production_supported, "dataset_id": resolved.standard.dataset_id, "standard_designation": resolved.standard.designation, "standard_edition": resolved.standard.edition,
         "dataset_revision": resolved.standard.dataset_revision, "standard_schema_version": resolved.standard.schema_version,
-        "notes": ["Synthetic nut geometry; no ISO/DIN conformity or manufacturing claim.", "Visual internal threads are non-helical annular grooves and are not functional.", "The simplified bore is the nominal major diameter, not a minor-diameter/fit dimension."],
+        "notes": [
+            "No ISO/DIN conformity or manufacturing claim.",
+            "Visual internal threads are non-helical annular grooves and are not functional.",
+            "The simplified bore is the basic internal minor diameter, not a tolerance-class fit.",
+        ],
     }
     return HexNutGeometry(solid=shape, metadata=metadata)
 

@@ -1,16 +1,18 @@
 r"""Generate static configurator illustrations from accepted CAD geometry.
 
 This is a manual asset-generation tool. It is not imported by the Flask app or
-worker at runtime. Images are original renders of the project's synthetic AED
-models; no external catalogue imagery is used.
+worker at runtime. Images are original renders of the project's CAD models;
+no external catalogue imagery is used.
 
 Usage:
     .\.venv\Scripts\python.exe tools\render_frontend_assets.py
+    .\.venv\Scripts\python.exe tools\render_frontend_assets.py --production-families
 """
 
 from __future__ import annotations
 
 import math
+import json
 import re
 import subprocess
 import sys
@@ -424,6 +426,46 @@ def _generate(catalogue, resolved, path, **kwargs):
     _render(result.solid, path, **kwargs)
 
 
+def render_production_families() -> int:
+    catalogue = load_catalogue(ROOT / "data" / "datasets", production=True)
+    selections = (
+        ("hex-bolt.png", HeadedSelection(
+            head=HeadGeometry.HEX, drive=DriveType.EXTERNAL_HEX,
+            diameter_um=MM("6"), pitch_um=MM("1"), length_um=MM("20"),
+            thread_coverage=ThreadCoverage.FULL,
+            standard_preference=StandardPreference("ISO", "4017", edition="2014"),
+        ), ThreadRepresentation.VISUAL),
+        ("hex-nut.png", NutSelection(
+            geometry=NutGeometry.HEX, diameter_um=MM("6"), pitch_um=MM("1"),
+            standard_preference=StandardPreference("ISO", "4032", edition="2023"),
+        ), ThreadRepresentation.VISUAL),
+        ("washer.png", WasherSelection(
+            geometry=WasherGeometry.FLAT, diameter_um=MM("6"),
+            standard_preference=StandardPreference("ISO", "7089", edition="2000"),
+        ), ThreadRepresentation.SIMPLIFIED),
+    )
+    manifest_path = OUT / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["note"] = "Original illustrations derived from production or synthetic CAD models; not normative drawings. Family assets are shaded rasters; parameter selectors are HLR line projections."
+    for filename, selection, representation in selections:
+        resolved = resolve(catalogue, selection, require_production=True)
+        result = generate_fastener(
+            resolved, GeometryOptions(thread_representation=representation), GenerationPolicy.PRODUCTION
+        )
+        _render(result.solid, OUT / filename, camera=(1.15, -1.35, 0.85))
+        entry = manifest["assets"][filename]
+        entry["source_dataset"] = resolved.standard.dataset_id
+        entry["dataset_revision"] = resolved.standard.dataset_revision
+        entry["source_variant"] = resolved.variant.to_dict()
+        entry["nominal_dimensions_mm"] = {"diameter_mm": 6}
+        if filename == "hex-bolt.png":
+            entry["nominal_dimensions_mm"]["length_mm"] = 20
+        entry["thread_representation"] = result.actual_representation
+        entry["projection_direction"] = [1.15, -1.35, 0.85]
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     catalogue = load_catalogue(FIXTURE_DIR)
@@ -712,4 +754,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--production-families"]:
+        raise SystemExit(render_production_families())
+    if sys.argv[1:]:
+        raise SystemExit("Usage: render_frontend_assets.py [--production-families]")
     raise SystemExit(main())

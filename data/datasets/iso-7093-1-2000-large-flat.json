@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.8",
+  "dataset_id": "iso-7093-1-2000-large-flat",
+  "dataset_revision": "2026-12-13.1",
+  "standard": {
+    "system": "ISO",
+    "number": "7093",
+    "part": "1",
+    "edition": "2000",
+    "form": null
+  },
+  "category": "washer",
+  "units": "mm",
+  "variants": [{"geometry": "large_flat"}],
+  "sizes": [
+    {
+      "diameter": "6.0",
+      "dimensions": {
+        "hole_diameter": {"nominal": "6.4"},
+        "external_diameter": {"nominal": "18.0"},
+        "thickness": {"nominal": "1.6"}
+      }
+    },
+    {
+      "diameter": "8.0",
+      "dimensions": {
+        "hole_diameter": {"nominal": "8.4"},
+        "external_diameter": {"nominal": "24.0"},
+        "thickness": {"nominal": "2.0"}
+      }
+    },
+    {
+      "diameter": "10.0",
+      "dimensions": {
+        "hole_diameter": {"nominal": "10.5"},
+        "external_diameter": {"nominal": "30.0"},
+        "thickness": {"nominal": "2.5"}
+      }
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "project-owner-iso-7093-1-decision",
+      "description": "Project owner supplied verified ISO 7093-1:2000 design inputs and authorized their use, based on ISO and AFNOR correspondence received by the owner.",
+      "location": "https://www.iso.org/standard/13677.html"
+    },
+    "verification": {
+      "status": "verified",
+      "date": "2026-12-13",
+      "verifier": "Project owner, based on ISO and AFNOR correspondence"
+    },
+    "publication": {
+      "reuse_status": "permitted",
+      "notes": "Project owner authorized use of these three dimensions as design inputs. No ISO or AFNOR correspondence or standard text is redistributed.",
+      "catalogue_scope": "production"
+    },
+    "notes": [
+      "M6, M8 and M10 identify the associated screw sizes; the washer bores are 6.4, 8.4 and 10.5 mm.",
+      "The owner supplied the verified values; the underlying correspondence was not independently inspected.",
+      "The plain annular edge is a CAD simplification; no chamfer or edge tolerance is asserted.",
+      "Washers have no thread representation."
+    ]
+  }
+}

@@ -54,7 +54,7 @@ def test_catalogue_and_resolution_are_production_only(production_client):
     assert catalogue["mode"] == "production"
     assert catalogue["empty"] is False
     assert {item["designation"] for item in catalogue["standards"]} == {
-        "ISO 4017:2014", "ISO 4032:2023", "ISO 7089:2000"
+        "ISO 4017:2014", "ISO 4032:2023", "ISO 7089:2000", "ISO 7093-1:2000"
     }
     family = next(item for item in catalogue["families"] if item["category"] == "headed_fastener")
     assert family["head"] == "hex"
@@ -117,6 +117,18 @@ def test_detailed_is_rejected_on_production(production_client):
             {"category": "washer", "washer_geometry": "flat", "diameter_mm": "6",
              "representation": "not_applicable", "standard": {"system": "ISO", "number": "7089", "edition": "2000"}},
             "not_applicable", 1.6, 12.0, 0.8, 6.4,
+        )
+    ] + [
+        (
+            {"category": "washer", "washer_geometry": "large_flat", "diameter_mm": size,
+             "representation": "not_applicable",
+             "standard": {"system": "ISO", "number": "7093", "part": "1", "edition": "2000"}},
+            "not_applicable", height, width, height / 2, bore,
+        )
+        for size, bore, width, height in (
+            ("6", 6.4, 18.0, 1.6),
+            ("8", 8.4, 24.0, 2.0),
+            ("10", 10.5, 30.0, 2.5),
         )
     ],
 )

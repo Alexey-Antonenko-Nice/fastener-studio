@@ -17,6 +17,7 @@ import {
   selectLiveFamily,
   updateLiveSelection,
   visibleControls,
+  washerSeriesLabel,
 } from "../live-state.js";
 
 function item(category, extra) {
@@ -52,6 +53,16 @@ const CATALOGUE = {
   enumerations: {},
 };
 
+test("washer series labels reflect their catalogue standards", () => {
+  const variants = [
+    item("washer", { washer_geometry: "flat", standards: [{ system: "ISO", number: "7089" }] }),
+    item("washer", { washer_geometry: "large_flat", standards: [{ system: "ISO", number: "7093", part: "1" }] }),
+  ];
+  assert.equal(washerSeriesLabel("flat", variants), "Normal series — ISO 7089");
+  assert.equal(washerSeriesLabel("large_flat", variants), "Large series — ISO 7093-1");
+  assert.equal(washerSeriesLabel("flat", []), "Normal series");
+});
+
 function options(overrides = {}) {
   return {
     available: true,
@@ -75,6 +86,29 @@ function options(overrides = {}) {
     ...overrides,
   };
 }
+
+test("washer series round trip retains size and selects the corresponding standard", () => {
+  const normal = { system: "ISO", number: "7089", edition: "2000", dataset_id: "normal" };
+  const large = { system: "ISO", number: "7093", part: "1", edition: "2000", dataset_id: "large" };
+  const raw = (standard) => options({
+    category: "washer",
+    options: { ...options().options, diameters_mm: ["6.0", "8.0", "10.0"], representations: ["not_applicable"] },
+    standards: [standard],
+  });
+  for (const size of ["6.0", "8.0", "10.0"]) {
+    let state = selectLiveFamily(applyCatalogue(createLiveState(), CATALOGUE), "washer");
+    state = updateLiveSelection(state, { diameterMm: size });
+    for (const [form, standard] of [["flat", normal], ["large_flat", large], ["flat", normal]]) {
+      state = updateLiveSelection(state, { washerForm: form });
+      const request = beginLiveOptionsRequest(state);
+      state = applyLiveOptions(request.state, request.token, raw(standard));
+      assert.equal(state.selections.diameterMm, size);
+      assert.equal(state.selections.washerForm, form);
+      assert.equal(state.selections.appearance, "not_applicable");
+      assert.equal(state.selectedIdentity.number, standard.number);
+    }
+  }
+});
 
 test("catalogue maps static families to authoritative variants and starts loading options", () => {
   const loaded = applyCatalogue(createLiveState(), CATALOGUE);

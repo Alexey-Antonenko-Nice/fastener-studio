@@ -49,6 +49,7 @@ import {
   setCatalogueLoading,
   updateLiveSelection,
   visibleControls,
+  washerSeriesLabel,
   applyDownloadError,
   applyDownloadStarted,
   beginDownloadRequest,
@@ -86,7 +87,7 @@ const DRIVE_LABELS = {
 };
 const POINT_LABELS = { cup: "Cup point", flat: "Flat point", cone: "Cone point", dog: "Dog point" };
 const NUT_LABELS = { hex: "Normal", thin_hex: "Thin", flanged: "Flanged" };
-const WASHER_LABELS = { flat: "Standard flat", large_flat: "Large series flat" };
+const WASHER_LABELS = { flat: "Normal series", large_flat: "Large series" };
 const REPRESENTATION_LABELS = { simplified: "Simplified", visual: "Visual", not_applicable: "Not applicable" };
 
 function displayMm(value) {
@@ -1634,7 +1635,7 @@ function renderControls() {
       "Washer form", "washer-form",
       state.availableOptions.washerForms.map((value) => ({
         value,
-        label: optionLabel("washerForm", value),
+        label: washerSeriesLabel(value, state.familyAvailability?.washer?.variants),
         image: value === "large_flat" ? "assets/fasteners/washer-large.svg" : "assets/fasteners/washer-normal.svg",
       })),
       s.washerForm,

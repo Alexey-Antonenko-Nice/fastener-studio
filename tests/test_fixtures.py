@@ -104,6 +104,7 @@ def test_production_dataset_directory_contains_the_production_slice() -> None:
         "iso-4017-2014-hex-full.json": "4017",
         "iso-4032-2023-hex.json": "4032",
         "iso-7089-2000-flat.json": "7089",
+        "iso-7093-1-2000-large-flat.json": "7093",
     }
     assert {path.name for path in files} == set(expected)
     for path in files:

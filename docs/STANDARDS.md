@@ -2,7 +2,7 @@
 
 This is a candidate catalogue, not a verified claim of compliance or availability. Each standard, edition, size range, form and permitted pitch/length combination must be checked before activation. The same catalogue is stored in machine-readable form at [`data/catalogue/candidate_standards.json`](../data/catalogue/candidate_standards.json) with `status: planning` and no dimensional values.
 
-M1.8.1 activates one production dataset: ISO 4017:2014 M6 fully threaded hex bolt (M6×16 and M6×20) under `data/datasets/`. Other families remain synthetic-only. Source and attribution are recorded in `data/datasets/README.md`. Editions below are recorded only where an official reference was consulted; a null edition means "not confirmed in this milestone".
+M1.9.2 activates three production families under `data/datasets/`: ISO 4017:2014 fully threaded hex bolts (M6/M8/M10), ISO 4032:2023 hex nuts (M6/M8/M10) and ISO 7089:2000 plain washers (M6/M8/M10). Other families remain synthetic-only. Source and attribution are recorded in `data/datasets/README.md`. Editions below are recorded only where an official reference was consulted; a null edition means "not confirmed in this milestone".
 
 | Family | Candidate standards |
 |---|---|

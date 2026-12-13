@@ -248,8 +248,9 @@ def _families(catalogue: Catalogue, development: bool) -> dict[tuple[Any, ...], 
             (item["payload"] for item in family["standards"]),
             key=lambda item: (item["system"], item["number"], item["edition"], item["dataset_id"]),
         )
-        for key in ("diameters_mm", "pitches_mm", "lengths_mm", "coverages"):
-            family[key] = sorted(family[key])
+        for key in ("diameters_mm", "pitches_mm", "lengths_mm"):
+            family[key] = sorted(family[key], key=parse_length_um)
+        family["coverages"] = sorted(family["coverages"])
     return families
 
 

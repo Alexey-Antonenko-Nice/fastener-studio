@@ -245,6 +245,19 @@ def resolve(
                 )
             if len(resolutions) == 1:
                 return next(iter(resolutions.values()))
+            if attempts:
+                # If a dataset actually declares the requested diameter/pitch,
+                # surface its specific combination failure (for example an
+                # undeclared length).  If none declares the size at all, retain
+                # the historical standard-identity ambiguity signal.
+                diameter = getattr(selection, "diameter_um", None)
+                pitch = getattr(selection, "pitch_um", None)
+                matching_size = any(
+                    diameter is not None and dataset.size(diameter, pitch) is not None
+                    for dataset in exact
+                )
+                if matching_size:
+                    raise attempts[-1][1]
             raise _ambiguity(
                 f"More than one dataset matches the requested standard "
                 f"{preference.designation}.",

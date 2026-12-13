@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.8",
+  "dataset_id": "iso-4032-2023-hex",
+  "dataset_revision": "2026-12-13.2",
+  "standard": {
+    "system": "ISO",
+    "number": "4032",
+    "part": null,
+    "edition": "2023",
+    "form": null
+  },
+  "category": "nut",
+  "units": "mm",
+  "variants": [
+    {
+      "geometry": "hex"
+    }
+  ],
+  "thread": {
+    "series": "metric",
+    "direction": "right"
+  },
+  "sizes": [
+    {
+      "diameter": "6.0",
+      "pitch": "1.0",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "10.0"
+        },
+        "nut_height": {
+          "cad": "5.2"
+        },
+        "nut_top_chamfer_radial": {
+          "cad": "0.7"
+        },
+        "nut_top_chamfer_axial": {
+          "cad": "0.3"
+        },
+        "nut_bottom_chamfer_radial": {
+          "cad": "0.7"
+        },
+        "nut_bottom_chamfer_axial": {
+          "cad": "0.3"
+        },
+        "bore_upper_entrance_diameter": {
+          "cad": "6.4"
+        },
+        "bore_upper_entrance_depth": {
+          "cad": "0.3"
+        },
+        "bore_lower_entrance_diameter": {
+          "cad": "6.4"
+        },
+        "bore_lower_entrance_depth": {
+          "cad": "0.3"
+        }
+      }
+    },
+    {
+      "diameter": "8.0",
+      "pitch": "1.25",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "13.0"
+        },
+        "nut_height": {
+          "cad": "6.8"
+        },
+        "nut_top_chamfer_radial": {
+          "cad": "0.8"
+        },
+        "nut_top_chamfer_axial": {
+          "cad": "0.4"
+        },
+        "nut_bottom_chamfer_radial": {
+          "cad": "0.8"
+        },
+        "nut_bottom_chamfer_axial": {
+          "cad": "0.4"
+        },
+        "bore_upper_entrance_diameter": {
+          "cad": "8.4"
+        },
+        "bore_upper_entrance_depth": {
+          "cad": "0.4"
+        },
+        "bore_lower_entrance_diameter": {
+          "cad": "8.4"
+        },
+        "bore_lower_entrance_depth": {
+          "cad": "0.4"
+        }
+      }
+    },
+    {
+      "diameter": "10.0",
+      "pitch": "1.5",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "16.0"
+        },
+        "nut_height": {
+          "cad": "8.4"
+        },
+        "nut_top_chamfer_radial": {
+          "cad": "0.8"
+        },
+        "nut_top_chamfer_axial": {
+          "cad": "0.4"
+        },
+        "nut_bottom_chamfer_radial": {
+          "cad": "0.8"
+        },
+        "nut_bottom_chamfer_axial": {
+          "cad": "0.4"
+        },
+        "bore_upper_entrance_diameter": {
+          "cad": "10.4"
+        },
+        "bore_upper_entrance_depth": {
+          "cad": "0.4"
+        },
+        "bore_lower_entrance_diameter": {
+          "cad": "10.4"
+        },
+        "bore_lower_entrance_depth": {
+          "cad": "0.4"
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "longze-open-fastener-data-v1.1.0",
+      "description": "ISO 4032 M8/M10 pitch, s and m values from Longze Engineering Fastener Standards Data v1.1.0 flat and ISO 4032 tables (CC BY 4.0). Edition 2023 is identified by the publisher page; the tagged JSON has no edition field. Existing M6 values are retained unchanged in the same dataset.",
+      "location": "https://github.com/w1372068887-pixel/longze-fastener-data/blob/v1.1.0/standards/iso-4032.json"
+    },
+    "verification": {
+      "status": "verified",
+      "date": "2026-12-13",
+      "verifier": "Fastener Studio versioned-source and publisher-edition cross-check"
+    },
+    "publication": {
+      "reuse_status": "permitted",
+      "notes": "CC BY 4.0. Fastener standards data from Longze Engineering (https://lz-engineering.com). No ISO standard text is redistributed.",
+      "catalogue_scope": "production"
+    },
+    "notes": [
+      "M8/M10 values are independent source rows; no M6 geometry was scaled.",
+      "CAD heights are the source maximum limits: 6.8 mm for M8 and 8.4 mm for M10. The flat-file values are 6.5 and 8.0 mm; they are not treated as maxima.",
+      "The simplified bore is the derived basic internal minor diameter (M8: 6.646835 mm; M10: 8.376202 mm). It is not a tolerance-class fit.",
+      "Bore entrance and external chamfers are CAD choices. Visual grooves are non-helical and non-functional.",
+      "The versioned flat M6 row states s=10.0 and m=5.0; the separate versioned standard table gives m min=4.9 and max=5.2. The CAD height is 5.2, chosen from that maximum, not a separately verified nominal.",
+      "The tagged per-standard file gives pitch=1.0; it does not identify a standard edition. The publisher's ISO 4032 page identifies ISO 4032:2023.",
+      "Bore and edge chamfers are CAD modelling choices. The simplified bore uses the derived basic internal minor diameter; visual grooves are annular, non-helical and non-functional.",
+      "This model does not assert tolerances, material, fit or manufacturing conformity."
+    ]
+  }
+}

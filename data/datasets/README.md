@@ -4,9 +4,9 @@ This directory is the canonical production catalogue location used by
 `Settings.catalogue_dir` and by production startup. Synthetic fixtures are not
 copied here and are never discovered by production mode.
 
-## M1.8.1 dataset
+## M1.8.1 / M1.9.2 bolt dataset
 
-`iso-4017-2014-m6-full-hex.json` is the first production-scoped dataset:
+`iso-4017-2014-hex-full.json` is the first production-scoped dataset:
 
 - Standard: **ISO 4017:2014**, fully threaded hexagon head screw.
 - Configuration: M6 × 1.0 mm coarse, external hex, full thread, lengths **16 mm** and **20 mm**.
@@ -74,7 +74,7 @@ geometry as CAD modelling values.
 
 No fit, tolerance class, property class, strength, or manufacturing claim is made.
 
-## M1.9.1 nut and washer
+## M1.9.1 / M1.9.2 nut and washer
 
 The production catalogue also includes M6 normal hex nuts and plain washers.
 Their dimensional source is Longze Engineering's tagged v1.1.0 data, licensed
@@ -97,3 +97,16 @@ asserted. The ISO catalogue identifies [ISO 4032:2023](https://www.iso.org/stand
 and [ISO 7089:2000](https://www.iso.org/obp/ui/es/#!iso:std:13666:en); the edition
 association with the tagged data relies on the publisher pages, not an edition
 field in the files.
+
+## M1.9.2 M8/M10 expansion
+
+The three production datasets now contain M6, M8 and M10 sizes:
+
+- `iso-4017-2014-hex-full.json`: full-thread hex bolts, M6 lengths 16/20; M8 lengths 20/30; M10 lengths 30/40; pitches 1.0/1.25/1.5.
+- `iso-4032-2023-hex.json`: hex nuts, M6/M8/M10; pitches 1.0/1.25/1.5; CAD heights 5.2/6.8/8.4 (source maximum limits for M8/M10).
+- `iso-7089-2000-flat.json`: plain washers, M6/M8/M10; actual bores 6.4/8.4/10.5; outside diameters 12/16/20; thicknesses 1.6/1.6/2.0.
+
+The full M8/M10 field-by-field source table, with file hashes, limits and CAD choices, is
+[`docs/research/M1.9.2_M8_M10_SOURCE_TABLE.md`](../../docs/research/M1.9.2_M8_M10_SOURCE_TABLE.md).
+M8/M10 values are independent source rows; no M6 geometry was scaled. M8x40 and M10x20 are
+not offered because they are outside the selected length evidence.

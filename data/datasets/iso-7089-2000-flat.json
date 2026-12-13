@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.8",
+  "dataset_id": "iso-7089-2000-flat",
+  "dataset_revision": "2026-12-13.2",
+  "standard": {
+    "system": "ISO",
+    "number": "7089",
+    "part": null,
+    "edition": "2000",
+    "form": null
+  },
+  "category": "washer",
+  "units": "mm",
+  "variants": [
+    {
+      "geometry": "flat"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "6.0",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "6.4"
+        },
+        "external_diameter": {
+          "nominal": "12.0"
+        },
+        "thickness": {
+          "nominal": "1.6"
+        }
+      }
+    },
+    {
+      "diameter": "8.0",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "8.4"
+        },
+        "external_diameter": {
+          "nominal": "16.0"
+        },
+        "thickness": {
+          "nominal": "1.6"
+        }
+      }
+    },
+    {
+      "diameter": "10.0",
+      "dimensions": {
+        "hole_diameter": {
+          "nominal": "10.5"
+        },
+        "external_diameter": {
+          "nominal": "20.0"
+        },
+        "thickness": {
+          "nominal": "2.0"
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "longze-open-fastener-data-v1.1.0",
+      "description": "ISO 7089 M8/M10 actual bore, outside diameter and thickness from Longze Engineering Fastener Standards Data v1.1.0 flat and ISO 7089 tables (CC BY 4.0). Edition 2000 is identified by the publisher page; the tagged JSON has no edition field. Existing M6 values are retained unchanged in the same dataset.",
+      "location": "https://github.com/w1372068887-pixel/longze-fastener-data/blob/v1.1.0/fastener-standards.json"
+    },
+    "verification": {
+      "status": "verified",
+      "date": "2026-12-13",
+      "verifier": "Fastener Studio versioned-source and publisher-edition cross-check"
+    },
+    "publication": {
+      "reuse_status": "permitted",
+      "notes": "CC BY 4.0. Fastener standards data from Longze Engineering (https://lz-engineering.com). No ISO standard text is redistributed.",
+      "catalogue_scope": "production"
+    },
+    "notes": [
+      "M8/M10 washer values are independent source rows; no M6 geometry was scaled.",
+      "Encoded actual bore, outside diameter and thickness are 8.4/16.0/1.6 mm for M8 and 10.5/20.0/2.0 mm for M10.",
+      "The source table gives limits d1=8.4-8.62, d2=15.57-16.0, h=1.4-1.8 for M8 and d1=10.5-10.77, d2=19.48-20.0, h=1.8-2.2 for M10; only the actual bore and selected nominal OD/thickness are modelled.",
+      "The model is an unchamfered annulus and has no thread representation.",
+      "M6 denotes the associated screw size; the actual nominal washer bore is 6.4 mm.",
+      "The tagged per-standard table gives d1=6.4 to 6.62, d2=11.57 to 12.0 and h=1.4 to 1.8 mm. Limits are not encoded as manufacturing claims.",
+      "The publisher's ISO 7089 page identifies ISO 7089:2000; neither tagged JSON file identifies an edition.",
+      "The model is an unchamfered annulus and has no thread representation."
+    ]
+  }
+}

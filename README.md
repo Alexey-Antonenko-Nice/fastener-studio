@@ -6,6 +6,8 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 ## Current prototype baseline
 
+**M1.9.2 — M8/M10 production catalogue expansion: implemented.** The production ISO 4017:2014 hex bolts, ISO 4032:2023 hex nuts and ISO 7089:2000 plain washers now cover M6, M8 and M10. Bolt lengths are M6 16/20, M8 20/30 and M10 30/40 mm; pitches are 1.0/1.25/1.5 mm. M6 values are retained. See `docs/research/M1.9.2_M8_M10_SOURCE_TABLE.md`.
+
 **M1.8.1 — first production catalogue slice: implemented.** ISO 4017:2014 M6 fully threaded hex bolt, lengths 16 mm and 20 mm, is available on the canonical production catalogue path `data/datasets/`. A Waitress production entry point serves it with development mode disabled. The browser journey and production smoke test cover both lengths and both simplified/visual appearances. Detailed remains unavailable. See `docs/research/PRODUCTION_CATALOGUE_SLICE_M1.8.1.md`.
 
 **M1.7.2 — cone-point set-screw geometry correction: implemented.** Synthetic cone tips were corrected from ~0.67d to a finite **0.10d** tip with 90° included angle, preserving overall nominal length and drive/thread contracts. Dataset revisions changed; all 42 affected combinations generated and round-tripped, flat/dog/cup geometry verified unchanged. See external M1.7.2 evidence.
@@ -154,7 +156,7 @@ Deliberately **not** implemented yet: additional production families beyond ISO 
 
 No layer in `domain/` imports CadQuery, OCP or Flask, and resolution never starts a CAD worker. The
 schema is documented in [docs/DATASET_SCHEMA.md](docs/DATASET_SCHEMA.md); production datasets live
-in the canonical `data/datasets/` path; M1.8.1 supplies the first verified, publication-permitted ISO 4017 dataset.
+in the canonical `data/datasets/` path; M1.9.2 supplies the verified M6/M8/M10 bolt, nut and washer families.
 Synthetic (`SYNTH`) fixtures can never become production-supported, even if their metadata is
 edited, and the production loader rejects them structurally. Resolved lengths are emitted as
 `value_um`/`value_mm` and angles as `value_mdeg`/`value_deg`.
@@ -298,7 +300,7 @@ frontend/              ES-module configurator: index.html, styles.css, app/state
 tests/                 infrastructure, domain and CadQuery-marked tests;
                        fixtures/datasets/ holds synthetic datasets;
                        support/ holds worker, process-tree and domain helpers
-data/datasets/         production dimensional datasets — ISO 4017 M6 slice active
+data/datasets/         production M6/M8/M10 bolts, nuts and washers
 data/catalogue/        candidate standard catalogue (planning only, no dimensions)
 scripts/               setup.ps1, run.ps1, run-production.ps1, test.ps1
 .github/workflows/     ci.yml — Windows and Linux matrix

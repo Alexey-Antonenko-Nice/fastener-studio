@@ -110,3 +110,19 @@ The full M8/M10 field-by-field source table, with file hashes, limits and CAD ch
 [`docs/research/M1.9.2_M8_M10_SOURCE_TABLE.md`](../../docs/research/M1.9.2_M8_M10_SOURCE_TABLE.md).
 M8/M10 values are independent source rows; no M6 geometry was scaled. M8x40 and M10x20 are
 not offered because they are outside the selected length evidence.
+
+## ISO 7093-1:2000 large-series washers
+
+The project owner authorized the following verified dimensions as design
+inputs, based on ISO and AFNOR correspondence received by the owner:
+
+| Associated screw size | Actual bore | Outside diameter | Thickness |
+|---|---:|---:|---:|
+| M6 | 6.4 mm | 18.0 mm | 1.6 mm |
+| M8 | 8.4 mm | 24.0 mm | 2.0 mm |
+| M10 | 10.5 mm | 30.0 mm | 2.5 mm |
+
+The designation is ISO 7093-1:2000. The correspondence was not independently
+inspected or redistributed, and no standard text is reproduced. The plain
+annular edge is a CAD simplification, not a chamfer or tolerance claim.
+The project owner approved the three generated STEP files in SolidWorks.

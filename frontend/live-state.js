@@ -26,6 +26,18 @@ const POINT_ORDER = ["cup", "flat", "cone", "dog"];
 const NUT_ORDER = ["hex", "thin_hex", "flanged"];
 const WASHER_ORDER = ["flat", "large_flat"];
 
+export function washerSeriesLabel(form, variants = []) {
+  const label = { flat: "Normal series", large_flat: "Large series" }[form] ?? form;
+  const standards = new Set(
+    variants
+      .filter((variant) => variant.washer_geometry === form)
+      .flatMap((variant) => variant.standards ?? [])
+      .filter((standard) => standard.system && standard.number)
+      .map((standard) => `${standard.system} ${standard.number}${standard.part ? `-${standard.part}` : ""}`),
+  );
+  return standards.size ? `${label} — ${[...standards].join(", ")}` : label;
+}
+
 function ordered(values, order) {
   const unique = [...new Set(values)];
   return [

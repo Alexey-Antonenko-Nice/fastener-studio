@@ -73,3 +73,27 @@ file. The dataset therefore publishes only the versioned nominal `s` and `k`, an
 geometry as CAD modelling values.
 
 No fit, tolerance class, property class, strength, or manufacturing claim is made.
+
+## M1.9.1 nut and washer
+
+The production catalogue also includes M6 normal hex nuts and plain washers.
+Their dimensional source is Longze Engineering's tagged v1.1.0 data, licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution:
+Fastener standards data from Longze Engineering (https://lz-engineering.com).
+The tagged [flat JSON](https://github.com/w1372068887-pixel/longze-fastener-data/blob/v1.1.0/fastener-standards.json)
+has SHA-256 `86418081ec1e44b4ca4b951a6562944919c9d02e6983c35c5839f68296f8f182`;
+the tagged license has SHA-256 `9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411`.
+No ISO standard text is redistributed.
+
+| Candidate | Source fields and edition | Model |
+|---|---|---|
+| ISO 4032:2023 M6 × 1 | Flat M6 rows: `width_across_flats_mm=10.0`, `head_height_mm=5.0`, `inner_dia_mm=null`; no pitch or edition. Tagged [nut table](https://github.com/w1372068887-pixel/longze-fastener-data/blob/v1.1.0/standards/iso-4032.json) (SHA-256 `ddada2d951eaa55a081f22fcec844e21d7fb51a5c4b7e8c4134a8a7021766891`): `p_pitch=1.0`, `s_nominal_max=10.0`, `m_min=4.9`, `m_max=5.2`. [Publisher page](https://lz-engineering.com/engineering-center/iso-4032/) identifies the edition as 2023; neither tagged JSON file does. | Flats 10.0 mm; height **5.2 mm CAD**, selected from the table's maximum, not claimed as a verified nominal. Simplified bore is the derived basic minor diameter `6 − 5√3/8 ≈ 4.91747 mm`; visual grooves are non-helical and non-functional. Entrance diameter 6.4 mm, entrance depth 0.3 mm and external chamfers 0.7 mm radial × 0.3 mm axial are CAD choices, not sourced standard dimensions. |
+| ISO 7089:2000 M6 | Flat M6 rows: `inner_dia_mm=6.4`, `outer_dia_mm=12.0`, `thickness_mm=1.6`. Tagged [washer table](https://github.com/w1372068887-pixel/longze-fastener-data/blob/v1.1.0/standards/iso-7089.json) (SHA-256 `8746488df1eef8c0dc7c481cfb0bd6682fff8fd082238e560a847beeb5c2e719`) gives d1 6.4–6.62, d2 11.57–12.0 and h 1.4–1.8 mm. [Publisher page](https://lz-engineering.com/engineering-center/iso-7089/) identifies the edition as 2000; neither tagged JSON file does. | Actual bore 6.4 mm; outside diameter 12.0 mm; thickness 1.6 mm. Unchamfered annulus, no thread. |
+
+The flat nut height and per-standard upper limit are different values, not evidence
+that 5.2 is the flat file's nominal. The publisher's compiled tables are not the
+standard text; tolerances, material, fit and manufacturing conformity are not
+asserted. The ISO catalogue identifies [ISO 4032:2023](https://www.iso.org/standard/75016.html)
+and [ISO 7089:2000](https://www.iso.org/obp/ui/es/#!iso:std:13666:en); the edition
+association with the tagged data relies on the publisher pages, not an edition
+field in the files.

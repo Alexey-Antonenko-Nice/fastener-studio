@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+import math
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -15,6 +17,8 @@ from fastener_studio.domain.resolver import resolve
 from fastener_studio.domain.standards import StandardPreference
 from fastener_studio.domain.units import parse_length_um
 from fastener_studio.geometry.hex_head import build_hex_head_fastener
+from fastener_studio.geometry.validation import inner_section_extents
+from fastener_studio.export.step import import_step
 
 pytestmark = pytest.mark.cad
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,9 +53,10 @@ def test_catalogue_and_resolution_are_production_only(production_client):
     catalogue = client.get("/api/v1/catalogue").get_json()
     assert catalogue["mode"] == "production"
     assert catalogue["empty"] is False
-    assert len(catalogue["standards"]) == 1
-    assert catalogue["standards"][0]["designation"] == "ISO 4017:2014"
-    family = catalogue["families"][0]
+    assert {item["designation"] for item in catalogue["standards"]} == {
+        "ISO 4017:2014", "ISO 4032:2023", "ISO 7089:2000"
+    }
+    family = next(item for item in catalogue["families"] if item["category"] == "headed_fastener")
     assert family["head"] == "hex"
     assert family["lengths_mm"] == ["16.0", "20.0"]
     assert family["representations"] == ["simplified", "visual"]
@@ -95,6 +100,64 @@ def test_production_generate_preview_download(production_client, length, represe
 def test_detailed_is_rejected_on_production(production_client):
     client, _ = production_client
     response = client.post("/api/v1/generate", json={**PAYLOAD, "length_mm": "16", "representation": "detailed"})
+    assert response.status_code in {400, 422}
+
+
+@pytest.mark.parametrize(
+    ("payload", "expected_representation", "height", "width", "section_z", "bore"),
+    [
+        (
+            {"category": "nut", "nut_geometry": "hex", "diameter_mm": "6", "pitch_mm": "1",
+             "representation": representation, "standard": {"system": "ISO", "number": "4032", "edition": "2023"}},
+            representation, 5.2, 10.0, 0.4, 6.0 - 5.0 * math.sqrt(3.0) / 8.0,
+        )
+        for representation in ("simplified", "visual")
+    ] + [
+        (
+            {"category": "washer", "washer_geometry": "flat", "diameter_mm": "6",
+             "representation": "not_applicable", "standard": {"system": "ISO", "number": "7089", "edition": "2000"}},
+            "not_applicable", 1.6, 12.0, 0.8, 6.4,
+        )
+    ],
+)
+def test_new_production_parts_generate_and_round_trip(
+    production_client, tmp_path, payload, expected_representation, height, width, section_z, bore
+):
+    client, _ = production_client
+    resolved = client.post("/api/v1/resolve", json=payload)
+    assert resolved.status_code == 200, resolved.get_json()
+    assert resolved.get_json()["production_supported"] is True
+    response = client.post("/api/v1/generate", json=payload)
+    assert response.status_code == 200, response.get_json()
+    body = response.get_json()
+    assert body["actual_representation"] == expected_representation
+    artifact = body["artifact"]
+    preview = client.get(artifact["preview_url"])
+    assert preview.status_code == 200
+    assert preview.headers["X-Preview-Source-Sha256"] == artifact["sha256"]
+    with closing(client.get(artifact["download_url"])) as download:
+        assert download.status_code == 200
+        data = download.data
+    assert hashlib.sha256(data).hexdigest() == artifact["sha256"]
+    step = tmp_path / "part.step"
+    step.write_bytes(data)
+    solid = import_step(step)
+    assert solid.isValid() and len(solid.Solids()) == 1
+    assert solid.BoundingBox().zlen == pytest.approx(height, abs=1e-4)
+    assert solid.BoundingBox().xlen == pytest.approx(width, abs=1e-4)
+    section = inner_section_extents(solid, section_z)
+    assert section is not None
+    assert section["xlen"] == pytest.approx(bore, abs=0.005)
+
+
+def test_washer_offers_no_thread_representation(production_client):
+    client, _ = production_client
+    options = client.post("/api/v1/catalogue/options", json={"category": "washer", "washer_geometry": "flat"})
+    assert options.status_code == 200
+    assert options.get_json()["options"]["representations"] == ["not_applicable"]
+    response = client.post("/api/v1/resolve", json={
+        "category": "washer", "washer_geometry": "flat", "diameter_mm": "6", "representation": "visual"
+    })
     assert response.status_code in {400, 422}
 
 

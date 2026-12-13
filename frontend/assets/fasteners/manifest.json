@@ -1,11 +1,11 @@
 {
   "schema": 2,
-  "note": "Original illustrations derived from accepted synthetic CAD models; not normative drawings. Family assets are shaded rasters; parameter selectors are HLR line projections.",
+  "note": "Original illustrations derived from production or synthetic CAD models; not normative drawings. Family assets are shaded rasters; parameter selectors are HLR line projections.",
   "assets": {
     "hex-bolt.png": {
       "kind": "family",
-      "source_dataset": "synth-hex-9060",
-      "dataset_revision": "2026-11-27.1",
+      "source_dataset": "iso-4017-2014-m6-full-hex",
+      "dataset_revision": "2026-12-12.1",
       "source_variant": {
         "head": "hex",
         "drive": "external_hex"
@@ -15,7 +15,11 @@
         "length_mm": 20
       },
       "thread_representation": "visual",
-      "projection_direction": null,
+      "projection_direction": [
+        1.15,
+        -1.35,
+        0.85
+      ],
       "sectioning": null,
       "rendering_style": "VTK shaded raster",
       "scale_group": "family-raster"
@@ -76,35 +80,40 @@
     },
     "hex-nut.png": {
       "kind": "family",
-      "source_dataset": "synth-nut-9076",
-      "dataset_revision": "2026-12-02.1",
+      "source_dataset": "iso-4032-2023-m6-hex",
+      "dataset_revision": "2026-12-13.1",
       "source_variant": {
         "nut_geometry": "hex"
       },
       "nominal_dimensions_mm": {
-        "diameter_mm": 6,
-        "length_mm": 20
+        "diameter_mm": 6
       },
       "thread_representation": "visual",
-      "projection_direction": null,
+      "projection_direction": [
+        1.15,
+        -1.35,
+        0.85
+      ],
       "sectioning": null,
       "rendering_style": "VTK shaded raster",
       "scale_group": "family-raster"
     },
     "washer.png": {
       "kind": "family",
-      "source_dataset": "synth-washer-9075",
-      "dataset_revision": "2026-12-02.1",
+      "source_dataset": "iso-7089-2000-m6-flat",
+      "dataset_revision": "2026-12-13.1",
       "source_variant": {
-        "washer_geometry": "flat",
-        "form": "A"
+        "washer_geometry": "flat"
       },
       "nominal_dimensions_mm": {
-        "diameter_mm": 6,
-        "length_mm": 20
+        "diameter_mm": 6
       },
-      "thread_representation": "visual",
-      "projection_direction": null,
+      "thread_representation": "not_applicable",
+      "projection_direction": [
+        1.15,
+        -1.35,
+        0.85
+      ],
       "sectioning": null,
       "rendering_style": "VTK shaded raster",
       "scale_group": "family-raster"

@@ -4,12 +4,12 @@ This directory is the canonical production catalogue location used by
 `Settings.catalogue_dir` and by production startup. Synthetic fixtures are not
 copied here and are never discovered by production mode.
 
-## M1.8.1 / M1.9.2 bolt dataset
+## M1.8.1 / M1.9.2 bolt dataset provenance
 
 `iso-4017-2014-hex-full.json` is the first production-scoped dataset:
 
 - Standard: **ISO 4017:2014**, fully threaded hexagon head screw.
-- Configuration: M6 × 1.0 mm coarse, external hex, full thread, lengths **16 mm** and **20 mm**.
+- Initial M1.8.1 configuration: M6 × 1.0 mm coarse, external hex, full thread, lengths **16 mm** and **20 mm**. See M1.9.3 below for the expanded catalogue.
 - Production eligibility: non-SYNTH, `verification.status=verified`,
   `publication.reuse_status=permitted`, `catalogue_scope=production`.
 - Runtime rule: production exposure requires all three eligibility conditions;
@@ -102,14 +102,14 @@ field in the files.
 
 The three production datasets now contain M6, M8 and M10 sizes:
 
-- `iso-4017-2014-hex-full.json`: full-thread hex bolts, M6 lengths 16/20; M8 lengths 20/30; M10 lengths 30/40; pitches 1.0/1.25/1.5.
+- `iso-4017-2014-hex-full.json`: full-thread hex bolts; M6 17 lengths (8–65); M8 18 lengths (10–80); M10 18 lengths (16–90); pitches 1.0/1.25/1.5. See the M1.9.3 source table for the exact lists.
 - `iso-4032-2023-hex.json`: hex nuts, M6/M8/M10; pitches 1.0/1.25/1.5; CAD heights 5.2/6.8/8.4 (source maximum limits for M8/M10).
 - `iso-7089-2000-flat.json`: plain washers, M6/M8/M10; actual bores 6.4/8.4/10.5; outside diameters 12/16/20; thicknesses 1.6/1.6/2.0.
 
 The full M8/M10 field-by-field source table, with file hashes, limits and CAD choices, is
 [`docs/research/M1.9.2_M8_M10_SOURCE_TABLE.md`](../../docs/research/M1.9.2_M8_M10_SOURCE_TABLE.md).
-M8/M10 values are independent source rows; no M6 geometry was scaled. M8x40 and M10x20 are
-not offered because they are outside the selected length evidence.
+M8/M10 values are independent source rows; no M6 geometry was scaled. M8×40 and M10×20 are
+now supported by the M1.9.3 Böllhoff matrix.
 
 ## ISO 7093-1:2000 large-series washers
 
@@ -126,3 +126,10 @@ The designation is ISO 7093-1:2000. The correspondence was not independently
 inspected or redistributed, and no standard text is reproduced. The plain
 annular edge is a CAD simplification, not a chamfer or tolerance claim.
 The project owner approved the three generated STEP files in SolidWorks.
+
+## M1.9.3 bolt-length expansion
+
+The Böllhoff ISO 4017 page 2 matrix was read column by column. Exact additional coverage is
+recorded in [`docs/research/M1.9.3_BOLT_LENGTH_SOURCE_TABLE.md`](../../docs/research/M1.9.3_BOLT_LENGTH_SOURCE_TABLE.md):
+M6 8–65 (17 lengths), M8 10–80 (18) and M10 16–90 (18). M8×40 and M10×20 are enabled.
+All lengths are explicit catalogue positions, not inferred intermediates.

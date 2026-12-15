@@ -44,6 +44,11 @@ def m64_catalogue():
     return load_catalogue(Path(__file__).parent / "fixtures" / "inspection-m64")
 
 
+@pytest.fixture(scope="module")
+def partial_socket_catalogue():
+    return load_catalogue(Path(__file__).parent / "fixtures" / "inspection-iso4762")
+
+
 def socket(catalogue, diameter="6", length="20", representation=ThreadRepresentation.SIMPLIFIED):
     pitch = "1" if diameter == "6" else "1.25"
     resolved = resolve(
@@ -106,6 +111,29 @@ def m64_nut(catalogue, representation, *, legacy=False):
             dimensions[key] = ResolvedDimension(key, "length", value, None, "cad", None)
         resolved = replace(resolved, dimensions=dimensions)
     geometry = build_hex_nut(
+        resolved,
+        GeometryOptions(thread_representation=representation),
+    )
+    return resolved, geometry
+
+
+def partial_socket(catalogue, length, representation):
+    resolved = resolve(
+        catalogue,
+        HeadedSelection(
+            head=HeadGeometry.CYLINDRICAL,
+            drive=DriveType.INTERNAL_HEX,
+            diameter_um=parse_length_um("6"),
+            pitch_um=parse_length_um("1"),
+            length_um=parse_length_um(str(length)),
+            thread_coverage=ThreadCoverage.PARTIAL,
+            standard_preference=StandardPreference(
+                "ISO", "4762", edition="2004",
+                dataset_id="inspection-iso4762-partial",
+            ),
+        ),
+    )
+    geometry = build_socket_head_fastener(
         resolved,
         GeometryOptions(thread_representation=representation),
     )
@@ -226,36 +254,102 @@ def test_legacy_m64_chamfers_fail_each_approved_location_on_valid_step(
         assert by_id[feature_id].status == "fail"
 
 
-def test_simplified_partial_socket_transition_is_unobservable(catalogue, tmp_path: Path):
-    pitch = parse_length_um("1")
-    resolved = resolve(
-        catalogue,
-        HeadedSelection(
-            head=HeadGeometry.CYLINDRICAL,
-            drive=DriveType.INTERNAL_HEX,
-            diameter_um=parse_length_um("6"),
-            pitch_um=pitch,
-            length_um=parse_length_um("30"),
-            thread_coverage=ThreadCoverage.PARTIAL,
-            standard_preference=StandardPreference("SYNTH", "9070"),
-        ),
+@pytest.mark.parametrize(
+    ("length", "expected_start"),
+    [(35, 8.5), (40, 13.5), (60, 33.5)],
+)
+@pytest.mark.parametrize(
+    "representation",
+    [ThreadRepresentation.SIMPLIFIED, ThreadRepresentation.VISUAL],
+)
+def test_iso4762_partial_thread_controls_use_resolved_start_and_step_landmarks(
+    partial_socket_catalogue,
+    tmp_path: Path,
+    length: int,
+    expected_start: float,
+    representation: ThreadRepresentation,
+):
+    resolved, geometry = partial_socket(
+        partial_socket_catalogue, length, representation
     )
-    resolved = replace(resolved, selection={**resolved.selection, "thread_start_mm": 8.5})
-    geometry = build_socket_head_fastener(resolved)
-    step = export_step(geometry.solid, tmp_path / "m6x35-simplified.step")
-    rows = inspect_reimported_step(resolved, geometry.solid, "simplified", step)
-    transition = next(row for row in rows if row.feature_id == "socket.thread_transition")
-    assert transition.status == "unobservable"
-    assert transition.expected_value_mm == 8.5
+    assert resolved.thread is not None
+    assert resolved.length is not None
+    assert resolved.thread.threaded_length_um == parse_length_um("26.5")
+    assert resolved.length.nominal_um / 1000.0 - (
+        resolved.thread.threaded_length_um / 1000.0
+    ) == pytest.approx(expected_start)
+    assert geometry.metadata["unthreaded_diameter_mm"] == pytest.approx(6.0)
+    assert geometry.metadata["nominal_major_diameter_mm"] == pytest.approx(6.0)
+
+    step = export_step(
+        geometry.solid,
+        tmp_path / f"iso4762-m6x{length}-{representation.value}.step",
+    )
+    rows = inspect_reimported_step(
+        resolved, geometry.solid, representation.value, step
+    )
+    by_id = {row.feature_id: row for row in rows}
+
+    if representation is ThreadRepresentation.SIMPLIFIED:
+        transition_input = by_id["socket.thread_transition_input"]
+        extent_input = by_id["socket.threaded_extent_input"]
+        transition = by_id["socket.thread_transition"]
+        extent = by_id["socket.threaded_extent"]
+        assert transition_input.expected_value_mm == expected_start
+        assert transition_input.actual_measurement == expected_start
+        assert transition_input.status == "pass"
+        assert extent_input.expected_value_mm == 26.5
+        assert extent_input.actual_measurement == 26.5
+        assert extent_input.status == "pass"
+        assert transition.expected_value_mm == expected_start
+        assert transition.actual_measurement is None
+        assert transition.status == "unobservable"
+        assert extent.expected_value_mm == 26.5
+        assert extent.actual_measurement is None
+        assert extent.status == "unobservable"
+        assert "equal diameters" in transition.reason
+    else:
+        transition_input = by_id["socket.thread_transition_input"]
+        extent_input = by_id["socket.threaded_extent_input"]
+        groove = by_id["socket.thread_transition_visual_groove"]
+        transition = by_id["socket.thread_transition"]
+        extent = by_id["socket.threaded_extent"]
+        assert transition_input.expected_value_mm == expected_start
+        assert transition_input.actual_measurement == expected_start
+        assert transition_input.status == "pass"
+        assert extent_input.expected_value_mm == 26.5
+        assert extent_input.actual_measurement == 26.5
+        assert extent_input.status == "pass"
+        assert groove.location.startswith("bearing-adjacent visual groove root centre")
+        assert groove.expected_value_mm == pytest.approx(expected_start + 1.1375)
+        assert groove.actual_measurement == pytest.approx(expected_start + 1.1375, abs=0.02)
+        assert groove.status == "pass"
+        assert transition.expected_value_mm == expected_start
+        assert transition.actual_measurement == pytest.approx(expected_start, abs=0.02)
+        assert transition.status == "pass"
+        assert extent.expected_value_mm == 26.5
+        assert extent.actual_measurement == pytest.approx(26.5, abs=0.02)
+        assert extent.status == "pass"
 
 
 def test_variant_coverage_is_exact_and_registered(tmp_path: Path):
     project_root = Path(__file__).resolve().parents[1]
     report = validate_variant_coverage(project_root)
-    assert report == {
-        "row_count": 57,
-        "unique_variant_count": 57,
-        "duplicate_variant_ids": [],
-        "missing_modules": [],
-        "ok": True,
-    }
+    assert report["inventory_row_count"] == 57
+    assert report["checklist_registry_count"] == 57
+    assert report["coverage_row_count"] == 57
+    assert report["missing_variant_ids"] == []
+    assert report["extra_variant_ids"] == []
+    assert report["missing_coverage_ids"] == []
+    assert report["extra_coverage_ids"] == []
+    assert report["duplicate_inventory_ids"] == []
+    assert report["duplicate_checklist_ids"] == []
+    assert report["duplicate_coverage_ids"] == []
+    assert report["documented_variant_count"] == 57
+    assert report["executable_step_inspection_count"] == 2
+    assert report["executable_step_inspection_variants"] == [
+        "head:cylindrical:internal_hex",
+        "nut:hex",
+    ]
+    assert report["missing_modules"] == []
+    assert report["ok"] is True

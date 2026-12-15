@@ -67,6 +67,39 @@ FEATURES = [
         "executable": True,
     },
     {
+        "feature_id": "socket.thread_transition",
+        "location": "selected partial-thread start from bearing-face datum Z=0",
+        "applicability": "M6x35, M6x40 and M6x60 ISO 4762 partial-thread controls",
+        "dimension_fields": ["length", "threaded_length"],
+        "basis": "portable control fixture; length minus resolved threaded extent",
+        "expected_values_by_configuration_mm": {
+            "M6x35": 8.5,
+            "M6x40": 13.5,
+            "M6x60": 33.5,
+        },
+        "visual_landmark": "root-cylinder centre of the visual groove nearest the bearing face",
+        "visual_landmark_offset_from_selected_start_mm": 1.1375,
+        "simplified_status": "unobservable when shank and thread diameters are equal",
+        "unit": "mm",
+        "datum": "bearing face Z=0",
+        "tolerance_mm": 0.02,
+        "executable": True,
+    },
+    {
+        "feature_id": "socket.threaded_extent",
+        "location": "resolved partial-thread extent from distal tip",
+        "applicability": "M6x35, M6x40 and M6x60 ISO 4762 partial-thread controls",
+        "dimension_fields": ["threaded_length"],
+        "basis": "portable control fixture; resolved ThreadSpec",
+        "expected_value_mm": 26.5,
+        "visual_landmark": "bearing-adjacent visual groove centre, offset-corrected selected start",
+        "simplified_status": "resolver evidence only; physical extent unobservable when diameters are equal",
+        "unit": "mm",
+        "datum": "distal tip to selected thread start",
+        "tolerance_mm": 0.02,
+        "executable": True,
+    },
+    {
         "feature_id": "nut.external_top",
         "location": "upper external hex chamfer",
         "applicability": "required for reviewed normal hex nuts",
@@ -129,61 +162,72 @@ payload = {
     "modules": MODULES,
     "features": FEATURES,
 }
-(OUT / "checklists.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+inventory_path = OUT / "variant-inventory.csv"
+with inventory_path.open("r", encoding="utf-8-sig", newline="") as stream:
+    inventory = list(csv.DictReader(stream))
 
-catalogue = json.loads((ROOT / "data" / "catalogue" / "candidate_standards.json").read_text(encoding="utf-8"))
-inventory = []
-for family in catalogue["families"]:
-    for item in family["candidates"]:
-        inventory.append({
-            "system": item["system"],
-            "number": item["number"],
-            "edition": item.get("edition"),
-            "category": family["category"],
-            "name": family["name"],
-            "designation": f'{item["system"]} {item["number"]}',
-            "basis": "candidate inventory",
-        })
+if not inventory or any(not row.get("form_id") for row in inventory):
+    raise ValueError(f"{inventory_path} must contain a form_id for every inventory row.")
 
-for family in catalogue["families"]:
-    for item in family["iso_counterparts"]:
-        inventory.append({
-            "system": item["system"],
-            "number": item["number"],
-            "edition": None,
-            "category": family["category"],
-            "name": family["name"],
-            "designation": f'{item["system"]} {item["number"]}',
-            "basis": "candidate ISO/DIN counterpart",
-        })
-
-# The 57-ID inventory is the 45 candidate identities plus the first 12
-# counterpart identities. The remaining counterparts stay planning records.
-inventory = inventory[:57]
-
+socket_profile_id = "head:cylindrical:internal_hex"
+normal_nut_profile_id = "nut:hex"
 rows = []
-for index, item in enumerate(inventory, start=1):
+variants = []
+for item in inventory:
     category = item["category"]
+    form_id = item["form_id"]
     if category == "headed_fastener":
-        modules = "body;head;drive;flange;thread" if "socket" in item["name"].lower() else "body;head;drive;flange;thread"
+        modules = ["body", "head", "drive", "thread"]
+        if "flanged" in (item.get("head") or "") or "flanged" in form_id:
+            modules.append("flange")
     elif category == "set_screw":
-        modules = "body;point;drive;thread"
+        modules = ["body", "point", "drive", "thread"]
     elif category == "nut":
-        modules = "body;nut;flange;thread"
+        modules = ["body", "nut", "thread"]
+        if item.get("geometry") == "flanged":
+            modules.append("flange")
+    elif category == "washer":
+        modules = ["body"]
     else:
-        modules = "body"
-    rows.append({
-        "variant_id": f"V{index:03d}",
+        raise ValueError(f"Unknown category {category!r} in {form_id!r}.")
+
+    profile_id = (
+        "iso4762_socket_head_screw"
+        if form_id == socket_profile_id
+        else "normal_hex_nut"
+        if form_id == normal_nut_profile_id
+        else None
+    )
+    row = {
+        "variant_id": form_id,
         "category": category,
-        "family": item["name"],
-        "designation": item["designation"],
-        "edition": item["edition"] or "unresolved",
-        "applicable_checklist_modules": modules,
+        "family": item["family"],
+        "checklist_modules": ";".join(modules),
+        "checklist_documented": "yes",
+        "executable_step_inspection": "yes" if profile_id else "no",
+        "inspection_profile_id": profile_id or "",
+        "generator_supported": item["generator_supported"],
+        "schema_classified": item["schema_classified"],
+        "form_qualifier": item["qualifier"],
+        "remaining_gap": item["remaining_gap"],
+    }
+    rows.append(row)
+    variants.append({
+        "variant_id": form_id,
         "checklist_modules": modules,
-        "applicability": "unresolved" if item["edition"] is None else "candidate",
-        "dimensional_status": "unresolved",
-        "basis": item["basis"],
+        "checklist_status": "documented",
+        "step_inspection_status": (
+            "executable_for_reviewed_profile" if profile_id else "not_implemented"
+        ),
+        "inspection_profile_id": profile_id,
     })
+
+payload["inventory_source"] = {
+    "file": "variant-inventory.csv",
+    "identifier_field": "form_id",
+}
+payload["variants"] = variants
+(OUT / "checklists.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 fieldnames = list(rows[0])
 with (OUT / "variant-coverage.csv").open("w", encoding="utf-8-sig", newline="") as stream:
@@ -191,4 +235,21 @@ with (OUT / "variant-coverage.csv").open("w", encoding="utf-8-sig", newline="") 
     writer.writeheader()
     writer.writerows(rows)
 
-print(f"Wrote {len(rows)} unique variant IDs to {OUT}")
+from sys import path as sys_path
+
+sys_path.insert(0, str(ROOT / "src"))
+from fastener_studio.inspection.checklists import validate_variant_coverage
+
+audit = validate_variant_coverage(ROOT)
+(OUT / "variant-coverage-audit.json").write_text(
+    json.dumps(audit, indent=2) + "\n",
+    encoding="utf-8",
+)
+if not audit["ok"]:
+    raise ValueError(f"Variant inventory reconciliation failed: {audit}")
+
+print(
+    f"Wrote {len(rows)} exact form IDs; "
+    f"{audit['documented_variant_count']} documented, "
+    f"{audit['executable_step_inspection_count']} with executable STEP inspections."
+)

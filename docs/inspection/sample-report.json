@@ -11,7 +11,7 @@
     "tolerance_mm": 0.0,
     "status": "pass",
     "reason": "exactly one valid solid with positive volume",
-    "step_hash": "b1bcbeb7c9bfcda0a16330f481ea6cc7edf349167937ac510e6475e87ccc3e9c"
+    "step_hash": "171e9f2c114d352a020dee575b8b72a47884ffae809a9d09ad933c14d63e3576"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -25,7 +25,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "independent resolved head_diameter",
-    "step_hash": "b1bcbeb7c9bfcda0a16330f481ea6cc7edf349167937ac510e6475e87ccc3e9c"
+    "step_hash": "171e9f2c114d352a020dee575b8b72a47884ffae809a9d09ad933c14d63e3576"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -39,7 +39,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "datum Z=0 is the lower bearing plane",
-    "step_hash": "b1bcbeb7c9bfcda0a16330f481ea6cc7edf349167937ac510e6475e87ccc3e9c"
+    "step_hash": "171e9f2c114d352a020dee575b8b72a47884ffae809a9d09ad933c14d63e3576"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -53,7 +53,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "length reference is the bearing face",
-    "step_hash": "b1bcbeb7c9bfcda0a16330f481ea6cc7edf349167937ac510e6475e87ccc3e9c"
+    "step_hash": "171e9f2c114d352a020dee575b8b72a47884ffae809a9d09ad933c14d63e3576"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -67,7 +67,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "section through opposite hex flats",
-    "step_hash": "b1bcbeb7c9bfcda0a16330f481ea6cc7edf349167937ac510e6475e87ccc3e9c"
+    "step_hash": "171e9f2c114d352a020dee575b8b72a47884ffae809a9d09ad933c14d63e3576"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -81,7 +81,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "closed planar bottom measured below the usable cavity",
-    "step_hash": "b1bcbeb7c9bfcda0a16330f481ea6cc7edf349167937ac510e6475e87ccc3e9c"
+    "step_hash": "171e9f2c114d352a020dee575b8b72a47884ffae809a9d09ad933c14d63e3576"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -95,7 +95,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "feature measured independently at its named datum",
-    "step_hash": "b1bcbeb7c9bfcda0a16330f481ea6cc7edf349167937ac510e6475e87ccc3e9c"
+    "step_hash": "171e9f2c114d352a020dee575b8b72a47884ffae809a9d09ad933c14d63e3576"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -109,7 +109,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "feature measured independently at its named datum",
-    "step_hash": "b1bcbeb7c9bfcda0a16330f481ea6cc7edf349167937ac510e6475e87ccc3e9c"
+    "step_hash": "171e9f2c114d352a020dee575b8b72a47884ffae809a9d09ad933c14d63e3576"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -123,7 +123,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "feature measured independently at its named datum",
-    "step_hash": "b1bcbeb7c9bfcda0a16330f481ea6cc7edf349167937ac510e6475e87ccc3e9c"
+    "step_hash": "171e9f2c114d352a020dee575b8b72a47884ffae809a9d09ad933c14d63e3576"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -137,7 +137,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "feature measured independently at its named datum",
-    "step_hash": "b1bcbeb7c9bfcda0a16330f481ea6cc7edf349167937ac510e6475e87ccc3e9c"
+    "step_hash": "171e9f2c114d352a020dee575b8b72a47884ffae809a9d09ad933c14d63e3576"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -151,7 +151,7 @@
     "tolerance_mm": 0.0,
     "status": "pass",
     "reason": "exactly one valid solid with positive volume",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -165,7 +165,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "X-axis across-flats extent",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -179,7 +179,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "lower and upper bearing planes",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -193,7 +193,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "derived basic internal minor diameter; exact section z=m/2",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -207,7 +207,7 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "actual remaining wall measured; no approved general proportion target",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -221,7 +221,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -235,7 +235,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -249,7 +249,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -263,7 +263,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -277,7 +277,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "section through opposite hex corners; actual is radial corner inset",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -291,7 +291,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "axial chamfer reach measured from the named end by corner-section transition",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -305,7 +305,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "section through opposite hex corners; actual is radial corner inset",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -319,7 +319,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "axial chamfer reach measured from the named end by corner-section transition",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -333,7 +333,7 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "no general proportion limit is approved; M64 uses its profile-specific reviewed dimensions",
-    "step_hash": "48fba0198721ec5ff6979b2813b3f56a4d85c4fa467155f8a615cb04312f9f89"
+    "step_hash": "03483c8b01f64c873d588bc4e8bc6ff8c0771dfe5cc2d39ba9cdb2e8187fb37d"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -347,7 +347,7 @@
     "tolerance_mm": 0.0,
     "status": "pass",
     "reason": "exactly one valid solid with positive volume",
-    "step_hash": "3802d6680478c91c7b539bc71d47e5c96cf78376c92748b0767dcbbd47e2d0b1"
+    "step_hash": "25b492009daae479ef06ff4898e6fde051ee28a5e72f9d504ce2839575801629"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -361,7 +361,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "independent resolved head_diameter",
-    "step_hash": "3802d6680478c91c7b539bc71d47e5c96cf78376c92748b0767dcbbd47e2d0b1"
+    "step_hash": "25b492009daae479ef06ff4898e6fde051ee28a5e72f9d504ce2839575801629"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -375,7 +375,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "datum Z=0 is the lower bearing plane",
-    "step_hash": "3802d6680478c91c7b539bc71d47e5c96cf78376c92748b0767dcbbd47e2d0b1"
+    "step_hash": "25b492009daae479ef06ff4898e6fde051ee28a5e72f9d504ce2839575801629"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -389,7 +389,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "length reference is the bearing face",
-    "step_hash": "3802d6680478c91c7b539bc71d47e5c96cf78376c92748b0767dcbbd47e2d0b1"
+    "step_hash": "25b492009daae479ef06ff4898e6fde051ee28a5e72f9d504ce2839575801629"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -403,7 +403,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "section through opposite hex flats",
-    "step_hash": "3802d6680478c91c7b539bc71d47e5c96cf78376c92748b0767dcbbd47e2d0b1"
+    "step_hash": "25b492009daae479ef06ff4898e6fde051ee28a5e72f9d504ce2839575801629"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -417,7 +417,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "closed planar bottom measured below the usable cavity",
-    "step_hash": "3802d6680478c91c7b539bc71d47e5c96cf78376c92748b0767dcbbd47e2d0b1"
+    "step_hash": "25b492009daae479ef06ff4898e6fde051ee28a5e72f9d504ce2839575801629"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -431,7 +431,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "feature measured independently at its named datum",
-    "step_hash": "3802d6680478c91c7b539bc71d47e5c96cf78376c92748b0767dcbbd47e2d0b1"
+    "step_hash": "25b492009daae479ef06ff4898e6fde051ee28a5e72f9d504ce2839575801629"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -445,7 +445,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "feature measured independently at its named datum",
-    "step_hash": "3802d6680478c91c7b539bc71d47e5c96cf78376c92748b0767dcbbd47e2d0b1"
+    "step_hash": "25b492009daae479ef06ff4898e6fde051ee28a5e72f9d504ce2839575801629"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -459,7 +459,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "feature measured independently at its named datum",
-    "step_hash": "3802d6680478c91c7b539bc71d47e5c96cf78376c92748b0767dcbbd47e2d0b1"
+    "step_hash": "25b492009daae479ef06ff4898e6fde051ee28a5e72f9d504ce2839575801629"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -473,7 +473,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "feature measured independently at its named datum",
-    "step_hash": "3802d6680478c91c7b539bc71d47e5c96cf78376c92748b0767dcbbd47e2d0b1"
+    "step_hash": "25b492009daae479ef06ff4898e6fde051ee28a5e72f9d504ce2839575801629"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -487,7 +487,7 @@
     "tolerance_mm": 0.0,
     "status": "pass",
     "reason": "exactly one valid solid with positive volume",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -501,7 +501,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "X-axis across-flats extent",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -515,7 +515,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "lower and upper bearing planes",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -529,7 +529,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "derived basic internal minor diameter; exact section z=m/2",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -543,7 +543,7 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "actual remaining wall measured; no approved general proportion target",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -557,7 +557,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -571,7 +571,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -585,7 +585,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -599,7 +599,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -613,7 +613,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "section through opposite hex corners; actual is radial corner inset",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -627,7 +627,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "axial chamfer reach measured from the named end by corner-section transition",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -641,7 +641,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "section through opposite hex corners; actual is radial corner inset",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -655,7 +655,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "axial chamfer reach measured from the named end by corner-section transition",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9076:2026",
@@ -669,7 +669,7 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "no general proportion limit is approved; M64 uses its profile-specific reviewed dimensions",
-    "step_hash": "bf0c598d9bff97aa2aa76322ec964e4d1a01a5435bf41f4249026d420a516b00"
+    "step_hash": "2bcb4469345b0f9f88ed5fc9a5ab70709f8e0fcdc8950432503f19f92b3c079d"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -683,7 +683,7 @@
     "tolerance_mm": 0.0,
     "status": "pass",
     "reason": "exactly one valid solid with positive volume",
-    "step_hash": "e0a1f5cd8f44725f37cc13133a9a54f2efb36f43d9c08aa1794ffd2e2cbfa24f"
+    "step_hash": "edfc8fb1f6ea7ec3176c10646336883c7b21150a1d27ec6c55bcef616ae569be"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -697,7 +697,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "independent resolved head_diameter",
-    "step_hash": "e0a1f5cd8f44725f37cc13133a9a54f2efb36f43d9c08aa1794ffd2e2cbfa24f"
+    "step_hash": "edfc8fb1f6ea7ec3176c10646336883c7b21150a1d27ec6c55bcef616ae569be"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -711,7 +711,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "datum Z=0 is the lower bearing plane",
-    "step_hash": "e0a1f5cd8f44725f37cc13133a9a54f2efb36f43d9c08aa1794ffd2e2cbfa24f"
+    "step_hash": "edfc8fb1f6ea7ec3176c10646336883c7b21150a1d27ec6c55bcef616ae569be"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -725,7 +725,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "length reference is the bearing face",
-    "step_hash": "e0a1f5cd8f44725f37cc13133a9a54f2efb36f43d9c08aa1794ffd2e2cbfa24f"
+    "step_hash": "edfc8fb1f6ea7ec3176c10646336883c7b21150a1d27ec6c55bcef616ae569be"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -739,7 +739,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "section through opposite hex flats",
-    "step_hash": "e0a1f5cd8f44725f37cc13133a9a54f2efb36f43d9c08aa1794ffd2e2cbfa24f"
+    "step_hash": "edfc8fb1f6ea7ec3176c10646336883c7b21150a1d27ec6c55bcef616ae569be"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -753,7 +753,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "closed planar bottom measured below the usable cavity",
-    "step_hash": "e0a1f5cd8f44725f37cc13133a9a54f2efb36f43d9c08aa1794ffd2e2cbfa24f"
+    "step_hash": "edfc8fb1f6ea7ec3176c10646336883c7b21150a1d27ec6c55bcef616ae569be"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -767,7 +767,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "feature measured independently at its named datum",
-    "step_hash": "e0a1f5cd8f44725f37cc13133a9a54f2efb36f43d9c08aa1794ffd2e2cbfa24f"
+    "step_hash": "edfc8fb1f6ea7ec3176c10646336883c7b21150a1d27ec6c55bcef616ae569be"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -781,7 +781,7 @@
     "tolerance_mm": 0.02,
     "status": "fail",
     "reason": "required input missing: head_top_chamfer_radial",
-    "step_hash": "e0a1f5cd8f44725f37cc13133a9a54f2efb36f43d9c08aa1794ffd2e2cbfa24f"
+    "step_hash": "edfc8fb1f6ea7ec3176c10646336883c7b21150a1d27ec6c55bcef616ae569be"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -795,7 +795,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "feature measured independently at its named datum",
-    "step_hash": "e0a1f5cd8f44725f37cc13133a9a54f2efb36f43d9c08aa1794ffd2e2cbfa24f"
+    "step_hash": "edfc8fb1f6ea7ec3176c10646336883c7b21150a1d27ec6c55bcef616ae569be"
   },
   {
     "configuration": "SYNTH 9070:2026",
@@ -809,7 +809,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "feature measured independently at its named datum",
-    "step_hash": "e0a1f5cd8f44725f37cc13133a9a54f2efb36f43d9c08aa1794ffd2e2cbfa24f"
+    "step_hash": "edfc8fb1f6ea7ec3176c10646336883c7b21150a1d27ec6c55bcef616ae569be"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -823,7 +823,7 @@
     "tolerance_mm": 0.0,
     "status": "pass",
     "reason": "exactly one valid solid with positive volume",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -837,7 +837,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "X-axis across-flats extent",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -851,7 +851,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "lower and upper bearing planes",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -865,7 +865,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "derived basic internal minor diameter; exact section z=m/2",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -879,7 +879,7 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "actual remaining wall measured; no approved general proportion target",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -893,7 +893,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -907,7 +907,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -921,7 +921,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -935,7 +935,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -949,7 +949,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "M64 profile-specific approved radial target from Alexey's SolidWorks review",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -963,7 +963,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "M64 profile-specific approved axial target from Alexey's SolidWorks review",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -977,7 +977,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "M64 profile-specific approved radial target from Alexey's SolidWorks review",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -991,7 +991,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "M64 profile-specific approved axial target from Alexey's SolidWorks review",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1005,7 +1005,7 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "no general proportion limit is approved; M64 uses its profile-specific reviewed dimensions",
-    "step_hash": "49cfb7f4dafb97ed9453ace712ac378922b9d88b5a788a274738f3d77d8cac3e"
+    "step_hash": "2d9f2cc52abf10c77df1e55ae5cb4d7b62464e6519c1714ae189f5b726dd3772"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1019,7 +1019,7 @@
     "tolerance_mm": 0.0,
     "status": "pass",
     "reason": "exactly one valid solid with positive volume",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1033,7 +1033,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "X-axis across-flats extent",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1047,7 +1047,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "lower and upper bearing planes",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1061,7 +1061,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "derived basic internal minor diameter; exact section z=m/2",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1075,7 +1075,7 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "actual remaining wall measured; no approved general proportion target",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1089,7 +1089,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1103,7 +1103,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1117,7 +1117,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1131,7 +1131,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1145,7 +1145,7 @@
     "tolerance_mm": 0.02,
     "status": "fail",
     "reason": "M64 profile-specific approved radial target from Alexey's SolidWorks review",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1159,7 +1159,7 @@
     "tolerance_mm": 0.02,
     "status": "fail",
     "reason": "M64 profile-specific approved axial target from Alexey's SolidWorks review",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1173,7 +1173,7 @@
     "tolerance_mm": 0.02,
     "status": "fail",
     "reason": "M64 profile-specific approved radial target from Alexey's SolidWorks review",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1187,7 +1187,7 @@
     "tolerance_mm": 0.02,
     "status": "fail",
     "reason": "M64 profile-specific approved axial target from Alexey's SolidWorks review",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1201,7 +1201,7 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "no general proportion limit is approved; M64 uses its profile-specific reviewed dimensions",
-    "step_hash": "e522d440afd574eb93ea6fcf84b981d686c5fce365b00fc7ebfbf8f7d27a25e4"
+    "step_hash": "e6a245efff516225066c530c5c60abb59c67ff8c262b5a407dc4092e9288dfaf"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1215,7 +1215,7 @@
     "tolerance_mm": 0.0,
     "status": "pass",
     "reason": "exactly one valid solid with positive volume",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1229,7 +1229,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "X-axis across-flats extent",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1243,7 +1243,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "lower and upper bearing planes",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1257,7 +1257,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "derived basic internal minor diameter; exact section z=m/2",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1271,7 +1271,7 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "actual remaining wall measured; no approved general proportion target",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1285,7 +1285,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1299,7 +1299,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1313,7 +1313,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1327,7 +1327,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1341,7 +1341,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "M64 profile-specific approved radial target from Alexey's SolidWorks review",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1355,7 +1355,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "M64 profile-specific approved axial target from Alexey's SolidWorks review",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1369,7 +1369,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "M64 profile-specific approved radial target from Alexey's SolidWorks review",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1383,7 +1383,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "M64 profile-specific approved axial target from Alexey's SolidWorks review",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut approved reference",
@@ -1397,7 +1397,7 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "no general proportion limit is approved; M64 uses its profile-specific reviewed dimensions",
-    "step_hash": "e8f0a697ee9951b52a286e82207471ff9655205d5edeabd9e6fab03539993d43"
+    "step_hash": "8d383a91f7653e2a01e2da596bf01fbef745c11aa99bd19edf63118da51897fd"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1411,7 +1411,7 @@
     "tolerance_mm": 0.0,
     "status": "pass",
     "reason": "exactly one valid solid with positive volume",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1425,7 +1425,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "X-axis across-flats extent",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1439,7 +1439,7 @@
     "tolerance_mm": 0.001,
     "status": "pass",
     "reason": "lower and upper bearing planes",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1453,7 +1453,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "derived basic internal minor diameter; exact section z=m/2",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1467,7 +1467,7 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "actual remaining wall measured; no approved general proportion target",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1481,7 +1481,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1495,7 +1495,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "horizontal bore section at the named end-face entrance",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1509,7 +1509,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1523,7 +1523,7 @@
     "tolerance_mm": 0.02,
     "status": "pass",
     "reason": "independent axial bore-entrance transition section",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1537,7 +1537,7 @@
     "tolerance_mm": 0.02,
     "status": "fail",
     "reason": "M64 profile-specific approved radial target from Alexey's SolidWorks review",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1551,7 +1551,7 @@
     "tolerance_mm": 0.02,
     "status": "fail",
     "reason": "M64 profile-specific approved axial target from Alexey's SolidWorks review",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1565,7 +1565,7 @@
     "tolerance_mm": 0.02,
     "status": "fail",
     "reason": "M64 profile-specific approved radial target from Alexey's SolidWorks review",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1579,7 +1579,7 @@
     "tolerance_mm": 0.02,
     "status": "fail",
     "reason": "M64 profile-specific approved axial target from Alexey's SolidWorks review",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
   },
   {
     "configuration": "ISO 4032:not-stated M64x6 normal hex nut legacy negative reference",
@@ -1593,7 +1593,1225 @@
     "tolerance_mm": 0.02,
     "status": "open",
     "reason": "no general proportion limit is approved; M64 uses its profile-specific reviewed dimensions",
-    "step_hash": "9707a0064a9e3a6296c5add6b9fdd60fa3de6eea0041e081ff8c737d9de87b44"
+    "step_hash": "1d2d8f2c54091dce6622aea3ad24b6fccfd7d48c52fada61167748abe2e7d452"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "body.solid",
+    "location": "one solid, B-rep valid, positive volume",
+    "expected_value_mm": 1.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 1.0,
+    "tolerance_mm": 0.0,
+    "status": "pass",
+    "reason": "exactly one valid solid with positive volume",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_diameter",
+    "location": "outer cylindrical head at z mid-height",
+    "expected_value_mm": 10.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 10.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "independent resolved head_diameter",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_height",
+    "location": "Z=0 bearing plane to top face",
+    "expected_value_mm": 6.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.000000000000205,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "datum Z=0 is the lower bearing plane",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.bearing_to_tip",
+    "location": "Z=0 bearing plane to distal tip",
+    "expected_value_mm": 35.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 35.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "length reference is the bearing face",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.socket_af",
+    "location": "usable internal hex section at socket mid-depth",
+    "expected_value_mm": 5.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.000000000000121,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "section through opposite hex flats",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.socket_depth",
+    "location": "top-face plane to flat closed bottom",
+    "expected_value_mm": 3.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 2.9999999999996696,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "closed planar bottom measured below the usable cavity",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.thread_tip",
+    "location": "threaded tip",
+    "expected_value_mm": 5.328720295058176,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.330398494320586,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_top",
+    "location": "upper outer head rim",
+    "expected_value_mm": 0.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.49799999999955347,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_lower",
+    "location": "lower bearing-face rim",
+    "expected_value_mm": 0.3,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.2980000000001368,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.entrance",
+    "location": "hex-socket entrance",
+    "expected_value_mm": 6.2,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.193989999999115,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x35 partial",
+    "representation": "simplified",
+    "feature_id": "socket.thread_transition_input",
+    "location": "resolved selected thread start from bearing-face datum Z=0",
+    "expected_value_mm": 8.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 8.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolver evidence: nominal bearing-face length minus resolved ThreadSpec threaded extent",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x35 partial",
+    "representation": "simplified",
+    "feature_id": "socket.threaded_extent_input",
+    "location": "resolved partial-thread extent from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 26.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolved ThreadSpec input evidence; physical localization is reported separately",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x35 partial",
+    "representation": "simplified",
+    "feature_id": "socket.thread_transition",
+    "location": "bearing-face origin Z=0; selected thread start",
+    "expected_value_mm": 8.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": null,
+    "tolerance_mm": 0.02,
+    "status": "unobservable",
+    "reason": "Simplified shank and thread envelope have equal diameters",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x35 partial",
+    "representation": "simplified",
+    "feature_id": "socket.threaded_extent",
+    "location": "resolved partial-thread extent from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": null,
+    "tolerance_mm": 0.02,
+    "status": "unobservable",
+    "reason": "resolved ThreadSpec provides the extent; STEP cannot localize it because shank and thread diameters are equal",
+    "step_hash": "425a7879b849a53902846248f3d15bf5156237d9f281fed397b311f5e3ff58e2"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "body.solid",
+    "location": "one solid, B-rep valid, positive volume",
+    "expected_value_mm": 1.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 1.0,
+    "tolerance_mm": 0.0,
+    "status": "pass",
+    "reason": "exactly one valid solid with positive volume",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_diameter",
+    "location": "outer cylindrical head at z mid-height",
+    "expected_value_mm": 10.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 10.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "independent resolved head_diameter",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_height",
+    "location": "Z=0 bearing plane to top face",
+    "expected_value_mm": 6.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.000000000000205,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "datum Z=0 is the lower bearing plane",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.bearing_to_tip",
+    "location": "Z=0 bearing plane to distal tip",
+    "expected_value_mm": 35.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 35.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "length reference is the bearing face",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.socket_af",
+    "location": "usable internal hex section at socket mid-depth",
+    "expected_value_mm": 5.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.000000000000121,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "section through opposite hex flats",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.socket_depth",
+    "location": "top-face plane to flat closed bottom",
+    "expected_value_mm": 3.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 2.9999999999996696,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "closed planar bottom measured below the usable cavity",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.thread_tip",
+    "location": "threaded tip",
+    "expected_value_mm": 5.328720295058176,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.330398494320586,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_top",
+    "location": "upper outer head rim",
+    "expected_value_mm": 0.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.49799999999955347,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_lower",
+    "location": "lower bearing-face rim",
+    "expected_value_mm": 0.3,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.2980000000001368,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.entrance",
+    "location": "hex-socket entrance",
+    "expected_value_mm": 6.2,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.193989999999115,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x35 partial",
+    "representation": "visual",
+    "feature_id": "socket.thread_transition_input",
+    "location": "resolved selected thread start from bearing-face datum Z=0",
+    "expected_value_mm": 8.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 8.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolver evidence: nominal bearing-face length minus resolved ThreadSpec threaded extent",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x35 partial",
+    "representation": "visual",
+    "feature_id": "socket.threaded_extent_input",
+    "location": "resolved partial-thread extent from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 26.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolved ThreadSpec input evidence; physical localization is reported separately",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x35 partial",
+    "representation": "visual",
+    "feature_id": "socket.thread_transition_visual_groove",
+    "location": "bearing-adjacent visual groove root centre, measured from bearing face Z=0",
+    "expected_value_mm": 9.6375,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 9.6375,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "named landmark is the root-cylinder centre of the groove nearest the bearing face; expected offset from selected start is 1.1374999999999993 mm",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x35 partial",
+    "representation": "visual",
+    "feature_id": "socket.thread_transition",
+    "location": "selected thread start inferred from bearing-adjacent visual groove root centre",
+    "expected_value_mm": 8.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 8.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "measured groove-centre distance minus its 1.1374999999999993 mm visual-profile offset",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x35 partial",
+    "representation": "visual",
+    "feature_id": "socket.threaded_extent",
+    "location": "bearing-face datum Z=0 to selected thread start, measured from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 26.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "measured extent is nominal length minus the STEP-inferred selected thread start",
+    "step_hash": "bf11ab0c341e85736198bcf282fee03024f7cd99c74c7f412b8ba22159061212"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "body.solid",
+    "location": "one solid, B-rep valid, positive volume",
+    "expected_value_mm": 1.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 1.0,
+    "tolerance_mm": 0.0,
+    "status": "pass",
+    "reason": "exactly one valid solid with positive volume",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_diameter",
+    "location": "outer cylindrical head at z mid-height",
+    "expected_value_mm": 10.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 10.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "independent resolved head_diameter",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_height",
+    "location": "Z=0 bearing plane to top face",
+    "expected_value_mm": 6.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.000000000000205,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "datum Z=0 is the lower bearing plane",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.bearing_to_tip",
+    "location": "Z=0 bearing plane to distal tip",
+    "expected_value_mm": 40.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 40.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "length reference is the bearing face",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.socket_af",
+    "location": "usable internal hex section at socket mid-depth",
+    "expected_value_mm": 5.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.000000000000121,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "section through opposite hex flats",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.socket_depth",
+    "location": "top-face plane to flat closed bottom",
+    "expected_value_mm": 3.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 2.9999999999996696,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "closed planar bottom measured below the usable cavity",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.thread_tip",
+    "location": "threaded tip",
+    "expected_value_mm": 5.328720295058176,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.330398494320586,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_top",
+    "location": "upper outer head rim",
+    "expected_value_mm": 0.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.49799999999955347,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_lower",
+    "location": "lower bearing-face rim",
+    "expected_value_mm": 0.3,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.2980000000001368,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.entrance",
+    "location": "hex-socket entrance",
+    "expected_value_mm": 6.2,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.193989999999115,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x40 partial",
+    "representation": "simplified",
+    "feature_id": "socket.thread_transition_input",
+    "location": "resolved selected thread start from bearing-face datum Z=0",
+    "expected_value_mm": 13.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 13.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolver evidence: nominal bearing-face length minus resolved ThreadSpec threaded extent",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x40 partial",
+    "representation": "simplified",
+    "feature_id": "socket.threaded_extent_input",
+    "location": "resolved partial-thread extent from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 26.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolved ThreadSpec input evidence; physical localization is reported separately",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x40 partial",
+    "representation": "simplified",
+    "feature_id": "socket.thread_transition",
+    "location": "bearing-face origin Z=0; selected thread start",
+    "expected_value_mm": 13.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": null,
+    "tolerance_mm": 0.02,
+    "status": "unobservable",
+    "reason": "Simplified shank and thread envelope have equal diameters",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x40 partial",
+    "representation": "simplified",
+    "feature_id": "socket.threaded_extent",
+    "location": "resolved partial-thread extent from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": null,
+    "tolerance_mm": 0.02,
+    "status": "unobservable",
+    "reason": "resolved ThreadSpec provides the extent; STEP cannot localize it because shank and thread diameters are equal",
+    "step_hash": "10f933fd71ab4a335f50b0f898c3c4c4d371d636557f0e636590af4d990f9e66"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "body.solid",
+    "location": "one solid, B-rep valid, positive volume",
+    "expected_value_mm": 1.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 1.0,
+    "tolerance_mm": 0.0,
+    "status": "pass",
+    "reason": "exactly one valid solid with positive volume",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_diameter",
+    "location": "outer cylindrical head at z mid-height",
+    "expected_value_mm": 10.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 10.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "independent resolved head_diameter",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_height",
+    "location": "Z=0 bearing plane to top face",
+    "expected_value_mm": 6.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.000000000000205,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "datum Z=0 is the lower bearing plane",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.bearing_to_tip",
+    "location": "Z=0 bearing plane to distal tip",
+    "expected_value_mm": 40.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 40.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "length reference is the bearing face",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.socket_af",
+    "location": "usable internal hex section at socket mid-depth",
+    "expected_value_mm": 5.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.000000000000121,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "section through opposite hex flats",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.socket_depth",
+    "location": "top-face plane to flat closed bottom",
+    "expected_value_mm": 3.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 2.9999999999996696,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "closed planar bottom measured below the usable cavity",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.thread_tip",
+    "location": "threaded tip",
+    "expected_value_mm": 5.328720295058176,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.330398494320586,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_top",
+    "location": "upper outer head rim",
+    "expected_value_mm": 0.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.49799999999955347,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_lower",
+    "location": "lower bearing-face rim",
+    "expected_value_mm": 0.3,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.2980000000001368,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.entrance",
+    "location": "hex-socket entrance",
+    "expected_value_mm": 6.2,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.193989999999115,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x40 partial",
+    "representation": "visual",
+    "feature_id": "socket.thread_transition_input",
+    "location": "resolved selected thread start from bearing-face datum Z=0",
+    "expected_value_mm": 13.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 13.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolver evidence: nominal bearing-face length minus resolved ThreadSpec threaded extent",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x40 partial",
+    "representation": "visual",
+    "feature_id": "socket.threaded_extent_input",
+    "location": "resolved partial-thread extent from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 26.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolved ThreadSpec input evidence; physical localization is reported separately",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x40 partial",
+    "representation": "visual",
+    "feature_id": "socket.thread_transition_visual_groove",
+    "location": "bearing-adjacent visual groove root centre, measured from bearing face Z=0",
+    "expected_value_mm": 14.6375,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 14.6375,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "named landmark is the root-cylinder centre of the groove nearest the bearing face; expected offset from selected start is 1.1374999999999993 mm",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x40 partial",
+    "representation": "visual",
+    "feature_id": "socket.thread_transition",
+    "location": "selected thread start inferred from bearing-adjacent visual groove root centre",
+    "expected_value_mm": 13.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 13.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "measured groove-centre distance minus its 1.1374999999999993 mm visual-profile offset",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x40 partial",
+    "representation": "visual",
+    "feature_id": "socket.threaded_extent",
+    "location": "bearing-face datum Z=0 to selected thread start, measured from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 26.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "measured extent is nominal length minus the STEP-inferred selected thread start",
+    "step_hash": "094d06d3639621c2b8d7822c5639fef6e59b36c889bbcd8384eb448b73d5430b"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "body.solid",
+    "location": "one solid, B-rep valid, positive volume",
+    "expected_value_mm": 1.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 1.0,
+    "tolerance_mm": 0.0,
+    "status": "pass",
+    "reason": "exactly one valid solid with positive volume",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_diameter",
+    "location": "outer cylindrical head at z mid-height",
+    "expected_value_mm": 10.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 10.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "independent resolved head_diameter",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_height",
+    "location": "Z=0 bearing plane to top face",
+    "expected_value_mm": 6.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.000000000000205,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "datum Z=0 is the lower bearing plane",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.bearing_to_tip",
+    "location": "Z=0 bearing plane to distal tip",
+    "expected_value_mm": 60.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 60.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "length reference is the bearing face",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.socket_af",
+    "location": "usable internal hex section at socket mid-depth",
+    "expected_value_mm": 5.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.000000000000121,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "section through opposite hex flats",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.socket_depth",
+    "location": "top-face plane to flat closed bottom",
+    "expected_value_mm": 3.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 2.9999999999996696,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "closed planar bottom measured below the usable cavity",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.thread_tip",
+    "location": "threaded tip",
+    "expected_value_mm": 5.328720295058176,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.330398494320586,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_top",
+    "location": "upper outer head rim",
+    "expected_value_mm": 0.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.49799999999955347,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.head_lower",
+    "location": "lower bearing-face rim",
+    "expected_value_mm": 0.3,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.2980000000001368,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "simplified",
+    "feature_id": "socket.entrance",
+    "location": "hex-socket entrance",
+    "expected_value_mm": 6.2,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.193989999999115,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x60 partial",
+    "representation": "simplified",
+    "feature_id": "socket.thread_transition_input",
+    "location": "resolved selected thread start from bearing-face datum Z=0",
+    "expected_value_mm": 33.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 33.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolver evidence: nominal bearing-face length minus resolved ThreadSpec threaded extent",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x60 partial",
+    "representation": "simplified",
+    "feature_id": "socket.threaded_extent_input",
+    "location": "resolved partial-thread extent from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 26.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolved ThreadSpec input evidence; physical localization is reported separately",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x60 partial",
+    "representation": "simplified",
+    "feature_id": "socket.thread_transition",
+    "location": "bearing-face origin Z=0; selected thread start",
+    "expected_value_mm": 33.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": null,
+    "tolerance_mm": 0.02,
+    "status": "unobservable",
+    "reason": "Simplified shank and thread envelope have equal diameters",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x60 partial",
+    "representation": "simplified",
+    "feature_id": "socket.threaded_extent",
+    "location": "resolved partial-thread extent from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": null,
+    "tolerance_mm": 0.02,
+    "status": "unobservable",
+    "reason": "resolved ThreadSpec provides the extent; STEP cannot localize it because shank and thread diameters are equal",
+    "step_hash": "3287ecfde36a86255d835be15c12d8667e941c6ad35f0ecbac3abd48a63d8fc1"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "body.solid",
+    "location": "one solid, B-rep valid, positive volume",
+    "expected_value_mm": 1.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 1.0,
+    "tolerance_mm": 0.0,
+    "status": "pass",
+    "reason": "exactly one valid solid with positive volume",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_diameter",
+    "location": "outer cylindrical head at z mid-height",
+    "expected_value_mm": 10.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 10.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "independent resolved head_diameter",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_height",
+    "location": "Z=0 bearing plane to top face",
+    "expected_value_mm": 6.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.000000000000205,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "datum Z=0 is the lower bearing plane",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.bearing_to_tip",
+    "location": "Z=0 bearing plane to distal tip",
+    "expected_value_mm": 60.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 60.0,
+    "tolerance_mm": 0.001,
+    "status": "pass",
+    "reason": "length reference is the bearing face",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.socket_af",
+    "location": "usable internal hex section at socket mid-depth",
+    "expected_value_mm": 5.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.000000000000121,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "section through opposite hex flats",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.socket_depth",
+    "location": "top-face plane to flat closed bottom",
+    "expected_value_mm": 3.0,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 2.9999999999996696,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "closed planar bottom measured below the usable cavity",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.thread_tip",
+    "location": "threaded tip",
+    "expected_value_mm": 5.328720295058176,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 5.330398494320586,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_top",
+    "location": "upper outer head rim",
+    "expected_value_mm": 0.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.49799999999955347,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.head_lower",
+    "location": "lower bearing-face rim",
+    "expected_value_mm": 0.3,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 0.2980000000001368,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004",
+    "representation": "visual",
+    "feature_id": "socket.entrance",
+    "location": "hex-socket entrance",
+    "expected_value_mm": 6.2,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 6.193989999999115,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "feature measured independently at its named datum",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x60 partial",
+    "representation": "visual",
+    "feature_id": "socket.thread_transition_input",
+    "location": "resolved selected thread start from bearing-face datum Z=0",
+    "expected_value_mm": 33.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 33.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolver evidence: nominal bearing-face length minus resolved ThreadSpec threaded extent",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x60 partial",
+    "representation": "visual",
+    "feature_id": "socket.threaded_extent_input",
+    "location": "resolved partial-thread extent from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 26.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "resolved ThreadSpec input evidence; physical localization is reported separately",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x60 partial",
+    "representation": "visual",
+    "feature_id": "socket.thread_transition_visual_groove",
+    "location": "bearing-adjacent visual groove root centre, measured from bearing face Z=0",
+    "expected_value_mm": 34.6375,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 34.6375,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "named landmark is the root-cylinder centre of the groove nearest the bearing face; expected offset from selected start is 1.1374999999999993 mm",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x60 partial",
+    "representation": "visual",
+    "feature_id": "socket.thread_transition",
+    "location": "selected thread start inferred from bearing-adjacent visual groove root centre",
+    "expected_value_mm": 33.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 33.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "measured groove-centre distance minus its 1.1374999999999993 mm visual-profile offset",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
+  },
+  {
+    "configuration": "ISO 4762:2004 M6x60 partial",
+    "representation": "visual",
+    "feature_id": "socket.threaded_extent",
+    "location": "bearing-face datum Z=0 to selected thread start, measured from distal tip",
+    "expected_value_mm": 26.5,
+    "expected_min_mm": null,
+    "expected_max_mm": null,
+    "actual_measurement": 26.5,
+    "tolerance_mm": 0.02,
+    "status": "pass",
+    "reason": "measured extent is nominal length minus the STEP-inferred selected thread start",
+    "step_hash": "17b2aa7fee191106cdd911ebc33b25e454f37a0d2c628057fa6325fc23fbfd18"
   },
   {
     "configuration": "SYNTH 9070:M6x20",

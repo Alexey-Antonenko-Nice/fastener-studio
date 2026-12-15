@@ -90,23 +90,74 @@ def load_feature_checklists(project_root: Path | str) -> dict[str, object]:
 
 def validate_variant_coverage(project_root: Path | str) -> dict[str, object]:
     root = Path(project_root)
-    path = root / "docs" / "inspection" / "variant-coverage.csv"
-    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+    directory = root / "docs" / "inspection"
+    with (directory / "variant-inventory.csv").open("r", encoding="utf-8-sig", newline="") as stream:
+        inventory_rows = list(csv.DictReader(stream))
+    with (directory / "variant-coverage.csv").open("r", encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    ids = [row["variant_id"] for row in rows]
-    duplicates = sorted({value for value in ids if ids.count(value) > 1})
     payload = load_feature_checklists(root)
+    inventory_ids = [row["form_id"] for row in inventory_rows]
+    coverage_ids = [row["variant_id"] for row in rows]
+    checklist_ids = [row["variant_id"] for row in payload["variants"]]
+    inventory_set = set(inventory_ids)
+    checklist_set = set(checklist_ids)
+    duplicate_inventory_ids = sorted({
+        value for value in inventory_ids if inventory_ids.count(value) > 1
+    })
+    duplicate_checklist_ids = sorted({
+        value for value in checklist_ids if checklist_ids.count(value) > 1
+    })
+    duplicate_coverage_ids = sorted({
+        value for value in coverage_ids if coverage_ids.count(value) > 1
+    })
     modules = {row["module_id"] for row in payload["modules"]}
     missing_modules = sorted({
         module
-        for row in rows
-        for module in row["checklist_modules"].split(";")
+        for variant in payload["variants"]
+        for module in variant["checklist_modules"]
         if module not in modules
     })
+    documented_count = sum(
+        variant["checklist_status"] == "documented"
+        for variant in payload["variants"]
+    )
+    executable_variants = sorted(
+        variant["variant_id"]
+        for variant in payload["variants"]
+        if variant["step_inspection_status"] == "executable_for_reviewed_profile"
+    )
+    missing_ids = sorted(inventory_set - checklist_set)
+    extra_ids = sorted(checklist_set - inventory_set)
+    missing_coverage_ids = sorted(inventory_set - set(coverage_ids))
+    extra_coverage_ids = sorted(set(coverage_ids) - inventory_set)
+    ok = (
+        len(inventory_ids) == len(set(inventory_ids)) == 57
+        and len(coverage_ids) == len(set(coverage_ids)) == 57
+        and len(checklist_ids) == len(set(checklist_ids)) == 57
+        and not missing_ids
+        and not extra_ids
+        and not missing_coverage_ids
+        and not extra_coverage_ids
+        and not duplicate_inventory_ids
+        and not duplicate_checklist_ids
+        and not duplicate_coverage_ids
+        and not missing_modules
+    )
     return {
-        "row_count": len(rows),
-        "unique_variant_count": len(set(ids)),
-        "duplicate_variant_ids": duplicates,
+        "inventory_row_count": len(inventory_rows),
+        "checklist_registry_count": len(checklist_ids),
+        "coverage_row_count": len(rows),
+        "missing_variant_ids": missing_ids,
+        "extra_variant_ids": extra_ids,
+        "missing_coverage_ids": missing_coverage_ids,
+        "extra_coverage_ids": extra_coverage_ids,
+        "duplicate_inventory_ids": duplicate_inventory_ids,
+        "duplicate_checklist_ids": duplicate_checklist_ids,
+        "duplicate_coverage_ids": duplicate_coverage_ids,
+        "documented_variant_count": documented_count,
+        "executable_step_inspection_count": len(executable_variants),
+        "executable_step_inspection_variants": executable_variants,
+        "not_yet_executable_variant_ids": sorted(checklist_set - set(executable_variants)),
         "missing_modules": missing_modules,
-        "ok": len(rows) == len(set(ids)) == 57 and not duplicates and not missing_modules,
+        "ok": ok,
     }

@@ -30,6 +30,7 @@ from fastener_studio.domain.resolved import ResolvedDimension
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "datasets"
 M64_FIXTURES = ROOT / "tests" / "fixtures" / "inspection-m64"
+PARTIAL_SOCKET_FIXTURES = ROOT / "tests" / "fixtures" / "inspection-iso4762"
 
 
 def m64_reference(catalogue, representation, *, legacy=False):
@@ -61,9 +62,33 @@ def m64_reference(catalogue, representation, *, legacy=False):
     return resolved, geometry
 
 
+def partial_socket_reference(catalogue, length, representation):
+    resolved = resolve(
+        catalogue,
+        HeadedSelection(
+            head=HeadGeometry.CYLINDRICAL,
+            drive=DriveType.INTERNAL_HEX,
+            diameter_um=parse_length_um("6"),
+            pitch_um=parse_length_um("1"),
+            length_um=parse_length_um(str(length)),
+            thread_coverage=ThreadCoverage.PARTIAL,
+            standard_preference=StandardPreference(
+                "ISO", "4762", edition="2004",
+                dataset_id="inspection-iso4762-partial",
+            ),
+        ),
+    )
+    geometry = build_socket_head_fastener(
+        resolved,
+        GeometryOptions(thread_representation=representation),
+    )
+    return resolved, geometry
+
+
 def main() -> int:
     catalogue = load_catalogue(FIXTURES)
     m64_catalogue = load_catalogue(M64_FIXTURES)
+    partial_socket_catalogue = load_catalogue(PARTIAL_SOCKET_FIXTURES)
     accepted_socket = resolve(
         catalogue,
         HeadedSelection(
@@ -138,6 +163,23 @@ def main() -> int:
                     m64, m64_geometry.solid, representation.value, m64_step
                 ))
 
+        for length in (35, 40, 60):
+            for representation in (
+                ThreadRepresentation.SIMPLIFIED,
+                ThreadRepresentation.VISUAL,
+            ):
+                partial, partial_geometry = partial_socket_reference(
+                    partial_socket_catalogue, length, representation
+                )
+                inspect_resolved_requirements(partial)
+                partial_step = export_step(
+                    partial_geometry.solid,
+                    temp_path / f"iso4762-m6x{length}-{representation.value}.step",
+                )
+                reports.extend(row.to_dict() for row in inspect_reimported_step(
+                    partial, partial_geometry.solid, representation.value, partial_step
+                ))
+
         missing_socket = dict(accepted_socket.dimensions)
         missing_socket.pop("head_lower_chamfer_axial")
         try:
@@ -165,6 +207,7 @@ def main() -> int:
     unobservable = sum(row["status"] == "unobservable" for row in reports)
     open_rows = sum(row["status"] == "open" for row in reports)
     m64_results = {}
+    partial_results = {}
     outer_chamfer_ids = (
         "nut.external_top",
         "nut.external_top_depth",
@@ -193,6 +236,51 @@ def main() -> int:
                     if row["feature_id"] in outer_chamfer_ids
                 },
             }
+    for length, expected_start in ((35, 8.5), (40, 13.5), (60, 33.5)):
+        partial_results[f"M6x{length}"] = {}
+        for representation in ("simplified", "visual"):
+            case_rows = [
+                row for row in reports
+                if f"M6x{length} partial" in row["configuration"]
+                and row["representation"] == representation
+            ]
+            transition = next(
+                row for row in case_rows
+                if row["feature_id"] == "socket.thread_transition"
+            )
+            transition_input = next(
+                row for row in case_rows
+                if row["feature_id"] == "socket.thread_transition_input"
+            )
+            extent_input = next(
+                row for row in case_rows
+                if row["feature_id"] == "socket.threaded_extent_input"
+            )
+            extent = next(
+                row for row in case_rows
+                if row["feature_id"] == "socket.threaded_extent"
+            )
+            groove = next(
+                (
+                    row for row in case_rows
+                    if row["feature_id"] == "socket.thread_transition_visual_groove"
+                ),
+                None,
+            )
+            partial_results[f"M6x{length}"][representation] = {
+                "selected_thread_start_mm": transition["expected_value_mm"],
+                "expected_thread_start_mm": expected_start,
+                "threaded_extent_mm": extent["expected_value_mm"],
+                "thread_start_input_status": transition_input["status"],
+                "threaded_extent_input_status": extent_input["status"],
+                "transition_status": transition["status"],
+                "transition_measurement_mm": transition["actual_measurement"],
+                "bearing_adjacent_groove_center_mm": (
+                    groove["actual_measurement"] if groove else None
+                ),
+                "bearing_adjacent_groove_status": groove["status"] if groove else None,
+                "threaded_extent_status": extent["status"],
+            }
     print(json.dumps({
         "report": str(sample),
         "passed": passed,
@@ -200,6 +288,7 @@ def main() -> int:
         "unobservable": unobservable,
         "open": open_rows,
         "m64_references": m64_results,
+        "partial_thread_controls": partial_results,
     }, indent=2))
     return 0
 

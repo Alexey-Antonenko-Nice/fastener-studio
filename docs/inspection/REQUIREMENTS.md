@@ -6,11 +6,19 @@ approval and does not certify manufacturing conformity.
 
 ## 57-variant inventory
 
-`variant-coverage.csv` contains exactly 57 unique inventory IDs. The inventory
-is derived from the existing candidate-standard catalogue: 45 candidate
-identities followed by 12 representative ISO/DIN counterpart identities.
-Entries with no edition or dimensional profile remain `unresolved`; they are
-checklisted but have no executable dimensional target.
+`variant-inventory.csv` is the assignment inventory snapshot from
+`standard-data-inventory/engine-forms.csv`; its `form_id` is the exact variant
+identity. `checklists.json` registers every inventory `form_id` once, and
+`variant-coverage.csv` plus `variant-coverage-audit.json` record the exact-ID
+comparison: 57 inventory IDs, 57 registry entries, zero missing IDs, zero extra
+IDs and zero duplicates in the inventory, registry or coverage CSV. Do not
+substitute standard designations or generated sequence IDs for these form IDs.
+
+All 57 variants have a documented checklist-module mapping. Executable STEP
+feature inspections currently exist for two profiles only:
+`head:cylindrical:internal_hex` (reviewed ISO 4762 socket-head screw profile)
+and `nut:hex` (reviewed normal hex nut profile). The other 55 mappings are
+documentation coverage, not executable STEP inspection claims.
 
 Shared modules are:
 
@@ -35,10 +43,19 @@ Executable inputs and STEP locations:
 - head diameter and height, bearing-face-to-tip length;
 - socket across-flats at mid-depth and usable depth.
 
-The M6×35, M6×40 and M6×60 resolved thread starts are 8.5, 13.5 and
-33.5 mm from the bearing-face datum `Z=0`. The selected start is input evidence.
-The first visual groove is a separate landmark. In Simplified there is no
-diameter transition, so the check reports `unobservable`.
+Portable regression fixtures cover M6×35, M6×40 and M6×60, each with a
+26.5 mm resolved threaded extent. The selected thread starts are respectively
+8.5, 13.5 and 33.5 mm from the bearing-face datum `Z=0` (nominal length minus
+threaded extent).
+
+For Visual STEP, the inspected landmark is the **root-cylinder centre of the
+groove nearest the bearing face**, not the first groove from the distal tip.
+The model's visual-groove convention places that landmark 1.1375 mm beyond
+the selected start for these controls; the measurement subtracts this offset
+to check the selected transition and infer the 26.5 mm extent. For Simplified
+STEP, the resolved start and extent remain recorded as input evidence, while
+both physical locations are `unobservable` because shank and thread-envelope
+diameters are equal.
 
 ### Normal hex nuts
 

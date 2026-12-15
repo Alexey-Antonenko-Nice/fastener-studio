@@ -8,10 +8,11 @@ import statistics
 from pathlib import Path
 from typing import Any
 
+from ..domain.metric_thread import external_basic_profile
 from ..domain.resolved import ResolvedFastener
 from ..export.step import export_step, import_step
 from ..geometry.measure import measure_shape
-from ..geometry.validation import inner_section_extents, slice_extents
+from ..geometry.validation import cylindrical_bands, inner_section_extents, slice_extents
 from .checklists import FeatureReportRow
 
 M64_APPROVED_EXTERNAL_CHAMFER_RADIAL_MM = 6.60
@@ -97,6 +98,52 @@ def _measure_external_chamfer_depth(
         if at_end:
             depths.append(float(bounds.zlen))
     return statistics.median(depths) if depths else None
+
+
+def _visual_head_side_groove_offset(
+    threaded_extent_mm: float,
+    end_chamfer_length_mm: float,
+    pitch_mm: float,
+    diameter_mm: float,
+) -> float:
+    """Expected offset from selected thread start to the nearest groove-root centre."""
+
+    region_length = threaded_extent_mm - end_chamfer_length_mm
+    groove_count = math.floor((region_length + 1e-9) / pitch_mm)
+    if groove_count < 1:
+        raise ValueError("Visual thread control must contain at least one complete groove.")
+    tail = region_length - groove_count * pitch_mm
+    if 0 <= tail < 1e-9:
+        tail = 0.0
+    elif tail < 0.02 * pitch_mm and groove_count > 1:
+        groove_count -= 1
+    profile = external_basic_profile(diameter_mm, pitch_mm)
+    center_from_period_start = (
+        profile.crest_width_mm
+        + profile.flank_axial_mm
+        + profile.root_width_mm / 2.0
+    )
+    return region_length - (
+        (groove_count - 1) * pitch_mm + center_from_period_start
+    )
+
+
+def _measure_bearing_adjacent_visual_groove_center(
+    solid: Any,
+    *,
+    root_diameter_mm: float,
+    pitch_mm: float,
+) -> float | None:
+    bands = [
+        band
+        for band in cylindrical_bands(solid)
+        if abs(band["radius_mm"] - root_diameter_mm / 2.0) <= 0.002
+        and band["z_center_mm"] < 0.0
+        and abs(band["z_length_mm"] - pitch_mm / 4.0) <= 0.01
+    ]
+    if not bands:
+        return None
+    return -max(band["z_center_mm"] for band in bands)
 
 
 def inspect_reimported_step(
@@ -254,17 +301,121 @@ def inspect_reimported_step(
                                        "pass" if passed else "fail",
                                        "feature measured independently at its named datum"))
 
-        threaded_start = resolved.selection.get("thread_start_mm")
-        if threaded_start is not None:
+        if (
+            resolved.thread is not None
+            and resolved.thread.coverage == "partial"
+            and resolved.thread.threaded_length_um is not None
+            and resolved.length is not None
+        ):
+            length_mm = resolved.length.nominal_um / 1000.0
+            threaded_extent_mm = resolved.thread.threaded_length_um / 1000.0
+            threaded_start = length_mm - threaded_extent_mm
+            configuration += (
+                f" M{resolved.thread.diameter_um / 1000:g}x{length_mm:g} partial"
+            )
+            rows.append(_solid_row(
+                configuration,
+                representation,
+                "socket.thread_transition_input",
+                "resolved selected thread start from bearing-face datum Z=0",
+                threaded_start,
+                threaded_start,
+                tol,
+                step_hash,
+                "pass",
+                "resolver evidence: nominal bearing-face length minus resolved ThreadSpec threaded extent",
+            ))
+            rows.append(_solid_row(
+                configuration,
+                representation,
+                "socket.threaded_extent_input",
+                "resolved partial-thread extent from distal tip",
+                threaded_extent_mm,
+                threaded_extent_mm,
+                tol,
+                step_hash,
+                "pass",
+                "resolved ThreadSpec input evidence; physical localization is reported separately",
+            ))
             if representation == "simplified":
                 rows.append(_solid_row(configuration, representation, "socket.thread_transition", "bearing-face origin Z=0; selected thread start",
                                        float(threaded_start), None, tol, step_hash, "unobservable",
                                        "Simplified shank and thread envelope have equal diameters"))
+                rows.append(_solid_row(configuration, representation, "socket.threaded_extent", "resolved partial-thread extent from distal tip",
+                                       threaded_extent_mm, None, tol, step_hash, "unobservable",
+                                       "resolved ThreadSpec provides the extent; STEP cannot localize it because shank and thread diameters are equal"))
             else:
-                metadata = getattr(solid, "metadata", {}) if hasattr(solid, "metadata") else {}
-                rows.append(_solid_row(configuration, representation, "socket.thread_transition", "bearing-face origin Z=0; first groove",
-                                       float(threaded_start), None, tol, step_hash, "open",
-                                       "Visual first groove and selected thread start are distinct landmarks"))
+                pitch_mm = resolved.thread.pitch_um / 1000.0
+                diameter_mm = resolved.thread.diameter_um / 1000.0
+                end_chamfer_length = _dimension(resolved, "end_chamfer_length")
+                profile = external_basic_profile(diameter_mm, pitch_mm)
+                offset_mm = (
+                    _visual_head_side_groove_offset(
+                        threaded_extent_mm,
+                        end_chamfer_length,
+                        pitch_mm,
+                        diameter_mm,
+                    )
+                    if end_chamfer_length is not None
+                    else None
+                )
+                groove_center = _measure_bearing_adjacent_visual_groove_center(
+                    reimported,
+                    root_diameter_mm=profile.root_diameter_mm,
+                    pitch_mm=pitch_mm,
+                )
+                inferred_start = (
+                    groove_center - offset_mm
+                    if groove_center is not None and offset_mm is not None
+                    else None
+                )
+                inferred_extent = (
+                    length_mm - inferred_start if inferred_start is not None else None
+                )
+                groove_expected = (
+                    float(threaded_start) + offset_mm
+                    if offset_mm is not None
+                    else None
+                )
+                rows.append(_solid_row(
+                    configuration,
+                    representation,
+                    "socket.thread_transition_visual_groove",
+                    "bearing-adjacent visual groove root centre, measured from bearing face Z=0",
+                    groove_expected,
+                    groove_center,
+                    tol,
+                    step_hash,
+                    "pass" if groove_center is not None and groove_expected is not None
+                    and abs(groove_center - groove_expected) <= tol else "fail",
+                    f"named landmark is the root-cylinder centre of the groove nearest the bearing face; expected offset from selected start is {offset_mm!r} mm",
+                ))
+                rows.append(_solid_row(
+                    configuration,
+                    representation,
+                    "socket.thread_transition",
+                    "selected thread start inferred from bearing-adjacent visual groove root centre",
+                    float(threaded_start),
+                    inferred_start,
+                    tol,
+                    step_hash,
+                    "pass" if inferred_start is not None
+                    and abs(inferred_start - threaded_start) <= tol else "fail",
+                    f"measured groove-centre distance minus its {offset_mm!r} mm visual-profile offset",
+                ))
+                rows.append(_solid_row(
+                    configuration,
+                    representation,
+                    "socket.threaded_extent",
+                    "bearing-face datum Z=0 to selected thread start, measured from distal tip",
+                    threaded_extent_mm,
+                    inferred_extent,
+                    tol,
+                    step_hash,
+                    "pass" if inferred_extent is not None
+                    and abs(inferred_extent - threaded_extent_mm) <= tol else "fail",
+                    "measured extent is nominal length minus the STEP-inferred selected thread start",
+                ))
 
     if category == "nut" and variant.nut_geometry == "hex":
         width = _dimension(resolved, "width_across_flats")

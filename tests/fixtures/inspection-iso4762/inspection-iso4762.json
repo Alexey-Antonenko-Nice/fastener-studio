@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.3",
+  "dataset_id": "inspection-iso4762-partial",
+  "dataset_revision": "partial-controls-1",
+  "standard": {
+    "system": "ISO",
+    "number": "4762",
+    "part": null,
+    "edition": "2004",
+    "form": null
+  },
+  "category": "headed_fastener",
+  "units": "mm",
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6g"
+  },
+  "variants": [
+    {
+      "head": "cylindrical",
+      "drive": "internal_hex"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "6",
+      "pitch": "1",
+      "dimensions": {
+        "head_diameter": {
+          "nominal": "10"
+        },
+        "head_height": {
+          "nominal": "6"
+        },
+        "drive_recess_across_flats": {
+          "nominal": "5"
+        },
+        "drive_recess_depth": {
+          "nominal": "3"
+        },
+        "head_top_chamfer_radial": {
+          "nominal": "0.5"
+        },
+        "head_top_chamfer_axial": {
+          "nominal": "0.5"
+        },
+        "head_lower_chamfer_radial": {
+          "nominal": "0.3"
+        },
+        "head_lower_chamfer_axial": {
+          "nominal": "0.3"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "nominal": "6.2"
+        },
+        "socket_entrance_chamfer_depth": {
+          "nominal": "0.4"
+        },
+        "transition_radius": {
+          "nominal": "0.25"
+        },
+        "transition_envelope_diameter": {
+          "nominal": "9.0"
+        },
+        "shank_diameter": {
+          "nominal": "6"
+        },
+        "end_chamfer_length": {
+          "nominal": "0.8"
+        },
+        "end_chamfer_angle_deg": {
+          "nominal": "40"
+        }
+      },
+      "lengths": [
+        {
+          "length": "35",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "26.5"
+        },
+        {
+          "length": "40",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "26.5"
+        },
+        {
+          "length": "60",
+          "thread_coverage": [
+            "partial"
+          ],
+          "threaded_length": "26.5"
+        }
+      ]
+    }
+  ],
+  "rules": {
+    "length_reference": "from_bearing_face",
+    "thread_coverage": [
+      "partial"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  },
+  "provenance": {
+    "source": {
+      "id": "portable-iso4762-partial-inspection-fixture",
+      "description": "Portable regression-only M6 partial-thread control profile. The selected lengths and threaded extent are explicit fixture values, not publication claims.",
+      "location": "tests/fixtures/inspection-iso4762/inspection-iso4762.json"
+    },
+    "verification": {
+      "status": "synthetic"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "catalogue_scope": "test_only"
+    },
+    "notes": [
+      "M6x35, M6x40 and M6x60 each select a 26.5 mm threaded extent.",
+      "The shank diameter equals the nominal thread diameter, so Simplified STEP cannot show the physical partial-thread transition.",
+      "Visual STEP uses non-helical annular grooves as a visual convention only."
+    ]
+  }
+}

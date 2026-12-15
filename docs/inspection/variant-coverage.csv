@@ -1,0 +1,58 @@
+﻿variant_id,category,family,checklist_modules,checklist_documented,executable_step_inspection,inspection_profile_id,generator_supported,schema_classified,form_qualifier,remaining_gap
+head:hex:external_hex,headed_fastener,hex bolts,body;head;drive;thread,yes,no,,yes,yes,,edition-specific dimensions and size/length matrix; model limits and drive geometry require review
+head:flanged_hex:external_hex,headed_fastener,hex bolts,body;head;drive;thread;flange,yes,no,,yes,yes,,edition-specific dimensions and size/length matrix; model limits and drive geometry require review
+head:cylindrical:internal_hex,headed_fastener,socket/other headed screws,body;head;drive;thread,yes,yes,iso4762_socket_head_screw,yes,yes,,edition-specific dimensions and size/length matrix; model limits and drive geometry require review
+head:cylindrical:hexalobular,headed_fastener,socket/other headed screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:low_cylindrical:internal_hex,headed_fastener,socket/other headed screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:low_cylindrical:hexalobular,headed_fastener,socket/other headed screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:cheese:slotted,headed_fastener,socket/other headed screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:countersunk:internal_hex,headed_fastener,countersunk screws,body;head;drive;thread,yes,no,,yes,yes,,edition-specific dimensions and size/length matrix; model limits and drive geometry require review
+head:countersunk:slotted,headed_fastener,countersunk screws,body;head;drive;thread,yes,no,,yes,yes,,edition-specific dimensions and size/length matrix; model limits and drive geometry require review
+head:countersunk:phillips,headed_fastener,countersunk screws,body;head;drive;thread,yes,no,,yes,yes,,edition-specific dimensions and size/length matrix; model limits and drive geometry require review
+head:countersunk:pozidriv,headed_fastener,countersunk screws,body;head;drive;thread,yes,no,,yes,yes,,edition-specific dimensions and size/length matrix; model limits and drive geometry require review
+head:countersunk:hexalobular,headed_fastener,countersunk screws,body;head;drive;thread,yes,no,,yes,yes,,edition-specific dimensions and size/length matrix; model limits and drive geometry require review
+head:raised_countersunk:slotted,headed_fastener,countersunk screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:raised_countersunk:phillips,headed_fastener,countersunk screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:raised_countersunk:pozidriv,headed_fastener,countersunk screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:button:internal_hex,headed_fastener,socket/other headed screws,body;head;drive;thread,yes,no,,yes,yes,,edition-specific dimensions and size/length matrix; model limits and drive geometry require review
+head:button:hexalobular,headed_fastener,socket/other headed screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:flanged_button:internal_hex,headed_fastener,socket/other headed screws,body;head;drive;thread;flange,yes,no,,yes,yes,,edition-specific dimensions and size/length matrix; model limits and drive geometry require review
+head:flanged_button:hexalobular,headed_fastener,socket/other headed screws,body;head;drive;thread;flange,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:pan:slotted,headed_fastener,socket/other headed screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:pan:phillips,headed_fastener,socket/other headed screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:pan:pozidriv,headed_fastener,socket/other headed screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+head:pan:hexalobular,headed_fastener,socket/other headed screws,body;head;drive;thread,yes,no,,no,yes,,generator dispatch/cutter and edition-specific dimensions/lengths
+set:flat:internal_hex,set_screw,set screws,body;point;drive;thread,yes,no,,yes,yes,,point and drive dimensions; pitch and size/length matrix
+set:flat:slotted,set_screw,set screws,body;point;drive;thread,yes,no,,yes,yes,,point and drive dimensions; pitch and size/length matrix
+set:flat:hexalobular,set_screw,set screws,body;point;drive;thread,yes,no,,no,yes,,point and drive dimensions; pitch and size/length matrix; hexalobular generator
+set:cone:internal_hex,set_screw,set screws,body;point;drive;thread,yes,no,,yes,yes,,point and drive dimensions; pitch and size/length matrix
+set:cone:slotted,set_screw,set screws,body;point;drive;thread,yes,no,,yes,yes,,point and drive dimensions; pitch and size/length matrix
+set:cone:hexalobular,set_screw,set screws,body;point;drive;thread,yes,no,,no,yes,,point and drive dimensions; pitch and size/length matrix; hexalobular generator
+set:dog:internal_hex,set_screw,set screws,body;point;drive;thread,yes,no,,yes,yes,,point and drive dimensions; pitch and size/length matrix
+set:dog:slotted,set_screw,set screws,body;point;drive;thread,yes,no,,yes,yes,,point and drive dimensions; pitch and size/length matrix
+set:dog:hexalobular,set_screw,set screws,body;point;drive;thread,yes,no,,no,yes,,point and drive dimensions; pitch and size/length matrix; hexalobular generator
+set:cup:internal_hex,set_screw,set screws,body;point;drive;thread,yes,no,,yes,yes,,point and drive dimensions; pitch and size/length matrix
+set:cup:slotted,set_screw,set screws,body;point;drive;thread,yes,no,,yes,yes,,point and drive dimensions; pitch and size/length matrix
+set:cup:hexalobular,set_screw,set screws,body;point;drive;thread,yes,no,,no,yes,,point and drive dimensions; pitch and size/length matrix; hexalobular generator
+nut:hex,nut,nuts,body;nut;thread,yes,yes,normal_hex_nut,yes,yes,,"size-specific flats, height, pitch and form evidence"
+nut:thin_hex,nut,nuts,body;nut;thread,yes,no,,yes,yes,,"size-specific flats, height, pitch and form evidence"
+nut:nylon_insert_lock,nut,nuts,body;nut;thread,yes,no,,no,yes,,"size-specific flats, height, pitch and form evidence; generator"
+nut:all_metal_lock,nut,nuts,body;nut;thread,yes,no,,no,yes,,"size-specific flats, height, pitch and form evidence; generator"
+nut:flanged,nut,nuts,body;nut;thread;flange,yes,no,,yes,yes,,"size-specific flats, height, pitch and form evidence"
+nut:cap,nut,nuts,body;nut;thread,yes,no,,no,yes,,"size-specific flats, height, pitch and form evidence; generator"
+nut:coupling,nut,nuts,body;nut;thread,yes,no,,no,yes,,"size-specific flats, height, pitch and form evidence; generator"
+nut:wing,nut,nuts,body;nut;thread,yes,no,,no,yes,,"size-specific flats, height, pitch and form evidence; generator"
+nut:weld,nut,nuts,body;nut;thread,yes,no,,no,yes,,"size-specific flats, height, pitch and form evidence; generator"
+washer:flat,washer,washers,body,yes,no,,yes,yes,,"edition-specific bore, OD, thickness and edge/form evidence"
+washer:small_flat,washer,washers,body,yes,no,,no,yes,,"edition-specific bore, OD, thickness and edge/form evidence; generator"
+washer:large_flat,washer,washers,body,yes,no,,yes,yes,,"edition-specific bore, OD, thickness and edge/form evidence"
+washer:split_spring,washer,washers,body,yes,no,,no,yes,,"edition-specific bore, OD, thickness and edge/form evidence; generator"
+washer:conical_spring,washer,washers,body,yes,no,,no,yes,,"edition-specific bore, OD, thickness and edge/form evidence; generator"
+washer:toothed,washer,washers,body,yes,no,,no,yes,,"edition-specific bore, OD, thickness and edge/form evidence; generator"
+head:flanged_hex:serrated,headed_fastener,hex bolts,body;head;drive;thread;flange,yes,no,,no,no separate discriminator,serrated flange,serration geometry and generator
+nut:flanged:serrated,nut,nuts,body;nut;thread;flange,yes,no,,no,no separate discriminator,serrated flange,serration geometry and generator
+washer:flat:chamfered,washer,washers,body,yes,no,,no,no separate discriminator,chamfered edge,chamfer dimensions and generator
+washer:split_spring:A,washer,washers,body,yes,no,,no,no separate discriminator,form A,split/end geometry and generator
+washer:split_spring:B,washer,washers,body,yes,no,,no,no separate discriminator,form B,split/end geometry and generator
+washer:toothed:external,washer,washers,body,yes,no,,no,no separate discriminator,external teeth,teeth geometry and generator
+washer:toothed:internal,washer,washers,body,yes,no,,no,no separate discriminator,internal teeth,teeth geometry and generator

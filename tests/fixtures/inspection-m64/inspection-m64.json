@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.8",
+  "dataset_id": "inspection-m64-iso4032",
+  "dataset_revision": "m64-approved-chamfer-reference-1",
+  "standard": {
+    "system": "ISO",
+    "number": "4032",
+    "part": null,
+    "edition": "not-stated",
+    "form": null
+  },
+  "category": "nut",
+  "units": "mm",
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6H"
+  },
+  "variants": [
+    {
+      "geometry": "hex"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "64",
+      "pitch": "6",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "95"
+        },
+        "nut_height": {
+          "cad": "50.05"
+        },
+        "nut_top_chamfer_radial": {
+          "cad": "6.60"
+        },
+        "nut_top_chamfer_axial": {
+          "cad": "2.73"
+        },
+        "nut_bottom_chamfer_radial": {
+          "cad": "6.60"
+        },
+        "nut_bottom_chamfer_axial": {
+          "cad": "2.73"
+        },
+        "bore_upper_entrance_diameter": {
+          "cad": "64.4"
+        },
+        "bore_upper_entrance_depth": {
+          "cad": "0.8"
+        },
+        "bore_lower_entrance_diameter": {
+          "cad": "64.4"
+        },
+        "bore_lower_entrance_depth": {
+          "cad": "0.8"
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "research-iso-4032-untagged-m64",
+      "description": "Portable M64x6 row based on the research ISO 4032 profile; revised outer chamfer values are the Alexey-approved SolidWorks reference.",
+      "location": "tests/fixtures/inspection-m64.json"
+    },
+    "verification": {
+      "status": "unverified"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "catalogue_scope": "test_only"
+    },
+    "notes": [
+      "ISO 4032 edition is not stated by the source profile.",
+      "The 6.60 mm radial and 2.73 mm axial outer chamfer values are scoped to this M64x6 test profile only.",
+      "The prior negative reference uses 1.20 mm radial and 0.80 mm axial outer chamfers."
+    ]
+  }
+}

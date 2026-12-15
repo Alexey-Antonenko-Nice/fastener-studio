@@ -1,0 +1,58 @@
+﻿variant_id,category,family,designation,edition,applicable_checklist_modules,checklist_modules,applicability,dimensional_status,basis
+V001,headed_fastener,Hexagon head screws,ISO 4017,2022,body;head;drive;flange;thread,body;head;drive;flange;thread,candidate,unresolved,candidate inventory
+V002,headed_fastener,Hexagon head screws,ISO 4014,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V003,headed_fastener,Hexagon head screws,ISO 8676,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V004,headed_fastener,Hexagon head screws,ISO 8765,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V005,headed_fastener,Hexagon head screws,DIN 931,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V006,headed_fastener,Hexagon head screws,DIN 933,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V007,headed_fastener,Hexagon head screws,DIN 960,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V008,headed_fastener,Hexagon head screws,DIN 961,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V009,headed_fastener,Hexagon head screws,DIN 6921,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V010,headed_fastener,Socket head screws,DIN 912,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V011,headed_fastener,Socket head screws,DIN 7984,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V012,headed_fastener,Socket head screws,DIN 7991,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V013,headed_fastener,Button head screws,ISO 7380-1,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V014,headed_fastener,Button head screws,ISO 7380-2,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V015,headed_fastener,Slotted and cross-recessed screws,DIN 84,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V016,headed_fastener,Slotted and cross-recessed screws,DIN 963,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V017,headed_fastener,Slotted and cross-recessed screws,DIN 964,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V018,headed_fastener,Slotted and cross-recessed screws,DIN 965,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V019,headed_fastener,Slotted and cross-recessed screws,DIN 966,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V020,headed_fastener,Slotted and cross-recessed screws,DIN 7985,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V021,headed_fastener,Hexalobular socket screws,ISO 14579,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V022,headed_fastener,Hexalobular socket screws,ISO 14580,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V023,headed_fastener,Hexalobular socket screws,ISO 14581,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V024,headed_fastener,Hexalobular socket screws,ISO 14582,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V025,headed_fastener,Hexalobular socket screws,ISO 14583,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V026,headed_fastener,Hexalobular socket screws,ISO 14584,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate inventory
+V027,set_screw,Set screws,DIN 913,unresolved,body;point;drive;thread,body;point;drive;thread,unresolved,unresolved,candidate inventory
+V028,set_screw,Set screws,DIN 914,unresolved,body;point;drive;thread,body;point;drive;thread,unresolved,unresolved,candidate inventory
+V029,set_screw,Set screws,DIN 915,unresolved,body;point;drive;thread,body;point;drive;thread,unresolved,unresolved,candidate inventory
+V030,set_screw,Set screws,DIN 916,unresolved,body;point;drive;thread,body;point;drive;thread,unresolved,unresolved,candidate inventory
+V031,nut,Nuts,DIN 934,unresolved,body;nut;flange;thread,body;nut;flange;thread,unresolved,unresolved,candidate inventory
+V032,nut,Nuts,DIN 439,unresolved,body;nut;flange;thread,body;nut;flange;thread,unresolved,unresolved,candidate inventory
+V033,nut,Nuts,DIN 985,unresolved,body;nut;flange;thread,body;nut;flange;thread,unresolved,unresolved,candidate inventory
+V034,nut,Nuts,DIN 6923,unresolved,body;nut;flange;thread,body;nut;flange;thread,unresolved,unresolved,candidate inventory
+V035,nut,Nuts,DIN 1587,unresolved,body;nut;flange;thread,body;nut;flange;thread,unresolved,unresolved,candidate inventory
+V036,nut,Nuts,DIN 6334,unresolved,body;nut;flange;thread,body;nut;flange;thread,unresolved,unresolved,candidate inventory
+V037,nut,Nuts,DIN 315,unresolved,body;nut;flange;thread,body;nut;flange;thread,unresolved,unresolved,candidate inventory
+V038,nut,Nuts,DIN 929,unresolved,body;nut;flange;thread,body;nut;flange;thread,unresolved,unresolved,candidate inventory
+V039,nut,Nuts,DIN 980,unresolved,body;nut;flange;thread,body;nut;flange;thread,unresolved,unresolved,candidate inventory
+V040,washer,Washers,DIN 125,unresolved,body,body,unresolved,unresolved,candidate inventory
+V041,washer,Washers,DIN 9021,unresolved,body,body,unresolved,unresolved,candidate inventory
+V042,washer,Washers,DIN 433,unresolved,body,body,unresolved,unresolved,candidate inventory
+V043,washer,Washers,DIN 127,unresolved,body,body,unresolved,unresolved,candidate inventory
+V044,washer,Washers,DIN 6796,unresolved,body,body,unresolved,unresolved,candidate inventory
+V045,washer,Washers,DIN 6797,unresolved,body,body,unresolved,unresolved,candidate inventory
+V046,headed_fastener,Hexagon head screws,ISO 4017,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart
+V047,headed_fastener,Hexagon head screws,ISO 4014,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart
+V048,headed_fastener,Hexagon head screws,ISO 8676,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart
+V049,headed_fastener,Hexagon head screws,ISO 8765,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart
+V050,headed_fastener,Socket head screws,ISO 4762,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart
+V051,headed_fastener,Socket head screws,ISO 10642,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart
+V052,headed_fastener,Slotted and cross-recessed screws,ISO 1207,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart
+V053,headed_fastener,Slotted and cross-recessed screws,ISO 2009,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart
+V054,headed_fastener,Slotted and cross-recessed screws,ISO 2010,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart
+V055,headed_fastener,Slotted and cross-recessed screws,ISO 7045,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart
+V056,headed_fastener,Slotted and cross-recessed screws,ISO 7046,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart
+V057,headed_fastener,Slotted and cross-recessed screws,ISO 7047,unresolved,body;head;drive;flange;thread,body;head;drive;flange;thread,unresolved,unresolved,candidate ISO/DIN counterpart

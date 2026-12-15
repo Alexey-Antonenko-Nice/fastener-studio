@@ -29,6 +29,7 @@ from .set_screw import build_set_screw
 from .socket_head import build_socket_head_fastener
 from .button_head import build_button_head_fastener
 from .washer import build_plain_washer
+from ..inspection.pre_generation import inspect_resolved_requirements
 from .validation import (
     validate_countersunk_geometry,
     validate_hex_head_geometry,
@@ -182,6 +183,7 @@ def generate_fastener(
             policy = GenerationPolicy(policy)
         except (ValueError, TypeError) as exc:
             raise UnsupportedComponentGeometry("Unknown generation policy.", field="policy", details={"policy": str(policy)}) from exc
+    inspect_resolved_requirements(resolved)
     if policy is GenerationPolicy.PRODUCTION and not resolved.production_supported:
         raise DatasetNotProductionEligible(
             "Production generation rejected a dataset that is not production eligible.",

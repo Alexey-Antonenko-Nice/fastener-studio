@@ -6,7 +6,9 @@ Select a component by its shape, drive and dimensions, discover matching DIN/ISO
 
 ## Current prototype baseline
 
-**M1.9.2 — M8/M10 production catalogue expansion: implemented.** The production ISO 4017:2014 hex bolts, ISO 4032:2023 hex nuts and ISO 7089:2000 plain washers now cover M6, M8 and M10. Bolt lengths are M6 16/20, M8 20/30 and M10 30/40 mm; pitches are 1.0/1.25/1.5 mm. M6 values are retained. See `docs/research/M1.9.2_M8_M10_SOURCE_TABLE.md`.
+**M1.9.3 — expanded ISO 4017 bolt lengths: implemented.** Documented Böllhoff catalogue lengths now cover M6 (17 lengths), M8 (18) and M10 (18), including M8×40 and M10×20. Pitches, Simplified/Visual and all M6/M8/M10 selections are preserved. See `docs/research/M1.9.3_BOLT_LENGTH_SOURCE_TABLE.md`.
+
+**M1.9.2 — M8/M10 production catalogue expansion: implemented.** The production ISO 4017:2014 hex bolts, ISO 4032:2023 hex nuts and ISO 7089:2000 plain washers cover M6, M8 and M10. M1.9.2 initially offered bolt lengths M6 16/20, M8 20/30 and M10 30/40 mm; pitches are 1.0/1.25/1.5 mm. See `docs/research/M1.9.2_M8_M10_SOURCE_TABLE.md`.
 
 **M1.8.1 — first production catalogue slice: implemented.** ISO 4017:2014 M6 fully threaded hex bolt, lengths 16 mm and 20 mm, is available on the canonical production catalogue path `data/datasets/`. A Waitress production entry point serves it with development mode disabled. The browser journey and production smoke test cover both lengths and both simplified/visual appearances. Detailed remains unavailable. See `docs/research/PRODUCTION_CATALOGUE_SLICE_M1.8.1.md`.
 

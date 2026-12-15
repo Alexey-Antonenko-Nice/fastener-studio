@@ -38,12 +38,12 @@ def test_catalogue_exposes_only_declared_m8_m10_combinations(production_client):
     by_category = {item["category"]: item for item in catalogue["families"]}
     for category in ("headed_fastener", "nut", "washer"):
         assert by_category[category]["diameters_mm"] == ["6.0", "8.0", "10.0"]
-    assert by_category["headed_fastener"]["lengths_mm"] == ["16.0", "20.0", "30.0", "40.0"]
+    assert by_category["headed_fastener"]["lengths_mm"] == ["8.0", "10.0", "12.0", "14.0", "16.0", "18.0", "20.0", "22.0", "25.0", "28.0", "30.0", "35.0", "40.0", "45.0", "50.0", "55.0", "60.0", "65.0", "70.0", "75.0", "80.0", "90.0"]
 
     expected = {
-        ("headed_fastener", "6"): ("1.0", ["16.0", "20.0"], "iso-4017-2014-hex-full"),
-        ("headed_fastener", "8"): ("1.25", ["20.0", "30.0"], "iso-4017-2014-hex-full"),
-        ("headed_fastener", "10"): ("1.5", ["30.0", "40.0"], "iso-4017-2014-hex-full"),
+        ("headed_fastener", "6"): ("1.0", ["8.0", "10.0", "12.0", "14.0", "16.0", "18.0", "20.0", "22.0", "25.0", "30.0", "35.0", "40.0", "45.0", "50.0", "55.0", "60.0", "65.0"], "iso-4017-2014-hex-full"),
+        ("headed_fastener", "8"): ("1.25", ["10.0", "12.0", "14.0", "16.0", "18.0", "20.0", "22.0", "25.0", "30.0", "35.0", "40.0", "45.0", "50.0", "55.0", "60.0", "65.0", "70.0", "80.0"], "iso-4017-2014-hex-full"),
+        ("headed_fastener", "10"): ("1.5", ["16.0", "18.0", "20.0", "22.0", "25.0", "28.0", "30.0", "35.0", "40.0", "45.0", "50.0", "55.0", "60.0", "65.0", "70.0", "75.0", "80.0", "90.0"], "iso-4017-2014-hex-full"),
         ("nut", "8"): ("1.25", [], "iso-4032-2023-hex"),
         ("nut", "10"): ("1.5", [], "iso-4032-2023-hex"),
         ("washer", "8"): (None, [], "iso-7089-2000-flat"),
@@ -136,7 +136,7 @@ def test_m8_m10_parts_generate_round_trip_and_match_source_dimensions(
 
 @pytest.mark.parametrize(
     ("diameter", "pitch", "length"),
-    [("8", "1.25", "40"), ("10", "1.5", "20"), ("8", "1.0", "20")],
+    [("6", "1.0", "28"), ("8", "1.25", "28"), ("10", "1.5", "100")],
 )
 def test_undeclared_bolt_combinations_are_rejected(production_client, diameter, pitch, length):
     response = production_client.post(

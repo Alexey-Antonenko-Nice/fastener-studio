@@ -279,7 +279,7 @@ test("active configurator consumes live catalogue options rather than mock dimen
   assert.match(live, /thread_length_options/);
   assert.match(live, /standard_ambiguous/);
   assert.match(live, /selectedIdentity/);
-  assert.match(html, /M1\.9\.2/);
+  assert.match(html, /M1\.9\.3/);
   assert.doesNotMatch(html, /Illustrative data/);
   assert.match(html, /Loading the authoritative catalogue/);
 });

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.8",
   "dataset_id": "iso-4017-2014-hex-full",
-  "dataset_revision": "2026-12-13.2",
+  "dataset_revision": "2026-12-13.3",
   "standard": {
     "system": "ISO",
     "number": "4017",
@@ -67,13 +67,103 @@
       },
       "lengths": [
         {
+          "length": "8",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "10",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "14",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
           "length": "16",
           "thread_coverage": [
             "full"
           ]
         },
         {
+          "length": "18",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
           "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "22",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "35",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "40",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "45",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "50",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "55",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "60",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "65",
           "thread_coverage": [
             "full"
           ]
@@ -117,13 +207,109 @@
       },
       "lengths": [
         {
+          "length": "10",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "12",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "14",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "16",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "18",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
           "length": "20",
           "thread_coverage": [
             "full"
           ]
         },
         {
+          "length": "22",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
           "length": "30",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "35",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "40",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "45",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "50",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "55",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "60",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "65",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "70",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "80",
           "thread_coverage": [
             "full"
           ]
@@ -167,13 +353,109 @@
       },
       "lengths": [
         {
+          "length": "16",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "18",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "22",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "25",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "28",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
           "length": "30",
           "thread_coverage": [
             "full"
           ]
         },
         {
+          "length": "35",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
           "length": "40",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "45",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "50",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "55",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "60",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "65",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "70",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "75",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "80",
+          "thread_coverage": [
+            "full"
+          ]
+        },
+        {
+          "length": "90",
           "thread_coverage": [
             "full"
           ]
@@ -198,6 +480,7 @@
       "catalogue_scope": "production"
     },
     "notes": [
+      "M1.9.3 expands full-thread lengths from the Boellhoff ISO 4017 stock matrix (page 2), including M8x40 and M10x20. Every listed dot is an explicit catalogue combination; no intermediate lengths were inferred from a range.",
       "M8 and M10 are independent source rows; no M6 dimensions were scaled.",
       "s/k are nominal; s_min/k_min/k_max are limits recorded in the source table but not encoded as resolver dimensions.",
       "dw and r are CAD values taken from source minima; lengths M8x20/M8x30 and M10x30/M10x40 are stock combinations from the Boellhoff ISO 4017 data sheet, also corroborated by Longze's M8x30 and M10x40 weight rows.",

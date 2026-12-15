@@ -58,7 +58,7 @@ def test_catalogue_and_resolution_are_production_only(production_client):
     }
     family = next(item for item in catalogue["families"] if item["category"] == "headed_fastener")
     assert family["head"] == "hex"
-    assert family["lengths_mm"] == ["16.0", "20.0", "30.0", "40.0"]
+    assert family["lengths_mm"] == ["8.0", "10.0", "12.0", "14.0", "16.0", "18.0", "20.0", "22.0", "25.0", "28.0", "30.0", "35.0", "40.0", "45.0", "50.0", "55.0", "60.0", "65.0", "70.0", "75.0", "80.0", "90.0"]
     assert family["representations"] == ["simplified", "visual"]
     resolved = client.post("/api/v1/resolve", json={**PAYLOAD, "length_mm": "16", "representation": "simplified"})
     assert resolved.status_code == 200, resolved.get_json()

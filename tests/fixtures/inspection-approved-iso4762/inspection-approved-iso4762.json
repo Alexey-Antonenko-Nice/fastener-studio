@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.8",
+  "dataset_id": "inspection-iso4762-approved",
+  "dataset_revision": "approved-sizes-1",
+  "standard": {
+    "system": "ISO",
+    "number": "4762",
+    "part": null,
+    "edition": "2004",
+    "form": null
+  },
+  "category": "headed_fastener",
+  "units": "mm",
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6g"
+  },
+  "variants": [
+    {
+      "head": "cylindrical",
+      "drive": "internal_hex"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "6",
+      "pitch": "1",
+      "dimensions": {
+        "head_diameter": {
+          "cad": "9.89"
+        },
+        "head_height": {
+          "cad": "5.85"
+        },
+        "drive_recess_across_flats": {
+          "cad": "5"
+        },
+        "drive_recess_depth": {
+          "cad": "3"
+        },
+        "shank_diameter": {
+          "nominal": "6"
+        },
+        "head_top_chamfer_radial": {
+          "cad": "0.5"
+        },
+        "head_top_chamfer_axial": {
+          "cad": "0.5"
+        },
+        "head_lower_chamfer_radial": {
+          "cad": "0.3"
+        },
+        "head_lower_chamfer_axial": {
+          "cad": "0.3"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "cad": "6.2"
+        },
+        "socket_entrance_chamfer_depth": {
+          "cad": "0.4"
+        },
+        "end_chamfer_length": {
+          "cad": "0.8"
+        },
+        "end_chamfer_angle_deg": {
+          "cad": "40"
+        }
+      },
+      "lengths": [
+        {
+          "length": "20",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    },
+    {
+      "diameter": "8",
+      "pitch": "1.25",
+      "dimensions": {
+        "head_diameter": {
+          "cad": "12.865"
+        },
+        "head_height": {
+          "cad": "7.82"
+        },
+        "drive_recess_across_flats": {
+          "cad": "6"
+        },
+        "drive_recess_depth": {
+          "cad": "4"
+        },
+        "shank_diameter": {
+          "nominal": "8"
+        },
+        "head_top_chamfer_radial": {
+          "cad": "0.6"
+        },
+        "head_top_chamfer_axial": {
+          "cad": "0.6"
+        },
+        "head_lower_chamfer_radial": {
+          "cad": "0.4"
+        },
+        "head_lower_chamfer_axial": {
+          "cad": "0.4"
+        },
+        "socket_entrance_chamfer_diameter": {
+          "cad": "7.5"
+        },
+        "socket_entrance_chamfer_depth": {
+          "cad": "0.5"
+        },
+        "end_chamfer_length": {
+          "cad": "1.0"
+        },
+        "end_chamfer_angle_deg": {
+          "cad": "45"
+        }
+      },
+      "lengths": [
+        {
+          "length": "30",
+          "thread_coverage": [
+            "full"
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": {
+    "length_reference": "from_bearing_face",
+    "thread_coverage": [
+      "full"
+    ],
+    "partial_thread_length_source": "dataset",
+    "length_availability_source": "dataset"
+  },
+  "provenance": {
+    "source": {
+      "id": "approved-iso4762-size-fixture",
+      "description": "Portable approved-size ISO 4762 M6 and M8 references for the post-export feature-inspection tests.",
+      "location": "tests/fixtures/inspection-approved-iso4762/inspection-approved-iso4762.json"
+    },
+    "verification": {
+      "status": "unverified"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "notes": "Test-only approved-size references; not production catalogue data.",
+      "catalogue_scope": "test_only"
+    },
+    "notes": [
+      "M6 and M8 dimensions and project-selected PC-SOCKET-01 chamfers are the approved corrected references.",
+      "The chamfer values are project CAD choices, not ISO 4762 tolerance requirements."
+    ]
+  }
+}

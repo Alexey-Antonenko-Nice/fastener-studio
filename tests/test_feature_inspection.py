@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from pathlib import Path
 
@@ -47,6 +48,25 @@ def m64_catalogue():
 @pytest.fixture(scope="module")
 def partial_socket_catalogue():
     return load_catalogue(Path(__file__).parent / "fixtures" / "inspection-iso4762")
+
+
+@pytest.fixture(scope="module")
+def approved_socket_catalogue():
+    return load_catalogue(
+        Path(__file__).parent / "fixtures" / "inspection-approved-iso4762"
+    )
+
+
+@pytest.fixture(scope="module")
+def approved_m16_catalogue():
+    return load_catalogue(
+        Path(__file__).parent / "fixtures" / "inspection-approved-iso4032"
+    )
+
+
+@pytest.fixture(scope="module")
+def production_catalogue():
+    return load_catalogue(Path(__file__).resolve().parents[1] / "data" / "datasets")
 
 
 def socket(catalogue, diameter="6", length="20", representation=ThreadRepresentation.SIMPLIFIED):
@@ -140,6 +160,70 @@ def partial_socket(catalogue, length, representation):
     return resolved, geometry
 
 
+def approved_socket(catalogue, diameter, length, representation):
+    resolved = resolve(
+        catalogue,
+        HeadedSelection(
+            head=HeadGeometry.CYLINDRICAL,
+            drive=DriveType.INTERNAL_HEX,
+            diameter_um=parse_length_um(diameter),
+            pitch_um=parse_length_um("1" if diameter == "6" else "1.25"),
+            length_um=parse_length_um(length),
+            thread_coverage=ThreadCoverage.FULL,
+            standard_preference=StandardPreference(
+                "ISO", "4762", edition="2004",
+                dataset_id="inspection-iso4762-approved",
+            ),
+        ),
+    )
+    geometry = build_socket_head_fastener(
+        resolved,
+        GeometryOptions(thread_representation=representation),
+    )
+    return resolved, geometry
+
+
+def approved_m16_nut(catalogue, representation):
+    resolved = resolve(
+        catalogue,
+        NutSelection(
+            geometry="hex",
+            diameter_um=parse_length_um("1.6"),
+            pitch_um=parse_length_um("0.35"),
+            standard_preference=StandardPreference(
+                "ISO", "4032", edition="not-stated",
+                dataset_id="inspection-m1.6-iso4032",
+            ),
+        ),
+    )
+    geometry = build_hex_nut(
+        resolved,
+        GeometryOptions(thread_representation=representation),
+    )
+    return resolved, geometry
+
+
+def production_nut(catalogue, diameter, representation):
+    pitch = {"6": "1", "8": "1.25", "10": "1.5"}[diameter]
+    resolved = resolve(
+        catalogue,
+        NutSelection(
+            geometry="hex",
+            diameter_um=parse_length_um(diameter),
+            pitch_um=parse_length_um(pitch),
+            standard_preference=StandardPreference(
+                "ISO", "4032", edition="2023",
+                dataset_id="iso-4032-2023-hex",
+            ),
+        ),
+    )
+    geometry = build_hex_nut(
+        resolved,
+        GeometryOptions(thread_representation=representation),
+    )
+    return resolved, geometry
+
+
 @pytest.mark.parametrize("representation", [ThreadRepresentation.SIMPLIFIED, ThreadRepresentation.VISUAL])
 def test_accepted_socket_and_nut_references_pass(catalogue, tmp_path: Path, representation):
     for resolved, geometry in (socket(catalogue, representation=representation),
@@ -152,6 +236,163 @@ def test_accepted_socket_and_nut_references_pass(catalogue, tmp_path: Path, repr
             assert not failures, [(row.feature_id, row.actual_measurement, row.reason) for row in failures]
         else:
             assert not failures, [(row.feature_id, row.actual_measurement, row.reason) for row in failures]
+
+
+@pytest.mark.parametrize(
+    "representation",
+    [ThreadRepresentation.SIMPLIFIED, ThreadRepresentation.VISUAL],
+)
+def test_approved_socket_sizes_pass_all_four_chamfer_ids(
+    approved_socket_catalogue,
+    tmp_path: Path,
+    representation,
+):
+    cases = (
+        # diameter, length, tip diameter, upper radial, lower radial,
+        # socket-entrance opening
+        ("6", "20", 6 - 0.8 * math.tan(math.radians(40)), 0.5, 0.3, 6.2),
+        ("8", "30", 8 - 1.0, 0.6, 0.4, 7.5),
+    )
+    for diameter, length, tip, upper, lower, entrance in cases:
+        resolved, geometry = approved_socket(
+            approved_socket_catalogue, diameter, length, representation
+        )
+        inspect_resolved_requirements(resolved)
+        step = export_step(
+            geometry.solid,
+            tmp_path / f"approved-socket-M{diameter}-{representation.value}.step",
+        )
+        rows = inspect_reimported_step(
+            resolved, geometry.solid, representation.value, step
+        )
+        assert not [row for row in rows if row.status == "fail"], [
+            (row.feature_id, row.actual_measurement, row.reason)
+            for row in rows if row.status == "fail"
+        ]
+        by_id = {row.feature_id: row for row in rows}
+        for feature_id, expected in (
+            ("socket.thread_tip", tip),
+            ("socket.head_top", upper),
+            ("socket.head_lower", lower),
+            ("socket.entrance", entrance),
+        ):
+            row = by_id[feature_id]
+            assert row.status == "pass"
+            assert row.expected_value_mm == pytest.approx(expected, abs=1e-6)
+            assert row.actual_measurement == pytest.approx(expected, abs=0.02)
+
+
+@pytest.mark.parametrize(
+    "representation",
+    [ThreadRepresentation.SIMPLIFIED, ThreadRepresentation.VISUAL],
+)
+def test_earlier_missing_socket_chamfers_fail_expected_features(
+    approved_socket_catalogue,
+    tmp_path: Path,
+    representation,
+):
+    chamfer_keys = (
+        "end_chamfer_length",
+        "end_chamfer_angle_deg",
+        "head_top_chamfer_radial",
+        "head_top_chamfer_axial",
+        "head_lower_chamfer_radial",
+        "head_lower_chamfer_axial",
+        "socket_entrance_chamfer_diameter",
+        "socket_entrance_chamfer_depth",
+    )
+    for diameter, length in (("6", "20"), ("8", "30")):
+        reference, _ = approved_socket(
+            approved_socket_catalogue, diameter, length, representation
+        )
+        dimensions = {
+            key: value for key, value in reference.dimensions.items()
+            if key not in chamfer_keys
+        }
+        defective = replace(reference, dimensions=dimensions)
+        geometry = build_socket_head_fastener(
+            defective,
+            GeometryOptions(thread_representation=representation),
+        )
+        step = export_step(
+            geometry.solid,
+            tmp_path / f"earlier-socket-M{diameter}-{representation.value}.step",
+        )
+        rows = inspect_reimported_step(
+            reference, geometry.solid, representation.value, step
+        )
+        by_id = {row.feature_id: row for row in rows}
+        assert by_id["body.solid"].status == "pass"
+        assert by_id["socket.head_diameter"].status == "pass"
+        assert by_id["socket.head_height"].status == "pass"
+        for feature_id in (
+            "socket.thread_tip",
+            "socket.head_top",
+            "socket.head_lower",
+            "socket.entrance",
+        ):
+            assert by_id[feature_id].status == "fail", (
+                feature_id,
+                by_id[feature_id].actual_measurement,
+                by_id[feature_id].reason,
+            )
+
+
+@pytest.mark.parametrize(
+    "representation",
+    [ThreadRepresentation.SIMPLIFIED, ThreadRepresentation.VISUAL],
+)
+def test_approved_nut_sizes_pass_outer_and_bore_entrance_ids(
+    approved_m16_catalogue,
+    m64_catalogue,
+    production_catalogue,
+    tmp_path: Path,
+    representation,
+):
+    cases = (
+        # key, catalogue, outer radial/axial, bore opening/depth
+        ("m1.6", approved_m16_catalogue, 0.2, 0.3, 2.0, 0.3),
+        ("m6", production_catalogue, 0.7, 0.3, 6.4, 0.3),
+        ("m8", production_catalogue, 0.8, 0.4, 8.4, 0.4),
+        ("m10", production_catalogue, 0.8, 0.4, 10.4, 0.4),
+        ("m64", m64_catalogue, 6.6, 2.73, 64.4, 0.8),
+    )
+    for key, catalogue, radial, axial, opening, depth in cases:
+        if key == "m1.6":
+            resolved, geometry = approved_m16_nut(catalogue, representation)
+        elif key == "m64":
+            resolved, geometry = m64_nut(catalogue, representation)
+        else:
+            resolved, geometry = production_nut(
+                catalogue, key.removeprefix("m"), representation
+            )
+        inspect_resolved_requirements(resolved)
+        step = export_step(
+            geometry.solid,
+            tmp_path / f"approved-{key}-{representation.value}.step",
+        )
+        rows = inspect_reimported_step(
+            resolved, geometry.solid, representation.value, step
+        )
+        assert not [row for row in rows if row.status == "fail"], [
+            (row.feature_id, row.actual_measurement, row.reason)
+            for row in rows if row.status == "fail"
+        ]
+        by_id = {row.feature_id: row for row in rows}
+        for feature_id, expected in (
+            ("nut.external_top", radial),
+            ("nut.external_top_depth", axial),
+            ("nut.external_bottom", radial),
+            ("nut.external_bottom_depth", axial),
+            ("nut.bore_upper", opening),
+            ("nut.bore_upper_depth", depth),
+            ("nut.bore_lower", opening),
+            ("nut.bore_lower_depth", depth),
+        ):
+            row = by_id[feature_id]
+            assert row.status == "pass"
+            assert row.expected_value_mm == pytest.approx(expected, abs=1e-6)
+            assert row.actual_measurement == pytest.approx(expected, abs=0.02)
 
 
 def test_missing_socket_chamfer_is_pre_generation_failure(catalogue):

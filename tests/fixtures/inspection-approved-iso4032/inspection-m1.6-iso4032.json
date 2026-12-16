@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.8",
+  "dataset_id": "inspection-m1.6-iso4032",
+  "dataset_revision": "approved-size-1",
+  "standard": {
+    "system": "ISO",
+    "number": "4032",
+    "part": null,
+    "edition": "not-stated",
+    "form": null
+  },
+  "category": "nut",
+  "units": "mm",
+  "thread": {
+    "series": "metric",
+    "direction": "right",
+    "tolerance_class": "6H"
+  },
+  "variants": [
+    {
+      "geometry": "hex"
+    }
+  ],
+  "sizes": [
+    {
+      "diameter": "1.6",
+      "pitch": "0.35",
+      "dimensions": {
+        "width_across_flats": {
+          "nominal": "3.2"
+        },
+        "nut_height": {
+          "cad": "1.175"
+        },
+        "nut_top_chamfer_radial": {
+          "cad": "0.2"
+        },
+        "nut_top_chamfer_axial": {
+          "cad": "0.3"
+        },
+        "nut_bottom_chamfer_radial": {
+          "cad": "0.2"
+        },
+        "nut_bottom_chamfer_axial": {
+          "cad": "0.3"
+        },
+        "bore_upper_entrance_diameter": {
+          "cad": "2.0"
+        },
+        "bore_upper_entrance_depth": {
+          "cad": "0.3"
+        },
+        "bore_lower_entrance_diameter": {
+          "cad": "2.0"
+        },
+        "bore_lower_entrance_depth": {
+          "cad": "0.3"
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "source": {
+      "id": "approved-m1.6-nut-fixture",
+      "description": "Portable approved M1.6 research nut reference for post-export feature inspection.",
+      "location": "tests/fixtures/inspection-approved-iso4032/inspection-m1.6-iso4032.json"
+    },
+    "verification": {
+      "status": "unverified"
+    },
+    "publication": {
+      "reuse_status": "internal_only",
+      "notes": "Test-only approved-size reference; not production catalogue data.",
+      "catalogue_scope": "test_only"
+    },
+    "notes": [
+      "M1.6 is the approved research reference; ISO 4032 edition is not stated by the source profile.",
+      "Outer 0.2/0.3 mm and bore 2.0/0.3 mm chamfers are project-selected CAD values."
+    ]
+  }
+}

@@ -77,6 +77,32 @@ with the expected envelope, while both ends fail the approved profile-specific
 chamfer checks. The absence of a general proportion limit for other sizes
 remains an open engineering decision.
 
+## Approved-size matrix
+
+The executable post-export coverage is extended beyond the original fixture
+pair to the approved per-size references:
+
+- ISO 4762 M6×20 and M8×30, both Simplified and Visual, exercising the four
+  existing socket chamfer IDs independently;
+- ISO 4032 normal hex nuts M1.6, M6, M8, M10 and M64, both representations,
+  exercising both outer chamfers and both bore entrances (opening and axial
+  depth) independently;
+- the accepted production M8/M10 values (0.80 mm radial × 0.40 mm axial, with
+  8.40/0.40 and 10.40/0.40 mm bore entrances) are preserved as references and
+  are not replaced by a general rule;
+- the M64 6.60 mm radial × 2.73 mm axial approved dimensions are checked at
+  both ends in both representations;
+- the earlier undersized M64 (1.20 mm radial × 0.80 mm axial) remains a
+  negative regression so that the presence of a chamfer alone cannot pass;
+- the earlier socket profile with all four chamfers omitted fails exactly the
+  four named socket IDs while the valid solid and envelope checks pass.
+
+The approved-size report is `approved-size-report.json`; the generated
+expected/measured rows use the existing checklist IDs. A visual-thread bore
+measurement now uses the smallest internal cylindrical crest diameter rather
+than a phase-dependent mid-height slice. See
+[APPROVED_SIZE_MATRIX.md](APPROVED_SIZE_MATRIX.md).
+
 ## Status meanings
 
 - `pass`: independent measurement is within tolerance.
@@ -89,6 +115,7 @@ remains an open engineering decision.
 ```powershell
 $env:PYTHONPATH="D:\work\fasteners-feature-inspection\src"
 & D:\work\fv-repair\Scripts\python.exe scripts\inspect_feature_regression.py
+& D:\work\fv-repair\Scripts\python.exe scripts\inspect_approved_sizes.py
 & D:\work\fv-repair\Scripts\python.exe -m pytest -q tests\test_feature_inspection.py
 & D:\work\fv-repair\Scripts\python.exe scripts\build_feature_checklists.py
 ```

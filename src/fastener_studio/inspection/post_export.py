@@ -34,6 +34,27 @@ def _dimension(resolved: ResolvedFastener, key: str) -> float | None:
     return None
 
 
+def _minimum_internal_cylinder_diameter(
+    solid: Any, width_across_flats: float, height: float
+) -> float | None:
+    """Return the smallest internal cylindrical bore/crest diameter.
+
+    Visual internal threads alternately expose crest and root cylinders.  A
+    single mid-height horizontal slice can land on the larger root cylinder,
+    so the independent measurement uses the smallest internal cylindrical
+    face.  Simplified nuts expose only the basic-minor cylinder.
+    """
+
+    radii = [
+        band["radius_mm"]
+        for band in cylindrical_bands(solid)
+        if 0.0 < band["radius_mm"] < width_across_flats / 2.0
+        and band["z_max_mm"] > 0.0
+        and band["z_min_mm"] < height
+    ]
+    return 2.0 * min(radii) if radii else None
+
+
 def _solid_row(
     configuration: str,
     representation: str,
@@ -439,11 +460,15 @@ def inspect_reimported_step(
                                "lower and upper bearing planes"))
 
         middle = inner_section_extents(reimported, height / 2.0) if height is not None else None
-        actual_bore = middle["xlen"] if middle is not None else None
+        actual_bore = (
+            _minimum_internal_cylinder_diameter(reimported, width, height)
+            if width is not None and height is not None
+            else None
+        )
         rows.append(_solid_row(configuration, representation, "nut.bore_diameter", "horizontal bore section at mid-height",
                                bore, actual_bore, tol, step_hash,
                                "pass" if bore is not None and actual_bore is not None and abs(actual_bore - bore) <= tol else "fail",
-                               "derived basic internal minor diameter; exact section z=m/2"))
+                               "smallest internal cylindrical bore/crest diameter; independent of mid-height visual-thread phase"))
         if middle is not None:
             outer_middle = slice_extents(reimported, height / 2.0) if height is not None else None
             if outer_middle is not None:

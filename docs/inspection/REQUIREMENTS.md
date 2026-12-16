@@ -103,6 +103,36 @@ measurement now uses the smallest internal cylindrical crest diameter rather
 than a phase-dependent mid-height slice. See
 [APPROVED_SIZE_MATRIX.md](APPROVED_SIZE_MATRIX.md).
 
+## Bulk corrected-size volume matrix
+
+`scripts/validate_feature_volume_matrix.py` applies the PR #10 post-export
+checks to all 35 corrected socket/nut configurations from the existing
+bulk-validation manifest: 6 ISO 4762 socket screws and 29 ISO 4032 nuts,
+including the accepted production M6/M8/M10 rows. The 70 Simplified/Visual
+runs produce 959 individual feature checks and all pass. The bulk manifest
+contains 136 rows; the 101 bolt, set-screw and washer rows are outside this
+matrix, and no target configuration is missing.
+
+The same script records generated volume, re-imported STEP volume and signed
+difference for every run. Repeated exports of seven approved size profiles in
+both representations established a maximum observed absolute error of
+2.37e-08 mm3 and relative error of 1.82e-13; the documented tolerance is
+1.0e-04 mm3 absolute plus 1.0e-06 relative. All 70 corrected export-volume
+comparisons pass. Independent approved STEP references are available for 19
+runs and all pass at the reported precision; the remaining 51 runs are explicitly
+marked unavailable (the 24 research nut sizes without an approved STEP,
+M8/M10 Visual and M64 Visual).
+
+The earlier undersized M64 and the earlier socket with all four chamfers
+omitted are run through the same volume and feature checks. The M64 legacy
+volume is 931.97 mm3 larger than the approved model (clearly detectable) and
+fails the two radial and two axial outer-chamfer IDs at both ends. The missing
+socket chamfers are 11.19 mm3 (Simplified) and 5.87 mm3 (Visual) larger and
+fail exactly the four named socket IDs. Both defects pass the generated-to-
+reimported export-volume comparison. The 2 defect configurations give 4 runs
+and 48 checks. The full suite passes: 998 tests. See
+[VOLUME_MATRIX_REPORT.md](VOLUME_MATRIX_REPORT.md).
+
 ## Status meanings
 
 - `pass`: independent measurement is within tolerance.
@@ -116,6 +146,7 @@ than a phase-dependent mid-height slice. See
 $env:PYTHONPATH="D:\work\fasteners-feature-inspection\src"
 & D:\work\fv-repair\Scripts\python.exe scripts\inspect_feature_regression.py
 & D:\work\fv-repair\Scripts\python.exe scripts\inspect_approved_sizes.py
+& D:\work\fv-repair\Scripts\python.exe scripts\validate_feature_volume_matrix.py
 & D:\work\fv-repair\Scripts\python.exe -m pytest -q tests\test_feature_inspection.py
 & D:\work\fv-repair\Scripts\python.exe scripts\build_feature_checklists.py
 ```
